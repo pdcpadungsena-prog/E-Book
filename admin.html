@@ -162,7 +162,7 @@
     </div>
   </section>
 
-  <!-- Modal ยืนยันออกจากระบบ (แทนการใช้ confirm()) -->
+  <!-- Modal ยืนยันออกจากระบบ -->
   <div id="logoutConfirmModal" class="no-print hidden fixed inset-0 z-[115] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl border-2 border-slate-800 max-w-sm w-full p-6 text-center space-y-4">
       <div class="w-14 h-14 mx-auto rounded-full bg-rose-100 border-2 border-rose-300 flex items-center justify-center text-2xl">🚪</div>
@@ -182,7 +182,6 @@
   <!-- ===================================================================== -->
   <div id="slipModal" class="no-print hidden fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl shadow-2xl border-2 border-slate-800 max-w-3xl w-full overflow-hidden my-auto">
-      <!-- หัว Modal -->
       <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between gap-3">
         <div>
           <span class="bg-emerald-400 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full">PAYMENT VERIFICATION</span>
@@ -191,9 +190,7 @@
         <button type="button" onclick="closeSlipModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-sm flex items-center justify-center">✕</button>
       </div>
 
-      <!-- เนื้อหา Modal -->
       <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-5 max-h-[82vh] overflow-y-auto">
-        <!-- คอลัมน์ซ้าย: รูปสลิป -->
         <div class="md:col-span-5 flex flex-col items-center justify-start bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 space-y-2.5">
           <div class="text-xs font-bold text-slate-700 w-full flex items-center justify-between">
             <span>ภาพสลิปจาก Google Drive</span>
@@ -214,7 +211,6 @@
           </div>
         </div>
 
-        <!-- คอลัมน์ขวา: รายละเอียดผู้สมัครและปุ่มกดอนุมัติ -->
         <div class="md:col-span-7 flex flex-col justify-between space-y-4">
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
@@ -226,7 +222,6 @@
               <div id="sm_currentStatusBadge" class="px-3 py-1 rounded-full text-xs font-extrabold border">รอตรวจสอบสลิป</div>
             </div>
 
-            <!-- ข้อมูลการโอนและสายแนะแนว -->
             <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border">
               <div>
                 <span class="text-slate-500 block text-[11px]">ยอดโอนที่ผู้สมัครแจ้ง</span>
@@ -254,17 +249,14 @@
               </div>
             </div>
 
-            <!-- แจ้งเตือนสถานะโควตา 30 คนแรกก่อนกดอนุมัติ -->
             <div id="sm_quotaPreviewBox" class="p-3 rounded-xl text-xs border-2"></div>
 
-            <!-- ช่องหมายเหตุ / เหตุผลกรณีปฏิเสธ -->
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">หมายเหตุจากเจ้าหน้าที่ (หรือระบุเหตุผลหากปฏิเสธสลิป):</label>
               <input type="text" id="sm_adminNote" placeholder="เช่น ยอดเงินเข้าบัญชีครบถ้วน / หรือระบุเหตุผลที่สลิปไม่ผ่าน..." class="w-full border-2 border-slate-200 focus:border-slate-800 outline-none rounded-xl px-3 py-2 text-xs bg-white" />
             </div>
           </div>
 
-          <!-- ปุ่มอนุมัติ / ปฏิเสธ -->
           <div class="space-y-2 pt-2 border-t">
             <button type="button" id="sm_approveBtn" onclick="executeSlipDecision('approve_slip')" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
               <span>✅ อนุมัติสลิป & ยืนยันสิทธิ์โควตา 30 คนแรก</span>
@@ -350,212 +342,304 @@
     <!-- ===================================================================== -->
     <div id="tab-dashboard" class="space-y-6">
 
-    <!-- ===================================================================== -->
-    <!-- แผงควบคุมเจ้าหน้าที่ทั้งหมด (ซ่อนเวลาสั่งพิมพ์กระดาษ A4) -->
-    <!-- ===================================================================== -->
-    <section class="no-print space-y-5">
+      <section class="no-print space-y-5">
+        <!-- แถวการ์ดสถิติภาพรวม 6 ช่อง -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div onclick="quickFilterStatus('')" class="cursor-pointer bg-white p-3.5 rounded-2xl shadow-sm border-2 border-slate-200 hover:border-slate-400 transition">
+            <div class="text-[11px] text-slate-500 font-semibold">ใบสมัครทั้งหมด</div>
+            <div id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0 คน</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">คลิกดูทั้งหมด</div>
+          </div>
 
-      <!-- แถวการ์ดสถิติภาพรวม 6 ช่อง (คลิกกรองสถานะได้ทันที) -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div onclick="quickFilterStatus('')" class="cursor-pointer bg-white p-3.5 rounded-2xl shadow-sm border-2 border-slate-200 hover:border-slate-400 transition">
-          <div class="text-[11px] text-slate-500 font-semibold">ใบสมัครทั้งหมด</div>
-          <div id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0 คน</div>
-          <div class="text-[10px] text-slate-400 mt-0.5">คลิกดูทั้งหมด</div>
-        </div>
+          <div onclick="quickFilterStatus('อนุมัติแล้ว')" class="cursor-pointer bg-emerald-50 p-3.5 rounded-2xl shadow-sm border-2 border-emerald-400 hover:bg-emerald-100/70 transition">
+            <div class="text-[11px] text-emerald-800 font-bold">✅ โควตา 30 คนแรก</div>
+            <div id="statQuota" class="text-2xl font-extrabold text-emerald-700 mt-1">0 / 30</div>
+            <div id="statQuotaRemainSub" class="text-[10px] text-emerald-700 font-semibold mt-0.5">คงเหลือ 30 สิทธิ์</div>
+          </div>
 
-        <div onclick="quickFilterStatus('อนุมัติแล้ว')" class="cursor-pointer bg-emerald-50 p-3.5 rounded-2xl shadow-sm border-2 border-emerald-400 hover:bg-emerald-100/70 transition">
-          <div class="text-[11px] text-emerald-800 font-bold">✅ โควตา 30 คนแรก</div>
-          <div id="statQuota" class="text-2xl font-extrabold text-emerald-700 mt-1">0 / 30</div>
-          <div id="statQuotaRemainSub" class="text-[10px] text-emerald-700 font-semibold mt-0.5">คงเหลือ 30 สิทธิ์</div>
-        </div>
+          <div onclick="quickFilterStatus('รอตรวจสอบสลิป')" class="cursor-pointer bg-sky-50 p-3.5 rounded-2xl shadow-sm border-2 border-sky-400 hover:bg-sky-100/70 transition">
+            <div class="text-[11px] text-sky-800 font-bold">⏳ รอตรวจสอบสลิป</div>
+            <div id="statPending" class="text-2xl font-extrabold text-sky-700 mt-1">0 คน</div>
+            <div class="text-[10px] text-sky-700 mt-0.5">คลิกเพื่อตรวจอนุมัติ</div>
+          </div>
 
-        <div onclick="quickFilterStatus('รอตรวจสอบสลิป')" class="cursor-pointer bg-sky-50 p-3.5 rounded-2xl shadow-sm border-2 border-sky-400 hover:bg-sky-100/70 transition">
-          <div class="text-[11px] text-sky-800 font-bold">⏳ รอตรวจสอบสลิป</div>
-          <div id="statPending" class="text-2xl font-extrabold text-sky-700 mt-1">0 คน</div>
-          <div class="text-[10px] text-sky-700 mt-0.5">คลิกเพื่อตรวจอนุมัติ</div>
-        </div>
+          <div onclick="quickFilterStatus('ยังไม่ชำระเงิน')" class="cursor-pointer bg-amber-50 p-3.5 rounded-2xl shadow-sm border-2 border-amber-400 hover:bg-amber-100/70 transition">
+            <div class="text-[11px] text-amber-800 font-bold">📞 ยังไม่ชำระเงิน</div>
+            <div id="statUnpaid" class="text-2xl font-extrabold text-amber-700 mt-1">0 คน</div>
+            <div class="text-[10px] text-amber-700 mt-0.5">คลิกดูกลุ่มแนะแนวซ้ำ</div>
+          </div>
 
-        <div onclick="quickFilterStatus('ยังไม่ชำระเงิน')" class="cursor-pointer bg-amber-50 p-3.5 rounded-2xl shadow-sm border-2 border-amber-400 hover:bg-amber-100/70 transition">
-          <div class="text-[11px] text-amber-800 font-bold">📞 ยังไม่ชำระเงิน</div>
-          <div id="statUnpaid" class="text-2xl font-extrabold text-amber-700 mt-1">0 คน</div>
-          <div class="text-[10px] text-amber-700 mt-0.5">คลิกดูกลุ่มแนะแนวซ้ำ</div>
-        </div>
+          <div onclick="quickFilterStatus('สลิปไม่ผ่าน')" class="cursor-pointer bg-rose-50 p-3.5 rounded-2xl shadow-sm border-2 border-rose-300 hover:bg-rose-100/70 transition">
+            <div class="text-[11px] text-rose-700 font-bold">❌ สลิปไม่ผ่าน</div>
+            <div id="statRejected" class="text-2xl font-extrabold text-rose-600 mt-1">0 คน</div>
+            <div class="text-[10px] text-rose-600 mt-0.5">รอผู้สมัครแนบใหม่</div>
+          </div>
 
-        <div onclick="quickFilterStatus('สลิปไม่ผ่าน')" class="cursor-pointer bg-rose-50 p-3.5 rounded-2xl shadow-sm border-2 border-rose-300 hover:bg-rose-100/70 transition">
-          <div class="text-[11px] text-rose-700 font-bold">❌ สลิปไม่ผ่าน</div>
-          <div id="statRejected" class="text-2xl font-extrabold text-rose-600 mt-1">0 คน</div>
-          <div class="text-[10px] text-rose-600 mt-0.5">รอผู้สมัครแนบใหม่</div>
-        </div>
-
-        <div class="bg-white p-3.5 rounded-2xl shadow-sm border-2 border-indigo-200">
-          <div class="text-[11px] text-indigo-700 font-bold">📚 แยกตามสาขา</div>
-          <div class="text-xs font-extrabold text-slate-800 mt-1.5 space-y-0.5">
-            <div>บัญชี: <span id="statAcc" class="text-blue-700">0</span> คน</div>
-            <div>ดิจิทัล: <span id="statDig" class="text-indigo-700">0</span> คน</div>
+          <div class="bg-white p-3.5 rounded-2xl shadow-sm border-2 border-indigo-200">
+            <div class="text-[11px] text-indigo-700 font-bold">📚 แยกตามสาขา</div>
+            <div class="text-xs font-extrabold text-slate-800 mt-1.5 space-y-0.5">
+              <div>บัญชี: <span id="statAcc" class="text-blue-700">0</span> คน</div>
+              <div>ดิจิทัล: <span id="statDig" class="text-indigo-700">0</span> คน</div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- =============================================================== -->
-      <!-- กล่องที่ 1: สร้างลิงก์สั้นแยกสายแนะแนว & ดาวน์โหลดการ์ด QR Code -->
-      <!-- =============================================================== -->
-      <div class="bg-gradient-to-r from-sky-50 via-indigo-50 to-amber-50 rounded-2xl shadow-sm border-2 border-sky-200 p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="bg-sky-700 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">SHORT LINK & QR GENERATOR</span>
-            <h2 class="font-extrabold text-base text-slate-900 mt-1">🧭 สร้างลิงก์สั้นแยกสายแนะแนว & ดาวน์โหลด QR Code ส่งให้อาจารย์</h2>
-            <p class="text-xs text-slate-600">แก้ไขข้อมูลสายแนะแนวแล้วกดปุ่ม <strong>"⚡ กดสร้างลิงก์สั้น & อัปเดต QR Code"</strong> เพื่อย่อลิงก์และดาวน์โหลดรูป QR ส่งให้อาจารย์แต่ละสาย</p>
-          </div>
-          <span id="genStatusBadge" class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-3 py-1 rounded-full">
-            ✓ ลิงก์สั้นและ QR Code พร้อมใช้งาน
-          </span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-          <div class="md:col-span-8 space-y-3">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">1. ชื่อสายแนะแนว</label>
-                <input type="text" id="gen_team" oninput="markLinkPending()" value="สายที่ 1" placeholder="เช่น สายที่ 1" class="w-full border-2 border-slate-200 focus:border-sky-600 outline-none rounded-xl px-3 py-2 text-xs bg-white font-semibold" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">2. ชื่ออาจารย์ผู้แนะแนว</label>
-                <input type="text" id="gen_teacher" oninput="markLinkPending()" value="อ.ชุติเดช" placeholder="เช่น อ.ชุติเดช" class="w-full border-2 border-slate-200 focus:border-sky-600 outline-none rounded-xl px-3 py-2 text-xs bg-white font-semibold" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">3. เบอร์โทรติดต่อ</label>
-                <input type="text" id="gen_tel" oninput="markLinkPending()" value="098-112-5089" placeholder="เช่น 098-xxx-xxxx" class="w-full border-2 border-slate-200 focus:border-sky-600 outline-none rounded-xl px-3 py-2 text-xs bg-white font-semibold" />
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button type="button" id="btnBuildShort" onclick="buildTeacherLink(true)" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-xs shadow-md transition active:scale-95">
-                ⚡ กดสร้างลิงก์สั้น & อัปเดต QR Code
-              </button>
-              <button type="button" onclick="copyTeacherLink()" class="px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs shadow transition">
-                📋 คัดลอกลิงก์สั้น
-              </button>
-              <a id="gen_openLink" href="#" target="_blank" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold text-xs shadow transition">
-                🔗 ทดสอบเปิดลิงก์
-              </a>
-            </div>
-
+        <!-- กล่องสร้างลิงก์สั้นแยกสายแนะแนว & ดาวน์โหลดการ์ด QR Code -->
+        <div class="bg-gradient-to-r from-sky-50 via-indigo-50 to-amber-50 rounded-2xl shadow-sm border-2 border-sky-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <label class="block text-[11px] font-bold text-slate-500 mb-1">ลิงก์แบบสั้นสำหรับส่งให้อาจารย์ประจำสายแนะแนว:</label>
-              <input type="text" id="gen_resultUrl" readonly class="w-full border rounded-xl px-3 py-2 text-xs bg-white/90 text-slate-800 font-mono font-semibold" />
+              <span class="bg-sky-700 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">SHORT LINK & QR GENERATOR</span>
+              <h2 class="font-extrabold text-base text-slate-900 mt-1">🧭 สร้างลิงก์สั้นแยกสายแนะแนว & ดาวน์โหลด QR Code ส่งให้อาจารย์</h2>
+              <p class="text-xs text-slate-600">แก้ไขข้อมูลสายแนะแนวแล้วกดปุ่ม <strong>"⚡ กดสร้างลิงก์สั้น & อัปเดต QR Code"</strong> เพื่อย่อลิงก์และดาวน์โหลดรูป QR ส่งให้อาจารย์แต่ละสาย</p>
+            </div>
+            <span id="genStatusBadge" class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-3 py-1 rounded-full">
+              ✓ ลิงก์สั้นและ QR Code พร้อมใช้งาน
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+            <div class="md:col-span-8 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">1. ชื่อสายแนะแนว</label>
+                  <input type="text" id="gen_team" oninput="markLinkPending()" value="สายที่ 1" placeholder="เช่น สายที่ 1" class="w-full border-2 border-slate-200 focus:border-sky-600 outline-none rounded-xl px-3 py-2 text-xs bg-white font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">2. ชื่ออาจารย์ผู้แนะแนว</label>
+                  <input type="text" id="gen_teacher" oninput="markLinkPending()" value="อ.ชุติเดช" placeholder="เช่น อ.ชุติเดช" class="w-full border-2 border-slate-200 focus:border-sky-600 outline-none rounded-xl px-3 py-2 text-xs bg-white font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">3. เบอร์โทรติดต่อ</label>
+                  <input type="text" id="gen_tel" oninput="markLinkPending()" value="098-112-5089" placeholder="เช่น 098-xxx-xxxx" class="w-full border-2 border-slate-200 focus:border-sky-600 outline-none rounded-xl px-3 py-2 text-xs bg-white font-semibold" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="button" id="btnBuildShort" onclick="buildTeacherLink(true)" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-xs shadow-md transition active:scale-95">
+                  ⚡ กดสร้างลิงก์สั้น & อัปเดต QR Code
+                </button>
+                <button type="button" onclick="copyTeacherLink()" class="px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs shadow transition">
+                  📋 คัดลอกลิงก์สั้น
+                </button>
+                <a id="gen_openLink" href="#" target="_blank" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold text-xs shadow transition">
+                  🔗 ทดสอบเปิดลิงก์
+                </a>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">ลิงก์แบบสั้นสำหรับส่งให้อาจารย์ประจำสายแนะแนว:</label>
+                <input type="text" id="gen_resultUrl" readonly class="w-full border rounded-xl px-3 py-2 text-xs bg-white/90 text-slate-800 font-mono font-semibold" />
+              </div>
+            </div>
+
+            <div class="md:col-span-4 flex flex-col items-center justify-center bg-white p-4 rounded-2xl border-2 border-slate-200 shadow-sm space-y-2">
+              <img id="gen_qrImg" crossorigin="anonymous" src="" alt="QR Code ประจำสายแนะแนว" class="w-32 h-32 object-contain border p-1 rounded-xl" />
+              <div id="gen_qrCaption" class="text-xs font-extrabold text-slate-800 text-center">สายที่ 1 (อ.ชุติเดช)</div>
+              <button type="button" onclick="downloadTeacherQrCard()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs shadow transition flex items-center justify-center gap-1.5">
+                <span>⬇️ ดาวน์โหลด QR Code ส่งให้อาจารย์</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ตารางสรุปยอดผู้สมัครแยกตาม "สายแนะแนว" -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">GUIDANCE TEAM SUMMARY</span>
+              <h2 class="font-extrabold text-base text-slate-900 mt-1">📊 สรุปยอดผู้สมัครเรียนและสถานะชำระเงิน แยกตาม "สายแนะแนว"</h2>
+              <p class="text-xs text-slate-500">เปรียบเทียบยอดผู้สมัครทั้งหมด, ยอดอนุมัติแล้ว, รอตรวจสลิป และกลุ่มยังไม่ชำระเงิน เพื่อวางแผนลงพื้นที่แนะแนวซ้ำ</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="exportSummaryByGuidanceCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow transition">
+                📊 ส่งออก Excel สรุปทุกสาย + รายชื่อ (.csv)
+              </button>
+              <button type="button" onclick="exportUnpaidFollowUpCSV()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow transition">
+                📞 ส่งออก Excel เฉพาะกลุ่มยังไม่ชำระเงิน (.csv)
+              </button>
             </div>
           </div>
 
-          <div class="md:col-span-4 flex flex-col items-center justify-center bg-white p-4 rounded-2xl border-2 border-slate-200 shadow-sm space-y-2">
-            <img id="gen_qrImg" crossorigin="anonymous" src="" alt="QR Code ประจำสายแนะแนว" class="w-32 h-32 object-contain border p-1 rounded-xl" />
-            <div id="gen_qrCaption" class="text-xs font-extrabold text-slate-800 text-center">สายที่ 1 (อ.ชุติเดช)</div>
-            <button type="button" onclick="downloadTeacherQrCard()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs shadow transition flex items-center justify-center gap-1.5">
-              <span>⬇️ ดาวน์โหลด QR Code ส่งให้อาจารย์</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- =============================================================== -->
-      <!-- กล่องที่ 2: ตารางสรุปยอดผู้สมัครแยกตาม "สายแนะแนว" + ส่งออก Excel -->
-      <!-- =============================================================== -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">GUIDANCE TEAM SUMMARY</span>
-            <h2 class="font-extrabold text-base text-slate-900 mt-1">📊 สรุปยอดผู้สมัครเรียนและสถานะชำระเงิน แยกตาม "สายแนะแนว"</h2>
-            <p class="text-xs text-slate-500">เปรียบเทียบยอดผู้สมัครทั้งหมด, ยอดอนุมัติแล้ว, รอตรวจสลิป และกลุ่มยังไม่ชำระเงิน เพื่อวางแผนลงพื้นที่แนะแนวซ้ำ</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="exportSummaryByGuidanceCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow transition">
-              📊 ส่งออก Excel สรุปทุกสาย + รายชื่อ (.csv)
-            </button>
-            <button type="button" onclick="exportUnpaidFollowUpCSV()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow transition">
-              📞 ส่งออก Excel เฉพาะกลุ่มยังไม่ชำระเงิน (.csv)
-            </button>
+          <div class="overflow-x-auto border rounded-xl">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-emerald-50 text-emerald-950 border-b">
+                <tr>
+                  <th class="p-2.5">สายแนะแนว (อาจารย์ผู้แนะแนว)</th>
+                  <th class="p-2.5 text-center">รวมสมัคร</th>
+                  <th class="p-2.5 text-center text-emerald-800">✅ อนุมัติแล้ว</th>
+                  <th class="p-2.5 text-center text-sky-800">⏳ รอตรวจสลิป</th>
+                  <th class="p-2.5 text-center text-amber-800">📞 ยังไม่โอน</th>
+                  <th class="p-2.5 text-center">ปวช. / ปวส.</th>
+                  <th class="p-2.5 text-center">บัญชี / ดิจิทัล</th>
+                  <th class="p-2.5 text-center">ได้โควตา 30</th>
+                  <th class="p-2.5 text-center">ทุนเรียนดี</th>
+                  <th class="p-2.5">โรงเรียนเดิมในสายนี้</th>
+                </tr>
+              </thead>
+              <tbody id="guidanceSummaryTableBody"></tbody>
+            </table>
           </div>
         </div>
 
-        <div class="overflow-x-auto border rounded-xl">
-          <table class="w-full text-xs text-left border-collapse">
-            <thead class="bg-emerald-50 text-emerald-950 border-b">
-              <tr>
-                <th class="p-2.5">สายแนะแนว (อาจารย์ผู้แนะแนว)</th>
-                <th class="p-2.5 text-center">รวมสมัคร</th>
-                <th class="p-2.5 text-center text-emerald-800">✅ อนุมัติแล้ว</th>
-                <th class="p-2.5 text-center text-sky-800">⏳ รอตรวจสลิป</th>
-                <th class="p-2.5 text-center text-amber-800">📞 ยังไม่โอน</th>
-                <th class="p-2.5 text-center">ปวช. / ปวส.</th>
-                <th class="p-2.5 text-center">บัญชี / ดิจิทัล</th>
-                <th class="p-2.5 text-center">ได้โควตา 30</th>
-                <th class="p-2.5 text-center">ทุนเรียนดี</th>
-                <th class="p-2.5">โรงเรียนเดิมในสายนี้</th>
-              </tr>
-            </thead>
-            <tbody id="guidanceSummaryTableBody"></tbody>
-          </table>
-        </div>
-      </div>
+        <!-- ตารางจัดการรายชื่อผู้สมัคร -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-extrabold text-base text-slate-900">🔍 จัดการรายชื่อผู้สมัคร ตรวจสลิป และติดตามกลุ่มยังไม่ชำระเงิน</h2>
+              <p class="text-xs text-slate-500">เลือกตัวกรองด้านขวาเพื่อดูเฉพาะกลุ่มที่ต้องการ (เช่น กรอง <strong>"ยังไม่ชำระเงิน" + "สายที่ 1"</strong> เพื่อโทรติดตามหรือส่งลิงก์แนบสลิป)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+              <select id="filterStatusSelect" onchange="renderAdminList()" class="border-2 border-emerald-400 bg-emerald-50/50 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-800">
+                <option value="">ทุกสถานะการชำระเงิน</option>
+                <option value="รอตรวจสอบสลิป">⏳ รอตรวจสอบสลิป</option>
+                <option value="ยังไม่ชำระเงิน">📞 ยังไม่ชำระเงิน (แนะแนวซ้ำ)</option>
+                <option value="อนุมัติแล้ว">✅ อนุมัติแล้ว</option>
+                <option value="สลิปไม่ผ่าน">❌ สลิปไม่ผ่าน</option>
+              </select>
+              <select id="filterTeamSelect" onchange="renderAdminList()" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700">
+                <option value="">ทุกสายแนะแนว</option>
+              </select>
+              <select id="filterSchoolSelect" onchange="renderAdminList()" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700">
+                <option value="">ทุกโรงเรียนเดิม</option>
+              </select>
+              <input type="text" id="searchInput" oninput="renderAdminList()" placeholder="ค้นหาชื่อ, รหัส 70-xxx, เบอร์โทร..." class="border-2 border-slate-200 rounded-xl px-3.5 py-2 text-xs w-full sm:w-56 focus:border-indigo-600 outline-none" />
+            </div>
+          </div>
 
-      <!-- =============================================================== -->
-      <!-- กล่องที่ 3: ตารางจัดการรายชื่อผู้สมัคร (ตรวจสลิป / แนะแนวซ้ำ / ใบมอบตัว) -->
-      <!-- =============================================================== -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="font-extrabold text-base text-slate-900">🔍 จัดการรายชื่อผู้สมัคร ตรวจสลิป และติดตามกลุ่มยังไม่ชำระเงิน</h2>
-            <p class="text-xs text-slate-500">เลือกตัวกรองด้านขวาเพื่อดูเฉพาะกลุ่มที่ต้องการ (เช่น กรอง <strong>"ยังไม่ชำระเงิน" + "สายที่ 1"</strong> เพื่อโทรติดตามหรือส่งลิงก์แนบสลิป)</p>
+          <div class="overflow-x-auto max-h-[420px] overflow-y-auto border rounded-xl">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-100 sticky top-0 text-slate-700 border-b z-10">
+                <tr>
+                  <th class="p-2.5">ใบสมัคร / รหัส</th>
+                  <th class="p-2.5">ชื่อ - นามสกุล & เบอร์โทร</th>
+                  <th class="p-2.5">ระดับ / สาขา & รร.เดิม</th>
+                  <th class="p-2.5">สายแนะแนว</th>
+                  <th class="p-2.5">สถานะชำระเงิน & โควตา 30</th>
+                  <th class="p-2.5">โปรโมชั่น</th>
+                  <th class="p-2.5 text-right">จัดการสลิป / แนะแนวซ้ำ / ใบมอบตัว</th>
+                </tr>
+              </thead>
+              <tbody id="adminTableBody"></tbody>
+            </table>
           </div>
-          <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-            <select id="filterStatusSelect" onchange="renderAdminList()" class="border-2 border-emerald-400 bg-emerald-50/50 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-800">
-              <option value="">ทุกสถานะการชำระเงิน</option>
-              <option value="รอตรวจสอบสลิป">⏳ รอตรวจสอบสลิป</option>
-              <option value="ยังไม่ชำระเงิน">📞 ยังไม่ชำระเงิน (แนะแนวซ้ำ)</option>
-              <option value="อนุมัติแล้ว">✅ อนุมัติแล้ว</option>
-              <option value="สลิปไม่ผ่าน">❌ สลิปไม่ผ่าน</option>
-            </select>
-            <select id="filterTeamSelect" onchange="renderAdminList()" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700">
-              <option value="">ทุกสายแนะแนว</option>
-            </select>
-            <select id="filterSchoolSelect" onchange="renderAdminList()" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700">
-              <option value="">ทุกโรงเรียนเดิม</option>
-            </select>
-            <input type="text" id="searchInput" oninput="renderAdminList()" placeholder="ค้นหาชื่อ, รหัส 70-xxx, เบอร์โทร..." class="border-2 border-slate-200 rounded-xl px-3.5 py-2 text-xs w-full sm:w-56 focus:border-indigo-600 outline-none" />
-          </div>
-        </div>
 
-        <div class="overflow-x-auto max-h-[420px] overflow-y-auto border rounded-xl">
-          <table class="w-full text-xs text-left border-collapse">
-            <thead class="bg-slate-100 sticky top-0 text-slate-700 border-b z-10">
-              <tr>
-                <th class="p-2.5">ใบสมัคร / รหัส</th>
-                <th class="p-2.5">ชื่อ - นามสกุล & เบอร์โทร</th>
-                <th class="p-2.5">ระดับ / สาขา & รร.เดิม</th>
-                <th class="p-2.5">สายแนะแนว</th>
-                <th class="p-2.5">สถานะชำระเงิน & โควตา 30</th>
-                <th class="p-2.5">โปรโมชั่น</th>
-                <th class="p-2.5 text-right">จัดการสลิป / แนะแนวซ้ำ / ใบมอบตัว</th>
-              </tr>
-            </thead>
-            <tbody id="adminTableBody"></tbody>
-          </table>
+          <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="text-xs font-bold text-indigo-950">✏️ ข้อมูลผู้ปกครองที่มาทำสัญญามอบตัวในวันนี้ (แก้ไขเพิ่มเติมได้ก่อนสั่งพิมพ์ใบมอบตัวด้านล่าง)</div>
+              <span id="selectedStudentLabel" class="text-[11px] font-extrabold text-indigo-800 bg-white px-2.5 py-0.5 rounded-full border border-indigo-200">ยังไม่ได้เลือกรายชื่อ</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <input type="text" id="rep_guardianName" oninput="syncReportPaper()" placeholder="ชื่อ-สกุล ผู้ปกครอง" class="border rounded-lg px-3 py-1.5 text-xs bg-white" />
+              <input type="text" id="rep_guardianJob" oninput="syncReportPaper()" placeholder="อาชีพผู้ปกครอง" class="border rounded-lg px-3 py-1.5 text-xs bg-white" />
+              <input type="text" id="rep_guardianWork" oninput="syncReportPaper()" placeholder="สถานที่ทำงานผู้ปกครอง" class="border rounded-lg px-3 py-1.5 text-xs bg-white" />
+              <input type="text" id="rep_guardianWorkProv" oninput="syncReportPaper()" placeholder="จังหวัดที่ทำงาน" value="พระนครศรีอยุธยา" class="border rounded-lg px-3 py-1.5 text-xs bg-white" />
+            </div>
+          </div>
         </div>
+      </section>
 
-        <!-- ช่องแก้ไขข้อมูลผู้ปกครองเพิ่มเติมสำหรับพิมพ์ใบมอบตัวด้านล่าง -->
-        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <div class="text-xs font-bold text-indigo-950">✏️ ข้อมูลผู้ปกครองที่มาทำสัญญามอบตัวในวันนี้ (แก้ไขเพิ่มเติมได้ก่อนสั่งพิมพ์ใบมอบตัวด้านล่าง)</div>
-            <span id="selectedStudentLabel" class="text-[11px] font-extrabold text-indigo-800 bg-white px-2.5 py-0.5 rounded-full border border-indigo-200">ยังไม่ได้เลือกรายชื่อ</span>
+      <!-- =================================================================== -->
+      <!-- กระดาษใบมอบตัวนักเรียน A4 (TH Sarabun PSK 1 หน้าสมดุล) -->
+      <!-- =================================================================== -->
+      <section id="reportPaperSection" class="overflow-x-auto">
+        <div id="reportPaper" class="a4-paper font-official">
+          <div class="flex justify-between items-start mb-0.5">
+            <div class="w-1/3 pt-1" style="font-size: 13pt;">
+              ลำดับผู้สมัคร: <strong id="p2_queueNo">#1</strong> | <span id="p2_guidanceNote" class="text-slate-700"></span>
+            </div>
+            <div class="w-1/3 flex justify-center">
+              <img src="icon.png" alt="โลโก้วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ" class="college-logo" style="width: 68px; height: 68px; object-fit: contain;" onerror="this.src=FALLBACK_LOGO_SVG" />
+            </div>
+            <div class="w-1/3 text-right pt-1" style="font-size: 14.5pt;">
+              เลขประจำตัว <span id="p2_studentCode" class="dotted-line min-w-[90px] text-center">70-001</span>
+            </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-            <input type="text" id="rep_guardianName" oninput="syncReportPaper()" placeholder="ชื่อ-สกุล ผู้ปกครอง" class="border rounded-lg px-3 py-1.5 text-xs bg-white" />
-            <input type="text" id="rep_guardianJob" oninput="syncReportPaper()" placeholder="อาชีพผู้ปกครอง" class="border rounded-lg px-3 py-1.5 text-xs bg-white" />
-            <input type="text" id="rep_guardianWork" oninput="syncReportPaper()" placeholder="สถานที่ทำงานผู้ปกครอง" class="border rounded-lg px-3 py-1.5 text-xs bg-white" />
-            <input type="text" id="rep_guardianWorkProv" oninput="syncReportPaper()" placeholder="จังหวัดที่ทำงาน" value="พระนครศรีอยุธยา" class="border rounded-lg px-3 py-1.5 text-xs bg-white" />
+
+          <div class="text-center mb-2" style="line-height: 1.15;">
+            <div class="font-bold" style="font-size: 19pt;">ใบมอบตัวนักเรียน</div>
+            <div class="font-bold" style="font-size: 17pt;">วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</div>
+            <div style="font-size: 15pt;">อำเภอเสนา จังหวัดพระนครศรีอยุธยา</div>
+            <div class="pt-0.5" style="font-size: 15pt;">
+              วันที่ <span id="p2_day" class="dotted-line min-w-[45px]"></span>
+              เดือน <span id="p2_month" class="dotted-line min-w-[100px]"></span>
+              พ.ศ. <span id="p2_year" class="dotted-line min-w-[65px]"></span>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="indent-10">
+              ข้าพเจ้า (ชื่อผู้ปกครอง) <span id="p2_guardianName" class="dotted-line min-w-[350px]"></span>
+            </div>
+            <div>
+              ที่อยู่ปัจจุบันของผู้ปกครอง บ้านเลขที่ <span id="p2_addrNo" class="dotted-line min-w-[65px] text-center"></span>
+              หมู่ที่ <span id="p2_addrMoo" class="dotted-line min-w-[45px] text-center"></span>
+              ตำบล <span id="p2_addrTambon" class="dotted-line min-w-[170px]"></span>
+            </div>
+            <div>
+              อำเภอ <span id="p2_addrAmphoe" class="dotted-line min-w-[140px]">เสนา</span>
+              จังหวัด <span id="p2_addrProvince" class="dotted-line min-w-[160px]">พระนครศรีอยุธยา</span>
+              รหัสไปรษณีย์ <span id="p2_addrZip" class="dotted-line min-w-[100px] text-center">13110</span>
+            </div>
+            <div>
+              อาชีพผู้ปกครอง <span id="p2_guardianJob" class="dotted-line min-w-[140px]"></span>
+              สถานที่ทำงาน <span id="p2_guardianWork" class="dotted-line min-w-[160px]"></span>
+              จังหวัด <span id="p2_guardianWorkProv" class="dotted-line min-w-[130px]">พระนครศรีอยุธยา</span>
+            </div>
+            <div class="indent-10">
+              ขอรับรองว่า (นาย/นางสาว) <span id="p2_studentName" class="dotted-line min-w-[320px]"></span>
+            </div>
+            <div>
+              เกี่ยวข้องเป็น <span id="p2_relation" class="dotted-line min-w-[110px] text-center"></span>
+              ซึ่งอยู่ในความปกครองของข้าพเจ้า ข้าพเจ้าจะดูแล อบรมสั่งสอน ให้มีความเคารพเชื่อฟังและพฤติกรรมตามกฎระเบียบของโรงเรียนในหัวข้อต่อไปนี้
+            </div>
+
+            <ol class="list-decimal pl-12 space-y-0.5 py-0.5">
+              <li>จะต้องแต่งกายถูกต้องตามระเบียบที่โรงเรียนกำหนดไว้ทุกประการ</li>
+              <li>ไม่มาโรงเรียนสาย ขาดเรียน หรือจงใจหนีเรียนโดยไม่มีเหตุผลสมควร</li>
+              <li>ไม่เล่นการพนัน ดื่มของมึนเมา หรือ เสพยาเสพติดทุกชนิด</li>
+              <li>ไม่ก่อเหตุทะเลาะวิวาท หรือ ก่อคดีอาชญากรรมทุกชนิด หรือสร้างความวุ่นวาย ยุ่งยากในการปกครองดูแล</li>
+              <li>ให้ความเคารพเชื่อฟัง ครู อาจารย์ ยึดถือกฎระเบียบข้อบังคับของโรงเรียนโดยเคร่งครัด</li>
+              <li>เมื่อทางโรงเรียนมีความประสงค์จะพบผู้ปกครอง ขอให้ผู้ปกครองมาพบตามที่โรงเรียนแจ้งทุกครั้ง</li>
+            </ol>
+
+            <p class="indent-10 pt-0.5">
+              ข้าพเจ้าได้รับทราบข้อกำหนดเกี่ยวกับคุณสมบัติการเข้าสมัครเป็นนักศึกษาแล้ว และขอรับรองว่าข้อความหรือเอกสารประกอบการสมัครเรียนข้างต้นเป็นความจริงทุกประการ หากปรากฏภายหลังว่าข้อความหรือเอกสารหลักฐานที่ใช้ในการสมัครไม่ครบถ้วน หรือมีการปลอมแปลงเอกสาร ข้าพเจ้ายินยอมให้ถอนสภาพความเป็นนักศึกษา รวมทั้งไม่เรียกร้องค่าเสียหายใด ๆ จากสถานศึกษาทั้งสิ้น
+            </p>
+          </div>
+
+          <div class="mt-3 space-y-2 flex flex-col items-center">
+            <div class="text-center">
+              <div class="flex items-center justify-center gap-2">
+                <span>ลงชื่อ</span>
+                <canvas id="sigRepGuardian" width="180" height="32" class="sig-pad rounded"></canvas>
+                <span>ผู้ปกครอง</span>
+              </div>
+              <div>(<span id="p2_sigGuardian" class="dotted-line min-w-[190px]"></span>)</div>
+              <button type="button" onclick="clearCanvas('sigRepGuardian')" class="no-print text-red-600 underline" style="font-size: 10pt;">ล้างลายเซ็นผู้ปกครอง</button>
+            </div>
+
+            <div class="text-center">
+              <div class="flex items-center justify-center gap-2">
+                <span>ลงชื่อ</span>
+                <canvas id="sigRepStudent" width="180" height="32" class="sig-pad rounded"></canvas>
+                <span>นักศึกษา</span>
+              </div>
+              <div>(<span id="p2_sigStudent" class="dotted-line min-w-[190px]"></span>)</div>
+              <button type="button" onclick="clearCanvas('sigRepStudent')" class="no-print text-red-600 underline" style="font-size: 10pt;">ล้างลายเซ็นนักศึกษา</button>
+            </div>
+
+            <div class="text-center">
+              <div class="flex items-center justify-center gap-2">
+                <span>ลงชื่อ</span>
+                <canvas id="sigRepOfficer" width="180" height="32" class="sig-pad rounded"></canvas>
+                <span>ผู้รับมอบตัว</span>
+              </div>
+              <div>(..........................................................)</div>
+              <button type="button" onclick="clearCanvas('sigRepOfficer')" class="no-print text-red-600 underline" style="font-size: 10pt;">ล้างลายเซ็นผู้รับมอบตัว</button>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
     </div><!-- จบแท็บที่ 1 (tab-dashboard) -->
 
@@ -612,7 +696,6 @@
     <!-- ===================================================================== -->
     <section id="tab-users" class="no-print hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- ฟอร์มเพิ่มบัญชีอาจารย์/แอดมินใหม่ -->
         <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border-2 border-sky-200 p-5 space-y-4">
           <div>
             <span class="bg-sky-700 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">ADD TEACHER / ADMIN</span>
@@ -673,7 +756,6 @@
           </div>
         </div>
 
-        <!-- ตารางรายชื่อบัญชีทั้งหมดในแผ่นงาน Users -->
         <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -722,8 +804,8 @@
       </svg>
     `);
 
-    let currentAdminAuth = null; // { phone, password }
-    let currentAdminUser = null; // { phone, name, team, role, canApprove }
+    let currentAdminAuth = null;
+    let currentAdminUser = null;
     let applicants = [];
     let auditLogs = [];
     let usersSummary = [];
@@ -737,6 +819,200 @@
     };
     let selectedApplicant = null;
     let inspectingApplicant = null;
+
+    // =========================================================================
+    // ฟังก์ชันยูทิลิตี้พื้นฐาน (Toast, Clipboard, URL, Helpers)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg, icon = '✅') {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastIcon').innerText = icon;
+      document.getElementById('toastMsg').innerText = msg;
+      box.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3600);
+    }
+
+    function copyToClipboard(text, successMsg) {
+      if (!text) return;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'คัดลอกเรียบร้อยแล้ว', '📋');
+      } catch (e) {
+        showToast('กรุณาคัดลอกข้อความด้วยตนเอง', '⚠️');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function getIndexPageBaseUrl() {
+      const href = window.location.href.split('?')[0].split('#')[0];
+      if (href.endsWith('admin.html')) return href.replace(/admin\.html$/, 'index.html');
+      if (href.endsWith('/')) return href + 'index.html';
+      return href.replace(/[^/]+$/, 'index.html');
+    }
+
+    function getDirectSlipLink(studentCode) {
+      return `${getIndexPageBaseUrl()}?lookup=${encodeURIComponent(studentCode)}`;
+    }
+
+    function copyStudentSlipLink(event, studentCode, fullName) {
+      if (event) event.stopPropagation();
+      const link = getDirectSlipLink(studentCode);
+      copyToClipboard(link, `คัดลอกลิงก์แนบสลิปของ ${fullName} เรียบร้อย ส่งทาง LINE ได้เลย!`);
+    }
+
+    function getPaymentStatus(a) {
+      return (a && a.paymentStatus) ? a.paymentStatus : 'ยังไม่ชำระเงิน';
+    }
+
+    function getApplicantGuidanceText(a) {
+      if (!a) return 'ส่วนกลางวิทยาลัย';
+      if (a.guidanceLabel) return a.guidanceLabel;
+      if (a.guidanceTeam || a.guidanceTeacher) {
+        return `${a.guidanceTeam || ''} ${a.guidanceTeacher ? '(' + a.guidanceTeacher + ')' : ''}`.trim();
+      }
+      return 'ส่วนกลางวิทยาลัย';
+    }
+
+    function getApplicantSchoolText(a) {
+      if (!a || !a.gradSchool) return 'ไม่ระบุโรงเรียนเดิม';
+      return String(a.gradSchool).trim() || 'ไม่ระบุโรงเรียนเดิม';
+    }
+
+    function extractDriveFileId(a) {
+      if (a && a.slipFileId) return a.slipFileId;
+      if (a && a.slipUrl) {
+        const m = String(a.slipUrl).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(a.slipUrl).match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        if (m) return m[1];
+      }
+      return '';
+    }
+
+    // =========================================================================
+    // เครื่องมือสร้างลิงก์สั้น & การ์ด QR Code ประจำสายแนะแนว
+    // =========================================================================
+    function markLinkPending() {
+      const badge = document.getElementById('genStatusBadge');
+      if (!badge) return;
+      badge.className = 'bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold px-3 py-1 rounded-full animate-pulse';
+      badge.innerText = '⚠️ มีการเปลี่ยนข้อมูล (กรุณากดปุ่มสร้างลิงก์สั้น)';
+    }
+
+    async function buildTeacherLink(showFeedback = false) {
+      const team = (document.getElementById('gen_team').value || '').trim() || 'สายที่ 1';
+      const teacher = (document.getElementById('gen_teacher').value || '').trim() || 'อ.แนะแนว';
+      const tel = (document.getElementById('gen_tel').value || '').trim() || '';
+
+      const btn = document.getElementById('btnBuildShort');
+      if (btn) btn.innerText = '⏳ กำลังย่อลิงก์สั้น...';
+
+      const baseUrl = getIndexPageBaseUrl();
+      const params = new URLSearchParams({ t: team, a: teacher, p: tel });
+      let finalUrl = `${baseUrl}?${params.toString()}`;
+
+      if (window.location.protocol.startsWith('http') && !window.location.hostname.includes('localhost') && !window.location.hostname.includes('127.0.0.1')) {
+        try {
+          const tinyRes = await fetch(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(finalUrl)}`);
+          if (tinyRes.ok) {
+            const shortTxt = await tinyRes.text();
+            if (shortTxt.startsWith('http')) finalUrl = shortTxt.trim();
+          }
+        } catch (e) {}
+      }
+
+      document.getElementById('gen_resultUrl').value = finalUrl;
+      document.getElementById('gen_openLink').href = finalUrl;
+      document.getElementById('gen_qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data=${encodeURIComponent(finalUrl)}`;
+      document.getElementById('gen_qrCaption').innerText = `${team} (${teacher})`;
+
+      if (btn) btn.innerText = '⚡ กดสร้างลิงก์สั้น & อัปเดต QR Code';
+
+      const badge = document.getElementById('genStatusBadge');
+      badge.className = 'bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-3 py-1 rounded-full';
+      badge.innerText = '✓ สร้างลิงก์สั้นและอัปเดต QR Code เรียบร้อยแล้ว';
+
+      if (showFeedback) {
+        showToast(`สร้างลิงก์สั้นและอัปเดต QR สำหรับ "${team} (${teacher})" เรียบร้อยแล้ว`, '⚡');
+      }
+    }
+
+    function copyTeacherLink() {
+      const val = document.getElementById('gen_resultUrl').value;
+      copyToClipboard(val, 'คัดลอกลิงก์สั้นประจำสายแนะแนวเรียบร้อยแล้ว!');
+    }
+
+    async function downloadTeacherQrCard() {
+      const team = document.getElementById('gen_team').value.trim() || 'สายแนะแนว';
+      const teacher = document.getElementById('gen_teacher').value.trim() || 'อาจารย์แนะแนว';
+      const tel = document.getElementById('gen_tel').value.trim() || '';
+      const qrUrl = document.getElementById('gen_qrImg').src;
+
+      try {
+        const res = await fetch(qrUrl);
+        const blob = await res.blob();
+        const bitmap = await createImageBitmap(blob);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 520;
+        canvas.height = 640;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(12, 12, canvas.width - 24, 95);
+        ctx.fillStyle = '#fde047';
+        ctx.font = 'bold 21px Prompt, Sarabun, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ', canvas.width / 2, 52);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '15px Prompt, Sarabun, sans-serif';
+        ctx.fillText('สแกนอ่านคู่มือ E-Book & กรอกใบสมัครเรียน (ปีการศึกษา 2570)', canvas.width / 2, 82);
+
+        ctx.drawImage(bitmap, 90, 125, 340, 340);
+
+        ctx.fillStyle = '#f0f9ff';
+        ctx.fillRect(36, 480, canvas.width - 72, 115);
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(36, 480, canvas.width - 72, 115);
+
+        ctx.fillStyle = '#0369a1';
+        ctx.font = 'bold 22px Prompt, Sarabun, sans-serif';
+        ctx.fillText(team, canvas.width / 2, 518);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 19px Prompt, Sarabun, sans-serif';
+        ctx.fillText(`อาจารย์ผู้แนะแนว: ${teacher}`, canvas.width / 2, 550);
+
+        if (tel) {
+          ctx.fillStyle = '#475569';
+          ctx.font = '16px Prompt, Sarabun, sans-serif';
+          ctx.fillText(`โทรติดต่อ: ${tel}`, canvas.width / 2, 578);
+        }
+
+        const safeName = `QR_${team}_${teacher}`.replace(/\s+/g, '_');
+        const link = document.createElement('a');
+        link.download = `${safeName}.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast(`ดาวน์โหลดการ์ด QR Code (${safeName}.png) เรียบร้อยแล้ว`, '⬇️');
+      } catch (err) {
+        window.open(qrUrl, '_blank');
+      }
+    }
 
     // =========================================================================
     // ระบบเข้าสู่ระบบ / ออกจากระบบ และการสลับแท็บสำหรับผู้ดูแลส่วนกลาง (ADMIN)
@@ -843,8 +1119,6 @@
       copyToClipboard(url, 'คัดลอกลิงก์หน้า teacher.html เรียบร้อยแล้ว ส่งให้อาจารย์ทุกสายใช้ล็อกอินได้เลย!');
     }
 
-    // =========================================================================
-    // ระบบแจ้งเตือน Toast Notification (แทน alert())
     // =========================================================================
     // ซิงค์ข้อมูลทั้งหมด + Audit Log + Users จาก Google Sheets (ผ่านสิทธิ์ ADMIN)
     // =========================================================================
@@ -1087,7 +1361,6 @@
       URL.revokeObjectURL(url);
     }
 
-    // ส่งออก Excel (.csv) ชุดที่ 1: สรุปยอดทุกสายแนะแนว + รายชื่อผู้สมัครทั้งหมด
     function exportSummaryByGuidanceCSV() {
       if (!applicants || applicants.length === 0) {
         showToast('ยังไม่มีข้อมูลผู้สมัครสำหรับส่งออกเป็นไฟล์ Excel ครับ', '⚠️');
@@ -1204,7 +1477,6 @@
       showToast('ส่งออกไฟล์ Excel สรุปยอดทุกสายแนะแนวเรียบร้อยแล้ว', '📊');
     }
 
-    // ส่งออก Excel (.csv) ชุดที่ 2: เฉพาะกลุ่ม "ยังไม่ชำระเงิน / สลิปไม่ผ่าน" สำหรับอาจารย์นำไปติดตามแนะแนวซ้ำ
     function exportUnpaidFollowUpCSV() {
       const followUpList = applicants.filter(a => {
         if (!a) return false;
@@ -1217,7 +1489,6 @@
         return;
       }
 
-      // จัดเรียงตามสายแนะแนวและโรงเรียนเดิม เพื่อให้ครูถือไปตามงานเป็นพื้นที่ได้ง่าย
       followUpList.sort((a, b) => {
         const gA = getApplicantGuidanceText(a);
         const gB = getApplicantGuidanceText(b);
@@ -1428,7 +1699,6 @@
       document.getElementById('sm_createdBy').innerText = found.createdBy || 'ผู้สมัครกรอกเอง';
       document.getElementById('sm_adminNote').value = found.adminNote || '';
 
-      // ป้ายสถานะปัจจุบัน
       const stBadge = document.getElementById('sm_currentStatusBadge');
       if (st === 'อนุมัติแล้ว') {
         stBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold border bg-emerald-100 text-emerald-900 border-emerald-400';
@@ -1444,7 +1714,6 @@
         stBadge.innerText = '📞 ยังไม่ชำระเงิน';
       }
 
-      // แสดงข้อมูลโควตาที่จะได้รับเมื่อกดอนุมัติ
       const qBox = document.getElementById('sm_quotaPreviewBox');
       const approveBtn = document.getElementById('sm_approveBtn');
       const rejectBtn = document.getElementById('sm_rejectBtn');
@@ -1468,7 +1737,6 @@
         rejectBtn.innerText = '❌ สลิปไม่ผ่าน (ให้ส่งใหม่)';
       }
 
-      // แสดงภาพสลิปจาก Google Drive
       const imgEl = document.getElementById('sm_slipImg');
       const phEl = document.getElementById('sm_slipPlaceholder');
       const phTxt = document.getElementById('sm_slipPlaceholderText');
