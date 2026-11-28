@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบเจ้าหน้าที่ & ส่งออก Excel สายแนะแนว + พิมพ์ใบมอบตัว - วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</title>
+  <title>ระบบเจ้าหน้าที่ ตรวจอนุมัติสลิป & พิมพ์ใบมอบตัว ปีการศึกษา 2570 | วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
+    /* ฟอนต์ราชการ TH Sarabun PSK พร้อม WebFont สำรอง */
     @font-face {
       font-family: 'TH SarabunPSK';
       src: local('TH SarabunPSK'), local('THSarabunPSK'), local('TH Sarabun New'), local('THSarabunNew'),
@@ -22,11 +23,17 @@
       font-style: normal;
     }
 
-    body { font-family: 'Prompt', sans-serif; background: #f1f5f9; color: #0f172a; }
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
     .font-official, .font-official * {
       font-family: 'TH SarabunPSK', 'TH Sarabun New', 'Sarabun', sans-serif !important;
     }
-    
+
+    /* กระดาษ A4 ใบมอบตัวนักเรียน (ขยับหัวกระดาษขึ้นและจัดระยะท้ายกระดาษให้สมดุลสวยงาม) */
     .a4-paper {
       width: 210mm;
       height: 296mm;
@@ -36,7 +43,7 @@
       background: #ffffff;
       color: #000000;
       box-sizing: border-box;
-      box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
       position: relative;
       line-height: 1.24;
       font-size: 15.5pt;
@@ -44,6 +51,7 @@
       overflow: hidden;
       display: block;
     }
+
     .dotted-line {
       border-bottom: 1px dotted #000000;
       display: inline-block;
@@ -53,11 +61,21 @@
       color: #000000;
       font-weight: bold;
     }
+
     canvas.sig-pad {
       border: 1px dashed #64748b;
       background: #fafafa;
       cursor: crosshair;
       touch-action: none;
+    }
+
+    /* แอนิเมชันแถบแจ้งเตือน Toast */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-anim {
+      animation: slideUpFade 0.25s ease-out forwards;
     }
 
     @media print {
@@ -72,6 +90,8 @@
         overflow: hidden !important;
       }
       .no-print { display: none !important; }
+      #adminAppShell { display: block !important; }
+      #tab-dashboard { display: block !important; }
       main { margin: 0 !important; padding: 0 !important; max-width: none !important; }
       .a4-paper {
         box-shadow: none !important;
@@ -88,30 +108,236 @@
     }
   </style>
 </head>
-<body>
+<body class="pb-16">
 
+  <!-- ===================================================================== -->
+  <!-- แถบแจ้งเตือน Toast Notification (แทนการใช้ alert()) -->
+  <!-- ===================================================================== -->
+  <div id="toastBox" class="no-print hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl border-2 border-amber-400 text-xs sm:text-sm font-semibold flex items-center gap-2 toast-anim max-w-[92vw]">
+    <span id="toastIcon">✅</span>
+    <span id="toastMsg">ดำเนินการเรียบร้อยแล้ว</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- หน้าจอเข้าสู่ระบบผู้ดูแลส่วนกลาง (ADMIN Login ด้วย เบอร์โทร + รหัสผ่าน) -->
+  <!-- ===================================================================== -->
+  <section id="adminLoginScreen" class="no-print min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-slate-800 overflow-hidden">
+      <div class="bg-slate-900 text-white p-6 text-center space-y-2">
+        <img src="icon.png" alt="โลโก้วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ" class="college-logo w-16 h-16 mx-auto rounded-full bg-white p-1 border-2 border-amber-400 object-contain" onerror="this.src=FALLBACK_LOGO_SVG" />
+        <div>
+          <span class="bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">ADMIN & FINANCE PORTAL 2570</span>
+          <h1 class="font-extrabold text-lg mt-1.5">เข้าสู่ระบบผู้ดูแลส่วนกลาง (Admin)</h1>
+          <p class="text-xs text-slate-300">วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</p>
+        </div>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
+        <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 text-xs text-amber-950 leading-relaxed">
+          🛡️ สำหรับเจ้าหน้าที่ฝ่ายทะเบียนและการเงิน (บทบาท <strong>ADMIN</strong> ในแผ่นงาน Users) เพื่อดูภาพรวมทุกสาย, อนุมัติ/แก้ไขสถานะสลิป, ดู <strong>Audit Log</strong> และจัดการบัญชีอาจารย์
+        </div>
+
+        <div id="adminLoginError" class="hidden bg-rose-50 border-2 border-rose-300 text-rose-700 text-xs font-bold p-3 rounded-xl"></div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">📱 เบอร์โทรศัพท์บัญชี Admin</label>
+          <input type="tel" id="admin_phone" required autocomplete="username" placeholder="เช่น 0352010000" class="w-full border-2 border-slate-200 focus:border-slate-900 outline-none rounded-xl px-4 py-3 text-sm font-mono font-bold" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">🔐 รหัสผ่าน</label>
+          <input type="password" id="admin_password" required autocomplete="current-password" placeholder="กรอกรหัสผ่านผู้ดูแลระบบ" class="w-full border-2 border-slate-200 focus:border-slate-900 outline-none rounded-xl px-4 py-3 text-sm font-mono font-bold" />
+        </div>
+
+        <button type="submit" id="adminLoginBtn" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold text-sm shadow-lg transition">
+          🔓 เข้าสู่ระบบผู้ดูแลส่วนกลาง
+        </button>
+
+        <div class="text-center text-[11px] text-slate-500 pt-2 border-t flex items-center justify-center gap-3">
+          <a href="teacher.html" class="text-sky-700 font-bold hover:underline">👨‍🏫 หน้าอาจารย์แนะแนว (teacher.html)</a>
+          <span>•</span>
+          <a href="index.html" class="text-emerald-700 font-bold hover:underline">📖 หน้าเว็บนักเรียน</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Modal ยืนยันออกจากระบบ (แทนการใช้ confirm()) -->
+  <div id="logoutConfirmModal" class="no-print hidden fixed inset-0 z-[115] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-slate-800 max-w-sm w-full p-6 text-center space-y-4">
+      <div class="w-14 h-14 mx-auto rounded-full bg-rose-100 border-2 border-rose-300 flex items-center justify-center text-2xl">🚪</div>
+      <div>
+        <h3 class="font-extrabold text-base text-slate-900">ยืนยันการออกจากระบบ Admin</h3>
+        <p id="logoutModalUserText" class="text-xs text-slate-500 mt-1">ต้องการออกจากระบบผู้ดูแลส่วนกลางในอุปกรณ์นี้ใช่หรือไม่?</p>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button type="button" onclick="performAdminLogout()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs">ยืนยันออกจากระบบ</button>
+        <button type="button" onclick="closeLogoutConfirmModal()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- หน้าต่าง Modal สำหรับตรวจภาพสลิปและกดอนุมัติ / ปฏิเสธสลิป -->
+  <!-- ===================================================================== -->
+  <div id="slipModal" class="no-print hidden fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-slate-800 max-w-3xl w-full overflow-hidden my-auto">
+      <!-- หัว Modal -->
+      <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between gap-3">
+        <div>
+          <span class="bg-emerald-400 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full">PAYMENT VERIFICATION</span>
+          <h3 class="font-bold text-sm sm:text-base mt-0.5">🧾 ตรวจสอบหลักฐานการโอนเงินยืนยันสิทธิ์ (1,000 บาท)</h3>
+        </div>
+        <button type="button" onclick="closeSlipModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-sm flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- เนื้อหา Modal -->
+      <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-5 max-h-[82vh] overflow-y-auto">
+        <!-- คอลัมน์ซ้าย: รูปสลิป -->
+        <div class="md:col-span-5 flex flex-col items-center justify-start bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 space-y-2.5">
+          <div class="text-xs font-bold text-slate-700 w-full flex items-center justify-between">
+            <span>ภาพสลิปจาก Google Drive</span>
+            <a id="sm_openDriveLink" href="#" target="_blank" class="text-sky-700 hover:underline font-bold">เปิดภาพเต็ม ↗</a>
+          </div>
+          <div class="w-full min-h-[260px] bg-white border rounded-xl flex items-center justify-center overflow-hidden p-1 relative">
+            <img id="sm_slipImg" src="" alt="ภาพสลิปโอนเงิน" class="max-h-[340px] w-auto object-contain rounded-lg hidden" />
+            <div id="sm_slipPlaceholder" class="text-center p-4 space-y-2">
+              <div class="text-3xl">🧾</div>
+              <div id="sm_slipPlaceholderText" class="text-xs text-slate-500">ไม่พบภาพสลิป หรือภาพกำลังโหลด...</div>
+            </div>
+          </div>
+          <div class="w-full bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-[11px] text-emerald-950 space-y-0.5">
+            <div class="font-extrabold">🏦 บัญชีปลายทางที่ต้องตรงกัน:</div>
+            <div>ธนาคารกสิกรไทย เลขที่ <strong>240-3-18897-5</strong></div>
+            <div>ชื่อบัญชี: วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</div>
+            <div>ยอดเงินที่ต้องเข้า: <strong class="text-emerald-700">1,000 บาท</strong></div>
+          </div>
+        </div>
+
+        <!-- คอลัมน์ขวา: รายละเอียดผู้สมัครและปุ่มกดอนุมัติ -->
+        <div class="md:col-span-7 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+              <div>
+                <span id="sm_codeBadge" class="bg-slate-900 text-amber-300 text-[11px] font-bold px-2.5 py-0.5 rounded-full">70-001</span>
+                <h4 id="sm_fullName" class="font-extrabold text-lg text-slate-900 mt-1">นาย...</h4>
+                <p id="sm_program" class="text-xs text-slate-600">ระดับ ปวช. • สาขาการบัญชี</p>
+              </div>
+              <div id="sm_currentStatusBadge" class="px-3 py-1 rounded-full text-xs font-extrabold border">รอตรวจสอบสลิป</div>
+            </div>
+
+            <!-- ข้อมูลการโอนและสายแนะแนว -->
+            <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border">
+              <div>
+                <span class="text-slate-500 block text-[11px]">ยอดโอนที่ผู้สมัครแจ้ง</span>
+                <strong id="sm_amount" class="text-emerald-700 text-sm">1,000 บาท</strong>
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[11px]">วัน-เวลาโอน (ตามแจ้ง)</span>
+                <strong id="sm_transferTime" class="text-slate-900">-</strong>
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[11px]">สายแนะแนว</span>
+                <strong id="sm_guidance" class="text-sky-800">-</strong>
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[11px]">โรงเรียนเดิม / เกรด</span>
+                <strong id="sm_schoolGpa" class="text-slate-800">-</strong>
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[11px]">ผู้อนุมัติสลิป</span>
+                <strong id="sm_approvedBy" class="text-emerald-800">-</strong>
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[11px]">ผู้บันทึกใบสมัคร</span>
+                <strong id="sm_createdBy" class="text-slate-700">-</strong>
+              </div>
+            </div>
+
+            <!-- แจ้งเตือนสถานะโควตา 30 คนแรกก่อนกดอนุมัติ -->
+            <div id="sm_quotaPreviewBox" class="p-3 rounded-xl text-xs border-2"></div>
+
+            <!-- ช่องหมายเหตุ / เหตุผลกรณีปฏิเสธ -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">หมายเหตุจากเจ้าหน้าที่ (หรือระบุเหตุผลหากปฏิเสธสลิป):</label>
+              <input type="text" id="sm_adminNote" placeholder="เช่น ยอดเงินเข้าบัญชีครบถ้วน / หรือระบุเหตุผลที่สลิปไม่ผ่าน..." class="w-full border-2 border-slate-200 focus:border-slate-800 outline-none rounded-xl px-3 py-2 text-xs bg-white" />
+            </div>
+          </div>
+
+          <!-- ปุ่มอนุมัติ / ปฏิเสธ -->
+          <div class="space-y-2 pt-2 border-t">
+            <button type="button" id="sm_approveBtn" onclick="executeSlipDecision('approve_slip')" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <span>✅ อนุมัติสลิป & ยืนยันสิทธิ์โควตา 30 คนแรก</span>
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="sm_rejectBtn" onclick="executeSlipDecision('reject_slip')" class="py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 font-bold text-xs transition">
+                ❌ สลิปไม่ผ่าน (ให้ส่งใหม่)
+              </button>
+              <button type="button" onclick="closeSlipModal()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+                ปิดหน้าต่าง
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ส่วนแสดงผลหลักของ Admin (ซ่อนจนกว่าจะล็อกอินผ่าน) -->
+  <div id="adminAppShell" class="hidden">
+
+  <!-- ===================================================================== -->
+  <!-- แถบเมนูหลักด้านบนสำหรับเจ้าหน้าที่ (ซ่อนเวลาสั่งพิมพ์) -->
+  <!-- ===================================================================== -->
   <header class="no-print bg-slate-900 text-white shadow-lg sticky top-0 z-50">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <img src="icon.png" alt="โลโก้วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ" class="college-logo w-11 h-11 rounded-full bg-white p-0.5 object-contain" onerror="this.src=FALLBACK_LOGO_SVG" />
         <div>
-          <span class="bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded">ADMIN & REGISTRAR PORTAL 2570</span>
-          <h1 class="font-bold text-sm md:text-lg">ระบบบริหารสายแนะแนว & พิมพ์ใบมอบตัวนักเรียน (วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ)</h1>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded">ADMIN & FINANCE PORTAL 2570</span>
+            <span id="adminUserBadge" class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[10px] font-bold px-2 py-0.5 rounded">ผู้ดูแลระบบ</span>
+          </div>
+          <h1 class="font-bold text-sm md:text-lg">ระบบตรวจอนุมัติสลิป Audit Log & พิมพ์ใบมอบตัวนักเรียน</h1>
+          <p class="text-[11px] text-slate-300">วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ • บัญชีรับโอน: กสิกรไทย 240-3-18897-5 (1,000 บาท)</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="fetchApplicantsFromCloud()" id="syncBtn" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs shadow transition">
-          🔄 ดึงรายชื่อล่าสุดจาก Google Sheets
+        <button onclick="fetchApplicantsFromCloud(true)" id="syncBtn" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs shadow transition">
+          🔄 ซิงค์ข้อมูลล่าสุด
         </button>
-        <button onclick="exportSummaryByGuidanceCSV()" class="px-3.5 py-2 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-extrabold text-xs shadow transition flex items-center gap-1">
-          📊 ส่งออก Excel สรุปยอดสายแนะแนว (.csv)
+        <button onclick="exportSummaryByGuidanceCSV()" class="px-3.5 py-2 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-extrabold text-xs shadow transition">
+          📊 Excel สรุปทุกสาย
         </button>
-        <a href="https://drive.google.com/drive/folders/1gOq0K3Bhb8xmjbYYDNCa8u1_0Xz58WB5" target="_blank" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/15">
-          📂 เปิดโฟลเดอร์ Google Drive
+        <button onclick="exportUnpaidFollowUpCSV()" class="px-3.5 py-2 rounded-xl bg-rose-400 hover:bg-rose-300 text-slate-950 font-extrabold text-xs shadow transition">
+          📞 Excel รอแนะแนวซ้ำ
+        </button>
+        <a href="https://drive.google.com/drive/folders/1gOq0K3Bhb8xmjbYYDNCa8u1_0Xz58WB5" target="_blank" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/15">
+          📂 Google Drive
         </a>
         <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-xs shadow">
-          🖨️ พิมพ์ใบมอบตัวนักเรียน (1 หน้า A4)
+          🖨️ พิมพ์ใบมอบตัว (A4)
+        </button>
+        <button onclick="openLogoutConfirmModal()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/40 font-bold text-xs transition">
+          🚪 ออกจากระบบ
+        </button>
+      </div>
+    </div>
+
+    <!-- แถบสลับ 3 แท็บงานหลักของ Admin -->
+    <div class="bg-slate-800/90 border-t border-slate-700">
+      <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto">
+        <button type="button" onclick="switchAdminTab('dashboard')" id="adminTabBtn_dashboard" class="shrink-0 px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950 shadow transition">
+          📋 1. แดชบอร์ด ตรวจสลิป & ใบมอบตัว
+        </button>
+        <button type="button" onclick="switchAdminTab('audit')" id="adminTabBtn_audit" class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-slate-700/70 hover:bg-slate-700 text-slate-200 transition flex items-center gap-1.5">
+          <span>📜 2. ประวัติการอนุมัติ (Audit Log)</span>
+          <span id="auditTabCountBadge" class="bg-slate-900 text-amber-300 text-[10px] px-2 py-0.5 rounded-full">0</span>
+        </button>
+        <button type="button" onclick="switchAdminTab('users')" id="adminTabBtn_users" class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-slate-700/70 hover:bg-slate-700 text-slate-200 transition flex items-center gap-1.5">
+          <span>👥 3. จัดการบัญชีอาจารย์ / แอดมิน</span>
+          <span id="usersTabCountBadge" class="bg-slate-900 text-emerald-300 text-[10px] px-2 py-0.5 rounded-full">0</span>
         </button>
       </div>
     </div>
@@ -119,34 +345,66 @@
 
   <main class="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
 
+    <!-- ===================================================================== -->
+    <!-- แท็บที่ 1: แดชบอร์ดภาพรวม ตรวจสลิป สร้างลิงก์ และพิมพ์ใบมอบตัว -->
+    <!-- ===================================================================== -->
+    <div id="tab-dashboard" class="space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- แผงควบคุมเจ้าหน้าที่ทั้งหมด (ซ่อนเวลาสั่งพิมพ์กระดาษ A4) -->
+    <!-- ===================================================================== -->
     <section class="no-print space-y-5">
-      <!-- การ์ดสถิติภาพรวม -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-          <div class="text-xs text-slate-500">ผู้สมัครทั้งหมด (ปีการศึกษา 2570)</div>
+
+      <!-- แถวการ์ดสถิติภาพรวม 6 ช่อง (คลิกกรองสถานะได้ทันที) -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div onclick="quickFilterStatus('')" class="cursor-pointer bg-white p-3.5 rounded-2xl shadow-sm border-2 border-slate-200 hover:border-slate-400 transition">
+          <div class="text-[11px] text-slate-500 font-semibold">ใบสมัครทั้งหมด</div>
           <div id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0 คน</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">คลิกดูทั้งหมด</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-rose-200">
-          <div class="text-xs text-rose-600 font-semibold">โควตา 30 คนแรก (ลด 1,000.-)</div>
-          <div id="statQuota" class="text-2xl font-extrabold text-rose-600 mt-1">เหลือ 30 / 30</div>
+
+        <div onclick="quickFilterStatus('อนุมัติแล้ว')" class="cursor-pointer bg-emerald-50 p-3.5 rounded-2xl shadow-sm border-2 border-emerald-400 hover:bg-emerald-100/70 transition">
+          <div class="text-[11px] text-emerald-800 font-bold">✅ โควตา 30 คนแรก</div>
+          <div id="statQuota" class="text-2xl font-extrabold text-emerald-700 mt-1">0 / 30</div>
+          <div id="statQuotaRemainSub" class="text-[10px] text-emerald-700 font-semibold mt-0.5">คงเหลือ 30 สิทธิ์</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-200">
-          <div class="text-xs text-blue-700">สาขาการบัญชี</div>
-          <div id="statAcc" class="text-2xl font-extrabold text-blue-900 mt-1">0 คน</div>
+
+        <div onclick="quickFilterStatus('รอตรวจสอบสลิป')" class="cursor-pointer bg-sky-50 p-3.5 rounded-2xl shadow-sm border-2 border-sky-400 hover:bg-sky-100/70 transition">
+          <div class="text-[11px] text-sky-800 font-bold">⏳ รอตรวจสอบสลิป</div>
+          <div id="statPending" class="text-2xl font-extrabold text-sky-700 mt-1">0 คน</div>
+          <div class="text-[10px] text-sky-700 mt-0.5">คลิกเพื่อตรวจอนุมัติ</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-indigo-200">
-          <div class="text-xs text-indigo-700">สาขาเทคโนโลยีธุรกิจดิจิทัล</div>
-          <div id="statDig" class="text-2xl font-extrabold text-indigo-900 mt-1">0 คน</div>
+
+        <div onclick="quickFilterStatus('ยังไม่ชำระเงิน')" class="cursor-pointer bg-amber-50 p-3.5 rounded-2xl shadow-sm border-2 border-amber-400 hover:bg-amber-100/70 transition">
+          <div class="text-[11px] text-amber-800 font-bold">📞 ยังไม่ชำระเงิน</div>
+          <div id="statUnpaid" class="text-2xl font-extrabold text-amber-700 mt-1">0 คน</div>
+          <div class="text-[10px] text-amber-700 mt-0.5">คลิกดูกลุ่มแนะแนวซ้ำ</div>
+        </div>
+
+        <div onclick="quickFilterStatus('สลิปไม่ผ่าน')" class="cursor-pointer bg-rose-50 p-3.5 rounded-2xl shadow-sm border-2 border-rose-300 hover:bg-rose-100/70 transition">
+          <div class="text-[11px] text-rose-700 font-bold">❌ สลิปไม่ผ่าน</div>
+          <div id="statRejected" class="text-2xl font-extrabold text-rose-600 mt-1">0 คน</div>
+          <div class="text-[10px] text-rose-600 mt-0.5">รอผู้สมัครแนบใหม่</div>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-2xl shadow-sm border-2 border-indigo-200">
+          <div class="text-[11px] text-indigo-700 font-bold">📚 แยกตามสาขา</div>
+          <div class="text-xs font-extrabold text-slate-800 mt-1.5 space-y-0.5">
+            <div>บัญชี: <span id="statAcc" class="text-blue-700">0</span> คน</div>
+            <div>ดิจิทัล: <span id="statDig" class="text-indigo-700">0</span> คน</div>
+          </div>
         </div>
       </div>
 
-      <!-- ส่วนสร้างลิงก์สั้น & ดาวน์โหลด QR Code ประจำสายแนะแนว -->
+      <!-- =============================================================== -->
+      <!-- กล่องที่ 1: สร้างลิงก์สั้นแยกสายแนะแนว & ดาวน์โหลดการ์ด QR Code -->
+      <!-- =============================================================== -->
       <div class="bg-gradient-to-r from-sky-50 via-indigo-50 to-amber-50 rounded-2xl shadow-sm border-2 border-sky-200 p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span class="bg-sky-700 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">SHORT LINK & QR GENERATOR</span>
             <h2 class="font-extrabold text-base text-slate-900 mt-1">🧭 สร้างลิงก์สั้นแยกสายแนะแนว & ดาวน์โหลด QR Code ส่งให้อาจารย์</h2>
-            <p class="text-xs text-slate-600">เมื่อแก้ไขข้อมูลสายแนะแนว ให้กดปุ่ม <strong>"⚡ กดสร้างลิงก์สั้น & อัปเดต QR Code"</strong> ระบบจะย่อลิงก์ให้สั้นและอัปเดต QR Code ทันที</p>
+            <p class="text-xs text-slate-600">แก้ไขข้อมูลสายแนะแนวแล้วกดปุ่ม <strong>"⚡ กดสร้างลิงก์สั้น & อัปเดต QR Code"</strong> เพื่อย่อลิงก์และดาวน์โหลดรูป QR ส่งให้อาจารย์แต่ละสาย</p>
           </div>
           <span id="genStatusBadge" class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-3 py-1 rounded-full">
             ✓ ลิงก์สั้นและ QR Code พร้อมใช้งาน
@@ -198,17 +456,22 @@
         </div>
       </div>
 
-      <!-- ตารางสรุปยอดผู้สมัครแยกตามสายแนะแนว พร้อมปุ่มส่งออก Excel (.csv) -->
+      <!-- =============================================================== -->
+      <!-- กล่องที่ 2: ตารางสรุปยอดผู้สมัครแยกตาม "สายแนะแนว" + ส่งออก Excel -->
+      <!-- =============================================================== -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">GUIDANCE TEAM SUMMARY</span>
-            <h2 class="font-extrabold text-base text-slate-900 mt-1">📊 สรุปยอดผู้สมัครเรียนแยกตาม "สายแนะแนว"</h2>
-            <p class="text-xs text-slate-500">แสดงจำนวนผู้สมัครแยกตามสายแนะแนว ระดับชั้น สาขาวิชา และโปรโมชั่น สามารถกดส่งออกเป็นไฟล์ Excel (.csv) ได้ทันที</p>
+            <h2 class="font-extrabold text-base text-slate-900 mt-1">📊 สรุปยอดผู้สมัครเรียนและสถานะชำระเงิน แยกตาม "สายแนะแนว"</h2>
+            <p class="text-xs text-slate-500">เปรียบเทียบยอดผู้สมัครทั้งหมด, ยอดอนุมัติแล้ว, รอตรวจสลิป และกลุ่มยังไม่ชำระเงิน เพื่อวางแผนลงพื้นที่แนะแนวซ้ำ</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="exportSummaryByGuidanceCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition flex items-center gap-1.5 active:scale-95">
-              <span>📊 ส่งออกสรุปยอดแยกตามสายแนะแนว + รายชื่อ (.csv)</span>
+            <button type="button" onclick="exportSummaryByGuidanceCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow transition">
+              📊 ส่งออก Excel สรุปทุกสาย + รายชื่อ (.csv)
+            </button>
+            <button type="button" onclick="exportUnpaidFollowUpCSV()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow transition">
+              📞 ส่งออก Excel เฉพาะกลุ่มยังไม่ชำระเงิน (.csv)
             </button>
           </div>
         </div>
@@ -218,15 +481,15 @@
             <thead class="bg-emerald-50 text-emerald-950 border-b">
               <tr>
                 <th class="p-2.5">สายแนะแนว (อาจารย์ผู้แนะแนว)</th>
-                <th class="p-2.5 text-center">รวมผู้สมัคร</th>
-                <th class="p-2.5 text-center">ระดับ ปวช.</th>
-                <th class="p-2.5 text-center">ระดับ ปวส.</th>
-                <th class="p-2.5 text-center">สาขาการบัญชี</th>
-                <th class="p-2.5 text-center">สาขาธุรกิจดิจิทัล</th>
-                <th class="p-2.5 text-center">สิทธิ์ 30 คนแรก</th>
+                <th class="p-2.5 text-center">รวมสมัคร</th>
+                <th class="p-2.5 text-center text-emerald-800">✅ อนุมัติแล้ว</th>
+                <th class="p-2.5 text-center text-sky-800">⏳ รอตรวจสลิป</th>
+                <th class="p-2.5 text-center text-amber-800">📞 ยังไม่โอน</th>
+                <th class="p-2.5 text-center">ปวช. / ปวส.</th>
+                <th class="p-2.5 text-center">บัญชี / ดิจิทัล</th>
+                <th class="p-2.5 text-center">ได้โควตา 30</th>
                 <th class="p-2.5 text-center">ทุนเรียนดี</th>
-                <th class="p-2.5 text-center">กู้ กยศ.</th>
-                <th class="p-2.5">โรงเรียนเดิมที่สมัครเข้ามา</th>
+                <th class="p-2.5">โรงเรียนเดิมในสายนี้</th>
               </tr>
             </thead>
             <tbody id="guidanceSummaryTableBody"></tbody>
@@ -234,45 +497,56 @@
         </div>
       </div>
 
-      <!-- ตารางค้นหารายชื่อผู้สมัคร + กรองตามสายแนะแนว และ กรองตามโรงเรียนเดิม -->
+      <!-- =============================================================== -->
+      <!-- กล่องที่ 3: ตารางจัดการรายชื่อผู้สมัคร (ตรวจสลิป / แนะแนวซ้ำ / ใบมอบตัว) -->
+      <!-- =============================================================== -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="font-extrabold text-base text-slate-900">🔍 รายชื่อผู้สมัครเรียนรายบุคคล (คลิกที่รายชื่อเพื่อออกใบมอบตัวนักเรียน)</h2>
-            <p class="text-xs text-slate-500">คลิกเลือกชื่อผู้สมัครจากตาราง ข้อมูลจะแสดงในใบมอบตัวด้านล่างทันที</p>
+            <h2 class="font-extrabold text-base text-slate-900">🔍 จัดการรายชื่อผู้สมัคร ตรวจสลิป และติดตามกลุ่มยังไม่ชำระเงิน</h2>
+            <p class="text-xs text-slate-500">เลือกตัวกรองด้านขวาเพื่อดูเฉพาะกลุ่มที่ต้องการ (เช่น กรอง <strong>"ยังไม่ชำระเงิน" + "สายที่ 1"</strong> เพื่อโทรติดตามหรือส่งลิงก์แนบสลิป)</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+            <select id="filterStatusSelect" onchange="renderAdminList()" class="border-2 border-emerald-400 bg-emerald-50/50 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-800">
+              <option value="">ทุกสถานะการชำระเงิน</option>
+              <option value="รอตรวจสอบสลิป">⏳ รอตรวจสอบสลิป</option>
+              <option value="ยังไม่ชำระเงิน">📞 ยังไม่ชำระเงิน (แนะแนวซ้ำ)</option>
+              <option value="อนุมัติแล้ว">✅ อนุมัติแล้ว</option>
+              <option value="สลิปไม่ผ่าน">❌ สลิปไม่ผ่าน</option>
+            </select>
             <select id="filterTeamSelect" onchange="renderAdminList()" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700">
               <option value="">ทุกสายแนะแนว</option>
             </select>
             <select id="filterSchoolSelect" onchange="renderAdminList()" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700">
               <option value="">ทุกโรงเรียนเดิม</option>
             </select>
-            <input type="text" id="searchInput" oninput="renderAdminList()" placeholder="ค้นหาชื่อ, รร.เดิม, สายแนะแนว..." class="border-2 border-slate-200 rounded-xl px-4 py-2 text-xs w-full sm:w-64 focus:border-indigo-600 outline-none" />
+            <input type="text" id="searchInput" oninput="renderAdminList()" placeholder="ค้นหาชื่อ, รหัส 70-xxx, เบอร์โทร..." class="border-2 border-slate-200 rounded-xl px-3.5 py-2 text-xs w-full sm:w-56 focus:border-indigo-600 outline-none" />
           </div>
         </div>
 
-        <div class="overflow-x-auto max-h-64 overflow-y-auto border rounded-xl">
+        <div class="overflow-x-auto max-h-[420px] overflow-y-auto border rounded-xl">
           <table class="w-full text-xs text-left border-collapse">
-            <thead class="bg-slate-100 sticky top-0 text-slate-700 border-b">
+            <thead class="bg-slate-100 sticky top-0 text-slate-700 border-b z-10">
               <tr>
-                <th class="p-2.5">ลำดับ</th>
-                <th class="p-2.5">เลขประจำตัว</th>
-                <th class="p-2.5">ชื่อ - นามสกุล</th>
-                <th class="p-2.5">ระดับชั้น / สาขา</th>
-                <th class="p-2.5">โรงเรียนเดิม (วุฒิ / GPA)</th>
+                <th class="p-2.5">ใบสมัคร / รหัส</th>
+                <th class="p-2.5">ชื่อ - นามสกุล & เบอร์โทร</th>
+                <th class="p-2.5">ระดับ / สาขา & รร.เดิม</th>
                 <th class="p-2.5">สายแนะแนว</th>
-                <th class="p-2.5">โปรโมชั่นที่ได้รับ</th>
-                <th class="p-2.5">เบอร์ติดต่อ</th>
-                <th class="p-2.5 text-right">ใบมอบตัว</th>
+                <th class="p-2.5">สถานะชำระเงิน & โควตา 30</th>
+                <th class="p-2.5">โปรโมชั่น</th>
+                <th class="p-2.5 text-right">จัดการสลิป / แนะแนวซ้ำ / ใบมอบตัว</th>
               </tr>
             </thead>
             <tbody id="adminTableBody"></tbody>
           </table>
         </div>
 
-        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3">
-          <div class="text-xs font-bold text-indigo-950 mb-2">✏️ ข้อมูลผู้ปกครองที่มาทำสัญญามอบตัวในวันนี้ (แก้ไขเพิ่มเติมได้ก่อนสั่งพิมพ์)</div>
+        <!-- ช่องแก้ไขข้อมูลผู้ปกครองเพิ่มเติมสำหรับพิมพ์ใบมอบตัวด้านล่าง -->
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="text-xs font-bold text-indigo-950">✏️ ข้อมูลผู้ปกครองที่มาทำสัญญามอบตัวในวันนี้ (แก้ไขเพิ่มเติมได้ก่อนสั่งพิมพ์ใบมอบตัวด้านล่าง)</div>
+            <span id="selectedStudentLabel" class="text-[11px] font-extrabold text-indigo-800 bg-white px-2.5 py-0.5 rounded-full border border-indigo-200">ยังไม่ได้เลือกรายชื่อ</span>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
             <input type="text" id="rep_guardianName" oninput="syncReportPaper()" placeholder="ชื่อ-สกุล ผู้ปกครอง" class="border rounded-lg px-3 py-1.5 text-xs bg-white" />
             <input type="text" id="rep_guardianJob" oninput="syncReportPaper()" placeholder="อาชีพผู้ปกครอง" class="border rounded-lg px-3 py-1.5 text-xs bg-white" />
@@ -283,117 +557,162 @@
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- กระดาษใบมอบตัวนักเรียน A4 (ขยับหัวกระดาษขึ้น ท้ายกระดาษสมดุลสวยงาม) -->
-    <!-- ========================================================= -->
-    <section class="overflow-x-auto">
-      <div id="reportPaper" class="a4-paper font-official">
-        
-        <div class="flex justify-between items-start mb-0.5">
-          <div class="w-1/3 pt-1" style="font-size: 13pt;">
-            ลำดับผู้สมัคร: <strong id="p2_queueNo">#1</strong> | <span id="p2_guidanceNote" class="text-slate-700"></span>
+    </div><!-- จบแท็บที่ 1 (tab-dashboard) -->
+
+    <!-- ===================================================================== -->
+    <!-- แท็บที่ 2: ประวัติการอนุมัติสลิปและการทำรายการทั้งหมด (Audit Log) -->
+    <!-- ===================================================================== -->
+    <section id="tab-audit" class="no-print hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="bg-slate-900 text-amber-300 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">AUDIT LOG TRAIL</span>
+            <h2 class="font-extrabold text-base text-slate-900 mt-1">📜 ประวัติการอนุมัติสลิป การปฏิเสธ และการทำรายการทั้งหมด (Audit Log)</h2>
+            <p class="text-xs text-slate-500">บันทึกอัตโนมัติทุกครั้งที่มีอาจารย์ประจำสายหรือแอดมินกดอนุมัติ/ปฏิเสธสลิป หรือกรอก/อัปสลิปแทนผู้สมัคร (อ้างอิงเวลาจริงจากเซิร์ฟเวอร์ Google)</p>
           </div>
-          <div class="w-1/3 flex justify-center">
-            <img src="icon.png" alt="โลโก้วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ" class="college-logo" style="width: 68px; height: 68px; object-fit: contain;" onerror="this.src=FALLBACK_LOGO_SVG" />
-          </div>
-          <div class="w-1/3 text-right pt-1" style="font-size: 14.5pt;">
-            เลขประจำตัว <span id="p2_studentCode" class="dotted-line min-w-[90px] text-center">70-001</span>
-          </div>
+          <button type="button" onclick="exportAuditLogCSV()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold text-xs shadow transition">
+            📊 ส่งออก Audit Log เป็น Excel (.csv)
+          </button>
         </div>
 
-        <div class="text-center mb-2" style="line-height: 1.15;">
-          <div class="font-bold" style="font-size: 19pt;">ใบมอบตัวนักเรียน</div>
-          <div class="font-bold" style="font-size: 17pt;">วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</div>
-          <div style="font-size: 15pt;">อำเภอเสนา จังหวัดพระนครศรีอยุธยา</div>
-          <div class="pt-0.5" style="font-size: 15pt;">
-            วันที่ <span id="p2_day" class="dotted-line min-w-[45px]"></span>
-            เดือน <span id="p2_month" class="dotted-line min-w-[100px]"></span>
-            พ.ศ. <span id="p2_year" class="dotted-line min-w-[65px]"></span>
-          </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="auditTeamFilter" onchange="renderAuditLogTable()" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700">
+            <option value="">ทุกสายแนะแนว / แอดมิน</option>
+          </select>
+          <select id="auditActionFilter" onchange="renderAuditLogTable()" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700">
+            <option value="">ทุกการกระทำ</option>
+            <option value="อนุมัติ">เฉพาะรายการอนุมัติสลิป</option>
+            <option value="ปฏิเสธ">เฉพาะรายการปฏิเสธ/ยกเลิก</option>
+            <option value="แทน">เฉพาะรายการสมัคร/อัปสลิปแทน</option>
+          </select>
+          <input type="text" id="auditSearchInput" oninput="renderAuditLogTable()" placeholder="ค้นหาชื่ออาจารย์, รหัสผู้สมัคร 70-xxx, ชื่อผู้สมัคร..." class="flex-1 min-w-[220px] border-2 border-slate-200 focus:border-slate-900 outline-none rounded-xl px-3.5 py-2 text-xs" />
         </div>
 
-        <div class="space-y-1">
-          <div class="indent-10">
-            ข้าพเจ้า (ชื่อผู้ปกครอง) <span id="p2_guardianName" class="dotted-line min-w-[350px]"></span>
-          </div>
-          <div>
-            ที่อยู่ปัจจุบันของผู้ปกครอง บ้านเลขที่ <span id="p2_addrNo" class="dotted-line min-w-[65px] text-center"></span>
-            หมู่ที่ <span id="p2_addrMoo" class="dotted-line min-w-[45px] text-center"></span>
-            ตำบล <span id="p2_addrTambon" class="dotted-line min-w-[170px]"></span>
-          </div>
-          <div>
-            อำเภอ <span id="p2_addrAmphoe" class="dotted-line min-w-[140px]">เสนา</span>
-            จังหวัด <span id="p2_addrProvince" class="dotted-line min-w-[160px]">พระนครศรีอยุธยา</span>
-            รหัสไปรษณีย์ <span id="p2_addrZip" class="dotted-line min-w-[100px] text-center">13110</span>
-          </div>
-          <div>
-            อาชีพผู้ปกครอง <span id="p2_guardianJob" class="dotted-line min-w-[140px]"></span>
-            สถานที่ทำงาน <span id="p2_guardianWork" class="dotted-line min-w-[160px]"></span>
-            จังหวัด <span id="p2_guardianWorkProv" class="dotted-line min-w-[130px]">พระนครศรีอยุธยา</span>
-          </div>
-          <div class="indent-10">
-            ขอรับรองว่า (นาย/นางสาว) <span id="p2_studentName" class="dotted-line min-w-[320px]"></span>
-          </div>
-          <div>
-            เกี่ยวข้องเป็น <span id="p2_relation" class="dotted-line min-w-[110px] text-center"></span>
-            ซึ่งอยู่ในความปกครองของข้าพเจ้า ข้าพเจ้าจะดูแล อบรมสั่งสอน ให้มีความเคารพเชื่อฟังและพฤติกรรมตามกฎระเบียบของโรงเรียนในหัวข้อต่อไปนี้
-          </div>
-
-          <ol class="list-decimal pl-12 space-y-0.5 py-0.5">
-            <li>จะต้องแต่งกายถูกต้องตามระเบียบที่โรงเรียนกำหนดไว้ทุกประการ</li>
-            <li>ไม่มาโรงเรียนสาย ขาดเรียน หรือจงใจหนีเรียนโดยไม่มีเหตุผลสมควร</li>
-            <li>ไม่เล่นการพนัน ดื่มของมึนเมา หรือ เสพยาเสพติดทุกชนิด</li>
-            <li>ไม่ก่อเหตุทะเลาะวิวาท หรือ ก่อคดีอาชญากรรมทุกชนิด หรือสร้างความวุ่นวาย ยุ่งยากในการปกครองดูแล</li>
-            <li>ให้ความเคารพเชื่อฟัง ครู อาจารย์ ยึดถือกฎระเบียบข้อบังคับของโรงเรียนโดยเคร่งครัด</li>
-            <li>เมื่อทางโรงเรียนมีความประสงค์จะพบผู้ปกครอง ขอให้ผู้ปกครองมาพบตามที่โรงเรียนแจ้งทุกครั้ง</li>
-          </ol>
-
-          <p class="indent-10 pt-0.5">
-            ข้าพเจ้าได้รับทราบข้อกำหนดเกี่ยวกับคุณสมบัติการเข้าสมัครเป็นนักศึกษาแล้ว และขอรับรองว่าข้อความหรือเอกสารประกอบการสมัครเรียนข้างต้นเป็นความจริงทุกประการ หากปรากฏภายหลังว่าข้อความหรือเอกสารหลักฐานที่ใช้ในการสมัครไม่ครบถ้วน หรือมีการปลอมแปลงเอกสาร ข้าพเจ้ายินยอมให้ถอนสภาพความเป็นนักศึกษา รวมทั้งไม่เรียกร้องค่าเสียหายใด ๆ จากสถานศึกษาทั้งสิ้น
-          </p>
+        <div class="overflow-x-auto max-h-[540px] overflow-y-auto border rounded-xl">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-900 text-white sticky top-0 z-10">
+              <tr>
+                <th class="p-2.5">Log ID / วัน-เวลา</th>
+                <th class="p-2.5">ผู้ทำรายการ (บทบาท / สาย)</th>
+                <th class="p-2.5">การกระทำ</th>
+                <th class="p-2.5">ผู้สมัคร</th>
+                <th class="p-2.5">สถานะเดิม ➔ ใหม่</th>
+                <th class="p-2.5">โควตา 30</th>
+                <th class="p-2.5">หมายเหตุ & สลิป</th>
+              </tr>
+            </thead>
+            <tbody id="auditLogTableBody"></tbody>
+          </table>
         </div>
+      </div>
+    </section>
 
-        <div class="mt-3 space-y-2 flex flex-col items-center">
-          <div class="text-center">
-            <div class="flex items-center justify-center gap-2">
-              <span>ลงชื่อ</span>
-              <canvas id="sigRepGuardian" width="180" height="32" class="sig-pad rounded"></canvas>
-              <span>ผู้ปกครอง</span>
+    <!-- ===================================================================== -->
+    <!-- แท็บที่ 3: จัดการบัญชีอาจารย์และแอดมิน (แผ่นงาน Users) -->
+    <!-- ===================================================================== -->
+    <section id="tab-users" class="no-print hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- ฟอร์มเพิ่มบัญชีอาจารย์/แอดมินใหม่ -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border-2 border-sky-200 p-5 space-y-4">
+          <div>
+            <span class="bg-sky-700 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">ADD TEACHER / ADMIN</span>
+            <h2 class="font-extrabold text-base text-slate-900 mt-1">➕ เพิ่มบัญชีอาจารย์ประจำสายใหม่</h2>
+            <p class="text-xs text-slate-500">รองรับอาจารย์มากกว่า 1 ท่านต่อสายแนะแนว และกำหนดสิทธิ์การอนุมัติสลิปรายบุคคลได้ทันที</p>
+          </div>
+
+          <form onsubmit="handleAddUserSubmit(event)" class="space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">📱 เบอร์โทร (ใช้ล็อกอิน) *</label>
+                <input type="tel" id="nu_phone" required placeholder="เช่น 0891234567" class="w-full border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-mono font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">🔐 รหัสผ่าน *</label>
+                <input type="text" id="nu_password" required placeholder="เช่น 123456" class="w-full border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-mono font-bold" />
+              </div>
             </div>
-            <div>(<span id="p2_sigGuardian" class="dotted-line min-w-[190px]"></span>)</div>
-            <button onclick="clearCanvas('sigRepGuardian')" class="no-print text-red-600 underline" style="font-size: 10pt;">ล้างลายเซ็นผู้ปกครอง</button>
-          </div>
 
-          <div class="text-center">
-            <div class="flex items-center justify-center gap-2">
-              <span>ลงชื่อ</span>
-              <canvas id="sigRepStudent" width="180" height="32" class="sig-pad rounded"></canvas>
-              <span>นักศึกษา</span>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">👨‍🏫 ชื่อ - นามสกุลอาจารย์ / เจ้าหน้าที่ *</label>
+              <input type="text" id="nu_name" required placeholder="เช่น อ.สมหญิง รักดี" class="w-full border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold" />
             </div>
-            <div>(<span id="p2_sigStudent" class="dotted-line min-w-[190px]"></span>)</div>
-            <button onclick="clearCanvas('sigRepStudent')" class="no-print text-red-600 underline" style="font-size: 10pt;">ล้างลายเซ็นนักศึกษา</button>
-          </div>
 
-          <div class="text-center">
-            <div class="flex items-center justify-center gap-2">
-              <span>ลงชื่อ</span>
-              <canvas id="sigRepOfficer" width="180" height="32" class="sig-pad rounded"></canvas>
-              <span>ผู้รับมอบตัว</span>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">บทบาท (Role)</label>
+                <select id="nu_role" onchange="toggleNewUserRoleFields()" class="w-full border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-bold bg-white">
+                  <option value="TEACHER">อาจารย์แนะแนว (TEACHER)</option>
+                  <option value="ADMIN">ผู้ดูแลส่วนกลาง (ADMIN)</option>
+                </select>
+              </div>
+              <div id="nu_teamWrap">
+                <label class="block text-xs font-bold text-slate-700 mb-1">🧭 สายแนะแนว *</label>
+                <input type="text" id="nu_team" required value="สายที่ 1" placeholder="เช่น สายที่ 1, สายที่ 2" class="w-full border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-bold" />
+              </div>
             </div>
-            <div>(..........................................................)</div>
-            <button onclick="clearCanvas('sigRepOfficer')" class="no-print text-red-600 underline" style="font-size: 10pt;">ล้างลายเซ็นผู้รับมอบตัว</button>
+
+            <label id="nu_approveWrap" class="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-300 cursor-pointer">
+              <input type="checkbox" id="nu_canApprove" checked class="mt-0.5 w-4 h-4 accent-emerald-600" />
+              <div class="text-xs">
+                <div class="font-extrabold text-emerald-950">✅ อนุญาตให้กดอนุมัติสลิปในสายของตนเองได้</div>
+                <div class="text-[11px] text-emerald-800">หากไม่ติ๊ก อาจารย์ท่านนี้จะเปิด E-Book, กรอกสมัครแทน และอัปสลิปแทนได้ แต่กดอนุมัติสลิปไม่ได้</div>
+              </div>
+            </label>
+
+            <button type="submit" id="nu_submitBtn" class="w-full py-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-xs shadow transition">
+              💾 บันทึกเพิ่มบัญชีลงใน Google Sheets (Users)
+            </button>
+          </form>
+
+          <div class="bg-slate-50 border rounded-xl p-3 text-[11px] text-slate-600 leading-relaxed">
+            <strong>💡 ลิงก์กลางสำหรับส่งให้อาจารย์ทุกสายเข้าใช้งาน:</strong><br/>
+            <span id="teacherPortalLinkHint" class="font-mono text-sky-800 font-bold break-all"></span>
+            <div class="mt-2">
+              <button type="button" onclick="copyTeacherPortalLink()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-amber-300 font-bold text-[11px]">📋 คัดลอกลิงก์หน้า teacher.html ส่งให้อาจารย์</button>
+            </div>
           </div>
         </div>
 
+        <!-- ตารางรายชื่อบัญชีทั้งหมดในแผ่นงาน Users -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-extrabold text-base text-slate-900">👥 รายชื่อบัญชีผู้ใช้งานทั้งหมดในระบบ (แท็บ Users)</h2>
+              <p class="text-xs text-slate-500">หากต้องการเปลี่ยนรหัสผ่านหรือระงับบัญชีชั่วคราว (เปลี่ยนเป็น INACTIVE) สามารถเข้าไปแก้ไขในแท็บ <strong>Users</strong> บน Google Sheets ได้โดยตรง</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto max-h-[480px] overflow-y-auto border rounded-xl">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-100 text-slate-700 border-b sticky top-0">
+                <tr>
+                  <th class="p-2.5">เบอร์โทร (Login)</th>
+                  <th class="p-2.5">ชื่อ - นามสกุล</th>
+                  <th class="p-2.5">สายแนะแนว</th>
+                  <th class="p-2.5 text-center">บทบาท</th>
+                  <th class="p-2.5 text-center">สิทธิ์อนุมัติสลิป</th>
+                  <th class="p-2.5 text-center">สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
 
   </main>
 
+  </div><!-- จบ adminAppShell -->
+
   <script>
+    // =========================================================================
+    // ตั้งค่าการเชื่อมต่อ Google Apps Script & Google Drive
+    // =========================================================================
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbyGo_AM-bWjoNQeeh3Ox_eHYhH5DFuVvMLQ-LNRcQXLQCq1Pgkp_wjyFMCwFZ1ZkXC5/exec';
     const FOLDER_ID = '1gOq0K3Bhb8xmjbYYDNCa8u1_0Xz58WB5';
     const MAX_EARLY_BIRD = 30;
+    const ADMIN_SESSION_KEY = 'pdc_admin_session_v1';
 
     const FALLBACK_LOGO_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
@@ -403,139 +722,239 @@
       </svg>
     `);
 
-    let applicants = JSON.parse(localStorage.getItem('pdc_applicants') || '[]');
+    let currentAdminAuth = null; // { phone, password }
+    let currentAdminUser = null; // { phone, name, team, role, canApprove }
+    let applicants = [];
+    let auditLogs = [];
+    let usersSummary = [];
+    let cloudStats = {
+      totalApplicants: 0,
+      approvedQuotaCount: 0,
+      remainingQuota: MAX_EARLY_BIRD,
+      pendingSlipCount: 0,
+      unpaidCount: 0,
+      rejectedCount: 0
+    };
     let selectedApplicant = null;
+    let inspectingApplicant = null;
 
-    function markLinkPending() {
-      const badge = document.getElementById('genStatusBadge');
-      badge.className = 'bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold px-3 py-1 rounded-full animate-pulse';
-      badge.innerText = '⚠️ มีการเปลี่ยนข้อมูล (กรุณากดปุ่มสร้างลิงก์สั้น)';
-    }
+    // =========================================================================
+    // ระบบเข้าสู่ระบบ / ออกจากระบบ และการสลับแท็บสำหรับผู้ดูแลส่วนกลาง (ADMIN)
+    // =========================================================================
+    async function handleAdminLogin(event) {
+      event.preventDefault();
+      const phone = document.getElementById('admin_phone').value.trim();
+      const password = document.getElementById('admin_password').value.trim();
+      const errBox = document.getElementById('adminLoginError');
+      const btn = document.getElementById('adminLoginBtn');
 
-    async function buildTeacherLink(showFeedback = false) {
-      const team = document.getElementById('gen_team').value.trim() || 'สายที่ 1';
-      const teacher = document.getElementById('gen_teacher').value.trim() || 'อ.แนะแนว';
-      const tel = document.getElementById('gen_tel').value.trim() || '';
-
-      const btn = document.getElementById('btnBuildShort');
-      if (btn) btn.innerText = '⏳ กำลังย่อลิงก์สั้น...';
-
-      const baseUrl = window.location.href.replace(/admin\.html.*$/, 'index.html');
-      const params = new URLSearchParams({ t: team, a: teacher, p: tel });
-      let finalUrl = `${baseUrl}?${params.toString()}`;
-
-      if (window.location.protocol.startsWith('http') && !window.location.hostname.includes('localhost') && !window.location.hostname.includes('127.0.0.1')) {
-        try {
-          const tinyRes = await fetch(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(finalUrl)}`);
-          if (tinyRes.ok) {
-            const shortTxt = await tinyRes.text();
-            if (shortTxt.startsWith('http')) finalUrl = shortTxt.trim();
-          }
-        } catch (e) {}
-      }
-
-      document.getElementById('gen_resultUrl').value = finalUrl;
-      document.getElementById('gen_openLink').href = finalUrl;
-      document.getElementById('gen_qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data=${encodeURIComponent(finalUrl)}`;
-      document.getElementById('gen_qrCaption').innerText = `${team} (${teacher})`;
-
-      if (btn) btn.innerText = '⚡ กดสร้างลิงก์สั้น & อัปเดต QR Code';
-
-      const badge = document.getElementById('genStatusBadge');
-      badge.className = 'bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-3 py-1 rounded-full';
-      badge.innerText = '✓ สร้างลิงก์สั้นและอัปเดต QR Code เรียบร้อยแล้ว';
-
-      if (showFeedback) {
-        alert(`สร้างลิงก์สั้นและอัปเดต QR Code สำหรับ "${team} (${teacher})" เรียบร้อยแล้วครับ!`);
-      }
-    }
-
-    function copyTeacherLink() {
-      const inp = document.getElementById('gen_resultUrl');
-      inp.select();
-      navigator.clipboard.writeText(inp.value);
-      alert('คัดลอกลิงก์สั้นประจำสายแนะแนวเรียบร้อยแล้ว!');
-    }
-
-    async function downloadTeacherQrCard() {
-      const team = document.getElementById('gen_team').value.trim() || 'สายแนะแนว';
-      const teacher = document.getElementById('gen_teacher').value.trim() || 'อาจารย์แนะแนว';
-      const tel = document.getElementById('gen_tel').value.trim() || '';
-      const qrUrl = document.getElementById('gen_qrImg').src;
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerText = '⏳ กำลังตรวจสอบสิทธิ์ผู้ดูแลระบบ...';
 
       try {
-        const res = await fetch(qrUrl);
-        const blob = await res.blob();
-        const bitmap = await createImageBitmap(blob);
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'login',
+            requiredRole: 'ADMIN',
+            phone,
+            password
+          })
+        });
+        const json = await res.json();
 
-        const canvas = document.createElement('canvas');
-        canvas.width = 520;
-        canvas.height = 640;
-        const ctx = canvas.getContext('2d');
-
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 8;
-        ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
-
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(12, 12, canvas.width - 24, 95);
-        ctx.fillStyle = '#fde047';
-        ctx.font = 'bold 21px Prompt, Sarabun, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ', canvas.width / 2, 52);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '15px Prompt, Sarabun, sans-serif';
-        ctx.fillText('สแกนอ่านคู่มือ E-Book & กรอกใบสมัครเรียน (ปีการศึกษา 2570)', canvas.width / 2, 82);
-
-        ctx.drawImage(bitmap, 90, 125, 340, 340);
-
-        ctx.fillStyle = '#f0f9ff';
-        ctx.fillRect(36, 480, canvas.width - 72, 115);
-        ctx.strokeStyle = '#0284c7';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(36, 480, canvas.width - 72, 115);
-
-        ctx.fillStyle = '#0369a1';
-        ctx.font = 'bold 22px Prompt, Sarabun, sans-serif';
-        ctx.fillText(team, canvas.width / 2, 518);
-
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 19px Prompt, Sarabun, sans-serif';
-        ctx.fillText(`อาจารย์ผู้แนะแนว: ${teacher}`, canvas.width / 2, 550);
-
-        if (tel) {
-          ctx.fillStyle = '#475569';
-          ctx.font = '16px Prompt, Sarabun, sans-serif';
-          ctx.fillText(`โทรติดต่อ: ${tel}`, canvas.width / 2, 578);
+        if (json.status === 'success' && json.user) {
+          currentAdminAuth = { phone, password };
+          currentAdminUser = json.user;
+          localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({ auth: currentAdminAuth, user: currentAdminUser }));
+          enterAdminApp();
+          showToast(`ยินดีต้อนรับ ${currentAdminUser.name}`, '🛡️');
+        } else {
+          errBox.innerText = json.message || 'เบอร์โทรศัพท์หรือรหัสผ่านไม่ถูกต้อง';
+          errBox.classList.remove('hidden');
         }
-
-        const safeName = `QR_${team}_${teacher}`.replace(/\s+/g, '_');
-        const link = document.createElement('a');
-        link.download = `${safeName}.png`;
-        link.href = canvas.toDataURL('image/png');
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
       } catch (err) {
-        window.open(qrUrl, '_blank');
+        errBox.innerText = 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Google Apps Script ได้ กรุณาลองใหม่';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '🔓 เข้าสู่ระบบผู้ดูแลส่วนกลาง';
       }
     }
 
-    function getApplicantGuidanceText(a) {
-      if (!a) return 'ส่วนกลางวิทยาลัย';
-      if (a.guidanceLabel) return a.guidanceLabel;
-      if (a.guidanceTeam || a.guidanceTeacher) return `${a.guidanceTeam || ''} ${a.guidanceTeacher ? '(' + a.guidanceTeacher + ')' : ''}`.trim();
-      return 'ส่วนกลางวิทยาลัย';
+    function enterAdminApp() {
+      document.getElementById('adminLoginScreen').classList.add('hidden');
+      document.getElementById('adminAppShell').classList.remove('hidden');
+      document.getElementById('adminUserBadge').innerText = `🛡️ ${currentAdminUser.name} (${currentAdminUser.phone})`;
+
+      const teacherUrl = getIndexPageBaseUrl().replace(/index\.html$/, 'teacher.html');
+      const hintEl = document.getElementById('teacherPortalLinkHint');
+      if (hintEl) hintEl.innerText = teacherUrl;
+
+      switchAdminTab('dashboard');
+      buildTeacherLink(false);
+      syncReportPaper();
+      fetchApplicantsFromCloud(false);
     }
 
-    function getApplicantSchoolText(a) {
-      if (!a || !a.gradSchool) return 'ไม่ระบุโรงเรียนเดิม';
-      return a.gradSchool.trim();
+    function openLogoutConfirmModal() {
+      document.getElementById('logoutModalUserText').innerText = currentAdminUser
+        ? `คุณกำลังใช้งานในนาม ${currentAdminUser.name} ต้องการออกจากระบบใช่หรือไม่?`
+        : 'ต้องการออกจากระบบใช่หรือไม่?';
+      document.getElementById('logoutConfirmModal').classList.remove('hidden');
     }
 
-    // สร้างข้อมูลสรุปยอดแยกตามสายแนะแนว (ใช้ทั้งแสดงบนหน้าจอและส่งออกไฟล์ Excel .csv)
+    function closeLogoutConfirmModal() {
+      document.getElementById('logoutConfirmModal').classList.add('hidden');
+    }
+
+    function performAdminLogout() {
+      closeLogoutConfirmModal();
+      localStorage.removeItem(ADMIN_SESSION_KEY);
+      currentAdminAuth = null;
+      currentAdminUser = null;
+      applicants = [];
+      auditLogs = [];
+      usersSummary = [];
+      document.getElementById('adminAppShell').classList.add('hidden');
+      document.getElementById('adminLoginScreen').classList.remove('hidden');
+      document.getElementById('admin_password').value = '';
+      showToast('ออกจากระบบ Admin เรียบร้อยแล้ว', '👋');
+    }
+
+    function switchAdminTab(tabName) {
+      const tabs = ['dashboard', 'audit', 'users'];
+      tabs.forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+        const btn = document.getElementById(`adminTabBtn_${t}`);
+        if (btn) {
+          btn.className = t === tabName
+            ? 'shrink-0 px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950 shadow transition flex items-center gap-1.5'
+            : 'shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-slate-700/70 hover:bg-slate-700 text-slate-200 transition flex items-center gap-1.5';
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyTeacherPortalLink() {
+      const url = getIndexPageBaseUrl().replace(/index\.html$/, 'teacher.html');
+      copyToClipboard(url, 'คัดลอกลิงก์หน้า teacher.html เรียบร้อยแล้ว ส่งให้อาจารย์ทุกสายใช้ล็อกอินได้เลย!');
+    }
+
+    // =========================================================================
+    // ระบบแจ้งเตือน Toast Notification (แทน alert())
+    // =========================================================================
+    // ซิงค์ข้อมูลทั้งหมด + Audit Log + Users จาก Google Sheets (ผ่านสิทธิ์ ADMIN)
+    // =========================================================================
+    async function fetchApplicantsFromCloud(showMsg = true) {
+      if (!currentAdminAuth) return;
+      const btn = document.getElementById('syncBtn');
+      btn.disabled = true;
+      btn.innerText = '⏳ กำลังซิงค์ข้อมูล...';
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'get_dashboard_data',
+            requiredRole: 'ADMIN',
+            auth: currentAdminAuth
+          })
+        });
+        const json = await res.json();
+
+        if (json.status === 'auth_error') {
+          showToast('เซสชันหมดอายุหรือสิทธิ์ไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่', '⚠️');
+          performAdminLogout();
+          return;
+        }
+
+        if (json.status === 'success' && Array.isArray(json.data)) {
+          applicants = json.data;
+          auditLogs = Array.isArray(json.auditLogs) ? json.auditLogs : [];
+          usersSummary = Array.isArray(json.usersSummary) ? json.usersSummary : [];
+          if (json.stats) cloudStats = json.stats;
+          if (showMsg) showToast(`ซิงค์ข้อมูลสำเร็จ (${applicants.length} ผู้สมัคร, ${auditLogs.length} Audit Log)`, '🔄');
+        }
+      } catch (e) {
+        if (showMsg) showToast('ไม่สามารถเชื่อมต่อฐานข้อมูลออนไลน์ได้ กรุณาลองใหม่', '⚠️');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '🔄 ซิงค์ข้อมูลล่าสุด';
+        recomputeLocalStatsIfNeeded();
+        updateStatsDisplay();
+        populateFilterDropdowns();
+        renderGuidanceSummaryTable();
+        renderAdminList();
+        populateAuditFilterDropdowns();
+        renderAuditLogTable();
+        renderUsersTable();
+
+        if (applicants.length > 0 && !selectedApplicant) {
+          selectApplicantForReport(applicants[0].queueNo);
+        } else if (selectedApplicant) {
+          const refreshed = applicants.find(x => x && x.studentCode === selectedApplicant.studentCode);
+          if (refreshed) {
+            selectedApplicant = refreshed;
+            syncReportPaper();
+          }
+        }
+      }
+    }
+
+    function recomputeLocalStatsIfNeeded() {
+      let approvedQuota = 0, pending = 0, unpaid = 0, rejected = 0;
+      applicants.forEach(a => {
+        if (!a) return;
+        const st = getPaymentStatus(a);
+        if (st === 'อนุมัติแล้ว') {
+          const qNo = parseInt(a.quotaOrderNo, 10) || 0;
+          if (qNo >= 1 && qNo <= MAX_EARLY_BIRD) approvedQuota++;
+        } else if (st === 'รอตรวจสอบสลิป') {
+          pending++;
+        } else if (st === 'สลิปไม่ผ่าน') {
+          rejected++;
+        } else {
+          unpaid++;
+        }
+      });
+      cloudStats = {
+        totalApplicants: applicants.length,
+        approvedQuotaCount: approvedQuota,
+        remainingQuota: Math.max(0, MAX_EARLY_BIRD - approvedQuota),
+        pendingSlipCount: pending,
+        unpaidCount: unpaid,
+        rejectedCount: rejected
+      };
+    }
+
+    function updateStatsDisplay() {
+      const accCount = applicants.filter(a => a && a.major === 'สาขาการบัญชี').length;
+      const digCount = applicants.filter(a => a && a.major !== 'สาขาการบัญชี').length;
+
+      document.getElementById('statTotal').innerText = `${cloudStats.totalApplicants} คน`;
+      document.getElementById('statQuota').innerText = `${cloudStats.approvedQuotaCount} / ${MAX_EARLY_BIRD}`;
+      document.getElementById('statQuotaRemainSub').innerText = cloudStats.remainingQuota > 0
+        ? `คงเหลือ ${cloudStats.remainingQuota} สิทธิ์`
+        : `ครบ 30 สิทธิ์แล้ว`;
+      document.getElementById('statPending').innerText = `${cloudStats.pendingSlipCount} คน`;
+      document.getElementById('statUnpaid').innerText = `${cloudStats.unpaidCount} คน`;
+      document.getElementById('statRejected').innerText = `${cloudStats.rejectedCount} คน`;
+      document.getElementById('statAcc').innerText = accCount;
+      document.getElementById('statDig').innerText = digCount;
+    }
+
+    function quickFilterStatus(status) {
+      document.getElementById('filterStatusSelect').value = status;
+      renderAdminList();
+      document.getElementById('adminTableBody').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // =========================================================================
+    // ตารางสรุปยอดแยกตาม "สายแนะแนว" + การส่งออก Excel (.csv) 2 รูปแบบ
+    // =========================================================================
     function buildGuidanceSummaryGroups() {
       const map = {};
       applicants.forEach(a => {
@@ -547,6 +966,10 @@
             guidanceTeam: a.guidanceTeam || key,
             guidanceTeacher: a.guidanceTeacher || '-',
             total: 0,
+            approvedCount: 0,
+            pendingCount: 0,
+            unpaidCount: 0,
+            rejectedCount: 0,
             vocCount: 0,
             hvocCount: 0,
             accCount: 0,
@@ -559,7 +982,13 @@
           };
         }
         const g = map[key];
+        const st = getPaymentStatus(a);
         g.total++;
+        if (st === 'อนุมัติแล้ว') g.approvedCount++;
+        else if (st === 'รอตรวจสอบสลิป') g.pendingCount++;
+        else if (st === 'สลิปไม่ผ่าน') g.rejectedCount++;
+        else g.unpaidCount++;
+
         if (a.level === 'ปวช.') g.vocCount++;
         else if (a.level === 'ปวส.') g.hvocCount++;
 
@@ -577,7 +1006,6 @@
       return Object.values(map).sort((a, b) => b.total - a.total);
     }
 
-    // แสดงตารางสรุปยอดแยกตามสายแนะแนวบนหน้าจอ
     function renderGuidanceSummaryTable() {
       const groups = buildGuidanceSummaryGroups();
       const tbody = document.getElementById('guidanceSummaryTableBody');
@@ -588,30 +1016,32 @@
         return;
       }
 
-      let sumTotal = 0, sumVoc = 0, sumHvoc = 0, sumAcc = 0, sumDig = 0, sumEarly = 0, sumGrade = 0, sumLoan = 0;
+      let sTotal = 0, sApp = 0, sPend = 0, sUnp = 0, sVoc = 0, sHvoc = 0, sAcc = 0, sDig = 0, sEarly = 0, sGrade = 0;
 
       const rowsHtml = groups.map(g => {
-        sumTotal += g.total;
-        sumVoc += g.vocCount;
-        sumHvoc += g.hvocCount;
-        sumAcc += g.accCount;
-        sumDig += g.digCount;
-        sumEarly += g.earlyBirdCount;
-        sumGrade += g.goodGradeCount;
-        sumLoan += g.loanCount;
+        sTotal += g.total;
+        sApp += g.approvedCount;
+        sPend += g.pendingCount;
+        sUnp += (g.unpaidCount + g.rejectedCount);
+        sVoc += g.vocCount;
+        sHvoc += g.hvocCount;
+        sAcc += g.accCount;
+        sDig += g.digCount;
+        sEarly += g.earlyBirdCount;
+        sGrade += g.goodGradeCount;
         const schoolList = Array.from(g.schools).join(', ') || '-';
 
         return `
           <tr class="border-b hover:bg-slate-50">
             <td class="p-2.5 font-bold text-sky-900">${g.guidanceLabel}</td>
             <td class="p-2.5 text-center font-extrabold text-slate-900">${g.total}</td>
-            <td class="p-2.5 text-center">${g.vocCount}</td>
-            <td class="p-2.5 text-center">${g.hvocCount}</td>
-            <td class="p-2.5 text-center text-blue-800 font-semibold">${g.accCount}</td>
-            <td class="p-2.5 text-center text-indigo-800 font-semibold">${g.digCount}</td>
-            <td class="p-2.5 text-center text-rose-700 font-semibold">${g.earlyBirdCount}</td>
-            <td class="p-2.5 text-center text-emerald-700 font-semibold">${g.goodGradeCount}</td>
-            <td class="p-2.5 text-center text-purple-700 font-semibold">${g.loanCount}</td>
+            <td class="p-2.5 text-center font-bold text-emerald-700">${g.approvedCount}</td>
+            <td class="p-2.5 text-center font-bold text-sky-700">${g.pendingCount}</td>
+            <td class="p-2.5 text-center font-bold text-amber-700">${g.unpaidCount + g.rejectedCount}</td>
+            <td class="p-2.5 text-center">${g.vocCount} / ${g.hvocCount}</td>
+            <td class="p-2.5 text-center">${g.accCount} / ${g.digCount}</td>
+            <td class="p-2.5 text-center font-bold text-rose-700">${g.earlyBirdCount}</td>
+            <td class="p-2.5 text-center font-bold text-emerald-700">${g.goodGradeCount}</td>
             <td class="p-2.5 text-slate-600">${schoolList}</td>
           </tr>
         `;
@@ -620,14 +1050,14 @@
       const footerHtml = `
         <tr class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-300">
           <td class="p-2.5">รวมทั้งหมด (${groups.length} สายแนะแนว)</td>
-          <td class="p-2.5 text-center text-emerald-800">${sumTotal} คน</td>
-          <td class="p-2.5 text-center">${sumVoc}</td>
-          <td class="p-2.5 text-center">${sumHvoc}</td>
-          <td class="p-2.5 text-center text-blue-900">${sumAcc}</td>
-          <td class="p-2.5 text-center text-indigo-900">${sumDig}</td>
-          <td class="p-2.5 text-center text-rose-800">${sumEarly}</td>
-          <td class="p-2.5 text-center text-emerald-800">${sumGrade}</td>
-          <td class="p-2.5 text-center text-purple-900">${sumLoan}</td>
+          <td class="p-2.5 text-center">${sTotal} คน</td>
+          <td class="p-2.5 text-center text-emerald-800">${sApp}</td>
+          <td class="p-2.5 text-center text-sky-800">${sPend}</td>
+          <td class="p-2.5 text-center text-amber-800">${sUnp}</td>
+          <td class="p-2.5 text-center">${sVoc} / ${sHvoc}</td>
+          <td class="p-2.5 text-center">${sAcc} / ${sDig}</td>
+          <td class="p-2.5 text-center text-rose-800">${sEarly}</td>
+          <td class="p-2.5 text-center text-emerald-800">${sGrade}</td>
           <td class="p-2.5">-</td>
         </tr>
       `;
@@ -635,7 +1065,6 @@
       tbody.innerHTML = rowsHtml + footerHtml;
     }
 
-    // ฟังก์ชันแปลงค่าแต่ละช่องให้อยู่ในรูปแบบ CSV ที่ปลอดภัยสำหรับ Microsoft Excel
     function escapeCsvCell(val, forceText = false) {
       if (val === null || val === undefined) return '""';
       const str = String(val).replace(/"/g, '""');
@@ -645,51 +1074,58 @@
       return `"${str}"`;
     }
 
-    // ฟังก์ชันส่งออกข้อมูลสรุปยอดผู้สมัครแยกตาม "สายแนะแนว" เป็นไฟล์ Excel (.csv)
+    function triggerCsvDownload(lines, fileName) {
+      const csvContent = '\uFEFF' + lines.join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', fileName);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    // ส่งออก Excel (.csv) ชุดที่ 1: สรุปยอดทุกสายแนะแนว + รายชื่อผู้สมัครทั้งหมด
     function exportSummaryByGuidanceCSV() {
       if (!applicants || applicants.length === 0) {
-        alert('ยังไม่มีข้อมูลผู้สมัครสำหรับส่งออกเป็นไฟล์ Excel ครับ');
+        showToast('ยังไม่มีข้อมูลผู้สมัครสำหรับส่งออกเป็นไฟล์ Excel ครับ', '⚠️');
         return;
       }
 
       const groups = buildGuidanceSummaryGroups();
       const lines = [];
 
-      // ส่วนที่ 1: ตารางสรุปยอดผู้สมัครแยกตามสายแนะแนว
-      lines.push(['รายงานสรุปยอดผู้สมัครเรียนแยกตามสายแนะแนว - วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ (ปีการศึกษา 2570)'].map(c => escapeCsvCell(c)).join(','));
+      lines.push(['รายงานสรุปยอดผู้สมัครและสถานะชำระเงิน แยกตามสายแนะแนว - วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ (ปีการศึกษา 2570)'].map(c => escapeCsvCell(c)).join(','));
       lines.push([`วันที่ออกรายงาน: ${new Date().toLocaleString('th-TH')}`].map(c => escapeCsvCell(c)).join(','));
       lines.push('');
 
       lines.push([
-        'ลำดับที่',
+        'ลำดับ',
         'สายแนะแนว (อาจารย์ผู้แนะแนว)',
-        'จำนวนผู้สมัครรวม (คน)',
-        'ระดับ ปวช. (คน)',
-        'ระดับ ปวส. (คน)',
+        'รวมสมัคร (คน)',
+        'อนุมัติแล้ว (คน)',
+        'รอตรวจสลิป (คน)',
+        'ยังไม่ชำระ/ไม่ผ่าน (คน)',
+        'ปวช. (คน)',
+        'ปวส. (คน)',
         'สาขาการบัญชี (คน)',
-        'สาขาเทคโนโลยีธุรกิจดิจิทัล (คน)',
-        'สิทธิ์ 30 คนแรก (คน)',
-        'สิทธิ์ทุนเรียนดี (คน)',
-        'ประสงค์กู้ กยศ. (คน)',
+        'สาขาธุรกิจดิจิทัล (คน)',
+        'ได้รับโควตา 30 คนแรก (คน)',
+        'ทุนเรียนดี (คน)',
+        'กู้ กยศ. (คน)',
         'โรงเรียนเดิมที่สมัครเข้ามา'
       ].map(c => escapeCsvCell(c)).join(','));
 
-      let sumTotal = 0, sumVoc = 0, sumHvoc = 0, sumAcc = 0, sumDig = 0, sumEarly = 0, sumGrade = 0, sumLoan = 0;
-
       groups.forEach((g, idx) => {
-        sumTotal += g.total;
-        sumVoc += g.vocCount;
-        sumHvoc += g.hvocCount;
-        sumAcc += g.accCount;
-        sumDig += g.digCount;
-        sumEarly += g.earlyBirdCount;
-        sumGrade += g.goodGradeCount;
-        sumLoan += g.loanCount;
-
         lines.push([
           idx + 1,
           g.guidanceLabel,
           g.total,
+          g.approvedCount,
+          g.pendingCount,
+          g.unpaidCount + g.rejectedCount,
           g.vocCount,
           g.hvocCount,
           g.accCount,
@@ -701,99 +1137,142 @@
         ].map(c => escapeCsvCell(c)).join(','));
       });
 
-      lines.push([
-        'รวมทั้งหมด',
-        `${groups.length} สายแนะแนว`,
-        sumTotal,
-        sumVoc,
-        sumHvoc,
-        sumAcc,
-        sumDig,
-        sumEarly,
-        sumGrade,
-        sumLoan,
-        '-'
-      ].map(c => escapeCsvCell(c)).join(','));
-
       lines.push('');
-      lines.push('');
-
-      // ส่วนที่ 2: รายชื่อผู้สมัครรายบุคคล จัดกลุ่มแยกตามสายแนะแนวและโรงเรียนเดิม
-      lines.push(['รายละเอียดรายชื่อผู้สมัครเรียนแยกตามสายแนะแนวและโรงเรียนเดิม'].map(c => escapeCsvCell(c)).join(','));
+      lines.push(['รายละเอียดรายชื่อผู้สมัครทั้งหมด จัดกลุ่มตามสายแนะแนว'].map(c => escapeCsvCell(c)).join(','));
       lines.push([
         'สายแนะแนว',
         'อาจารย์ผู้แนะแนว',
-        'ลำดับที่สมัคร',
         'เลขประจำตัว',
+        'ใบสมัครที่',
         'วันที่สมัคร',
         'ชื่อ - นามสกุล',
         'เลขบัตรประชาชน',
-        'ระดับชั้นที่สมัคร',
+        'ระดับชั้น',
         'สาขาวิชา',
-        'วุฒิการศึกษาเดิม',
         'โรงเรียนเดิม',
-        'อำเภอ รร.เดิม',
-        'จังหวัด รร.เดิม',
-        'เกรดเฉลี่ย (GPA)',
-        'สิทธิ์โปรโมชั่นที่ได้รับ',
+        'วุฒิเดิม',
+        'GPA',
+        'สถานะการชำระเงิน',
+        'ลำดับโควตา 30 คนแรก',
+        'ยอดโอน (บาท)',
+        'เวลาโอนเงิน',
+        'เวลาอนุมัติสลิป',
+        'ผู้อนุมัติสลิป',
+        'ผู้บันทึกใบสมัคร',
         'ค่าเทอมสุทธิ (บาท)',
         'เบอร์มือถือผู้สมัคร',
-        'ชื่อผู้ปกครอง/ผู้ติดต่อ',
-        'ความสัมพันธ์',
-        'เบอร์โทรผู้ปกครอง'
+        'ชื่อผู้ปกครอง',
+        'เบอร์โทรผู้ปกครอง',
+        'หมายเหตุเจ้าหน้าที่',
+        'ลิงก์สลิปใน Drive'
       ].map(c => escapeCsvCell(c)).join(','));
 
       groups.forEach(g => {
         g.items.forEach(a => {
-          const promos = [
-            a.promoEarlyBird ? '30คนแรก(-1,000)' : '',
-            a.promoSibling ? 'พี่-น้อง' : '',
-            a.promoGoodGrade ? 'ทุนเรียนดี' : '',
-            a.promoLoan ? 'กยศ.' : '',
-            a.promoRorDor ? 'นศท.' : ''
-          ].filter(Boolean).join(', ') || 'สมัครปกติ';
-
-          const rowCells = [
+          lines.push([
             escapeCsvCell(a.guidanceTeam || g.guidanceLabel),
             escapeCsvCell(a.guidanceTeacher || '-'),
-            escapeCsvCell(a.queueNo || ''),
             escapeCsvCell(a.studentCode || '', true),
+            escapeCsvCell(a.queueNo || ''),
             escapeCsvCell(a.applyDate || ''),
             escapeCsvCell(`${a.prefix || ''}${a.fullName || ''}`),
             escapeCsvCell(a.citizenId || '', true),
             escapeCsvCell(a.level || ''),
             escapeCsvCell(a.major || ''),
-            escapeCsvCell(a.gradFrom || ''),
             escapeCsvCell(a.gradSchool || '-'),
-            escapeCsvCell(a.gradAmphoe || '-'),
-            escapeCsvCell(a.gradProvince || '-'),
+            escapeCsvCell(a.gradFrom || '-'),
             escapeCsvCell(a.gpa || '-'),
-            escapeCsvCell(promos),
+            escapeCsvCell(getPaymentStatus(a)),
+            escapeCsvCell(a.quotaOrderNo ? `สิทธิ์ที่ ${a.quotaOrderNo}/30` : '-'),
+            escapeCsvCell(a.transferAmount || 0),
+            escapeCsvCell(a.transferDateTime || '-'),
+            escapeCsvCell(a.approvedAt || '-'),
+            escapeCsvCell(a.approvedBy || '-'),
+            escapeCsvCell(a.createdBy || 'ผู้สมัครกรอกเอง'),
             escapeCsvCell(a.netTuition || ''),
             escapeCsvCell(a.mobile || '-', true),
             escapeCsvCell(a.contactName || '-'),
-            escapeCsvCell(a.contactRel || '-'),
-            escapeCsvCell(a.contactMobile || '-', true)
-          ];
-          lines.push(rowCells.join(','));
+            escapeCsvCell(a.contactMobile || '-', true),
+            escapeCsvCell(a.adminNote || '-'),
+            escapeCsvCell(a.slipUrl || '-')
+          ].join(','));
         });
       });
 
-      // ใส่ UTF-8 BOM (\uFEFF) เพื่อให้เปิดในโปรแกรม Microsoft Excel แล้วภาษาไทยไม่เพี้ยน
-      const csvContent = '\uFEFF' + lines.join('\r\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-
       const dateStr = new Date().toISOString().slice(0, 10);
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `สรุปยอดผู้สมัครแยกตามสายแนะแนว_วผบ_2570_${dateStr}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      triggerCsvDownload(lines, `สรุปยอดผู้สมัครและสถานะชำระเงิน_2570_${dateStr}.csv`);
+      showToast('ส่งออกไฟล์ Excel สรุปยอดทุกสายแนะแนวเรียบร้อยแล้ว', '📊');
     }
 
+    // ส่งออก Excel (.csv) ชุดที่ 2: เฉพาะกลุ่ม "ยังไม่ชำระเงิน / สลิปไม่ผ่าน" สำหรับอาจารย์นำไปติดตามแนะแนวซ้ำ
+    function exportUnpaidFollowUpCSV() {
+      const followUpList = applicants.filter(a => {
+        if (!a) return false;
+        const st = getPaymentStatus(a);
+        return st === 'ยังไม่ชำระเงิน' || st === 'สลิปไม่ผ่าน';
+      });
+
+      if (followUpList.length === 0) {
+        showToast('ไม่มีรายชื่อผู้สมัครที่ค้างชำระเงินในขณะนี้ครับ', '🎉');
+        return;
+      }
+
+      // จัดเรียงตามสายแนะแนวและโรงเรียนเดิม เพื่อให้ครูถือไปตามงานเป็นพื้นที่ได้ง่าย
+      followUpList.sort((a, b) => {
+        const gA = getApplicantGuidanceText(a);
+        const gB = getApplicantGuidanceText(b);
+        if (gA !== gB) return gA.localeCompare(gB, 'th');
+        return getApplicantSchoolText(a).localeCompare(getApplicantSchoolText(b), 'th');
+      });
+
+      const lines = [];
+      lines.push(['รายชื่อผู้สมัครกลุ่ม "ยังไม่ชำระเงิน / รอแนบสลิปใหม่" สำหรับติดตามแนะแนวซ้ำ (ปีการศึกษา 2570)'].map(c => escapeCsvCell(c)).join(','));
+      lines.push([`วันที่ออกรายงาน: ${new Date().toLocaleString('th-TH')} | จำนวนทั้งหมด ${followUpList.length} คน`].map(c => escapeCsvCell(c)).join(','));
+      lines.push('');
+
+      lines.push([
+        'ลำดับติดตาม',
+        'สายแนะแนว',
+        'โรงเรียนเดิม',
+        'เลขประจำตัว',
+        'ชื่อ - นามสกุล ผู้สมัคร',
+        'ระดับชั้น / สาขา',
+        'สถานะปัจจุบัน',
+        'เบอร์มือถือนักเรียน',
+        'ชื่อผู้ปกครอง',
+        'ความสัมพันธ์',
+        'เบอร์โทรผู้ปกครอง',
+        'ที่อยู่ปัจจุบัน',
+        'ลิงก์แนบสลิปเฉพาะบุคคล (ส่งให้ผู้ปกครองทาง LINE)'
+      ].map(c => escapeCsvCell(c)).join(','));
+
+      followUpList.forEach((a, idx) => {
+        const fullAddr = `บ้านเลขที่ ${a.addrNo || '-'} ม.${a.addrMoo || '-'} ต.${a.addrTambon || '-'} อ.${a.addrAmphoe || '-'} จ.${a.addrProvince || '-'}`;
+        lines.push([
+          escapeCsvCell(idx + 1),
+          escapeCsvCell(getApplicantGuidanceText(a)),
+          escapeCsvCell(getApplicantSchoolText(a)),
+          escapeCsvCell(a.studentCode || '', true),
+          escapeCsvCell(`${a.prefix || ''}${a.fullName || ''}`),
+          escapeCsvCell(`${a.level || ''} ${a.major || ''}`),
+          escapeCsvCell(getPaymentStatus(a)),
+          escapeCsvCell(a.mobile || '-', true),
+          escapeCsvCell(a.contactName || a.motherName || a.fatherName || '-'),
+          escapeCsvCell(a.contactRel || 'ผู้ปกครอง'),
+          escapeCsvCell(a.contactMobile || a.motherTel || a.fatherTel || '-', true),
+          escapeCsvCell(fullAddr),
+          escapeCsvCell(getDirectSlipLink(a.studentCode || a.citizenId || ''))
+        ].join(','));
+      });
+
+      const dateStr = new Date().toISOString().slice(0, 10);
+      triggerCsvDownload(lines, `รายชื่อรอติดตามแนะแนวซ้ำ_ยังไม่ชำระเงิน_2570_${dateStr}.csv`);
+      showToast(`ส่งออกรายชื่อกลุ่มรอติดตามแนะแนวซ้ำ (${followUpList.length} คน) เรียบร้อยแล้ว`, '📞');
+    }
+
+    // =========================================================================
+    // ตัวกรองและตารางรายชื่อผู้สมัครรายบุคคล
+    // =========================================================================
     function populateFilterDropdowns() {
       const teamSel = document.getElementById('filterTeamSelect');
       const curTeam = teamSel.value;
@@ -816,56 +1295,44 @@
       schoolSel.value = curSchool;
     }
 
-    async function fetchApplicantsFromCloud() {
-      const btn = document.getElementById('syncBtn');
-      btn.innerText = '⏳ กำลังซิงค์ข้อมูล...';
-      try {
-        const res = await fetch(GAS_URL);
-        const json = await res.json();
-        if (json.status === 'success' && Array.isArray(json.data)) {
-          applicants = json.data;
-          localStorage.setItem('pdc_applicants', JSON.stringify(applicants));
-        }
-      } catch (e) {
-        console.warn('ใช้ข้อมูลในเครื่องชั่วคราว:', e);
+    function renderPaymentBadgeHtml(a) {
+      const st = getPaymentStatus(a);
+      if (st === 'อนุมัติแล้ว') {
+        const quotaBadge = a.promoEarlyBird && a.quotaOrderNo
+          ? `<div class="mt-1"><span class="bg-amber-200 text-amber-950 border border-amber-400 px-2 py-0.5 rounded-full text-[10px] font-extrabold">🏆 โควตาที่ ${a.quotaOrderNo}/30</span></div>`
+          : `<div class="mt-1 text-[10px] text-slate-500 font-semibold">ยืนยันสิทธิ์ปกติ</div>`;
+        const approverTxt = a.approvedBy ? `<div class="text-[10px] text-emerald-800 mt-0.5">โดย: ${a.approvedBy}</div>` : '';
+        return `<span class="inline-block bg-emerald-100 text-emerald-900 border border-emerald-400 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold">✅ อนุมัติแล้ว</span>${quotaBadge}${approverTxt}`;
       }
-      btn.innerText = '🔄 ดึงรายชื่อล่าสุดจาก Google Sheets';
-      updateStats();
-      populateFilterDropdowns();
-      renderGuidanceSummaryTable();
-      renderAdminList();
-      if (applicants.length > 0 && !selectedApplicant) {
-        selectApplicantForReport(applicants[0].queueNo);
+      if (st === 'รอตรวจสอบสลิป') {
+        return `<span class="inline-block bg-sky-100 text-sky-900 border border-sky-400 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold animate-pulse">⏳ รอตรวจสอบสลิป</span>
+                <div class="text-[10px] text-slate-500 mt-0.5">โอน: ${a.transferDateTime || '-'}</div>`;
       }
-    }
-
-    function updateStats() {
-      const total = applicants.length;
-      const usedEarly = Math.min(applicants.filter(a => a && a.promoEarlyBird).length, MAX_EARLY_BIRD);
-      const remain = Math.max(0, MAX_EARLY_BIRD - Math.max(usedEarly, total));
-      const accCount = applicants.filter(a => a && a.major === 'สาขาการบัญชี').length;
-      const digCount = applicants.filter(a => a && a.major !== 'สาขาการบัญชี').length;
-
-      document.getElementById('statTotal').innerText = `${total} คน`;
-      document.getElementById('statQuota').innerText = `เหลือ ${remain} / 30`;
-      document.getElementById('statAcc').innerText = `${accCount} คน`;
-      document.getElementById('statDig').innerText = `${digCount} คน`;
+      if (st === 'สลิปไม่ผ่าน') {
+        return `<span class="inline-block bg-rose-100 text-rose-800 border border-rose-400 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold">❌ สลิปไม่ผ่าน</span>`;
+      }
+      return `<span class="inline-block bg-amber-100 text-amber-900 border border-amber-400 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold">📞 ยังไม่ชำระเงิน</span>`;
     }
 
     function renderAdminList() {
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('filterStatusSelect').value;
       const teamFilter = document.getElementById('filterTeamSelect').value;
       const schoolFilter = document.getElementById('filterSchoolSelect').value;
 
       const matched = applicants.filter(a => {
         if (!a) return false;
+        const st = getPaymentStatus(a);
         const gText = getApplicantGuidanceText(a);
         const sText = getApplicantSchoolText(a);
+        if (statusFilter && st !== statusFilter) return false;
         if (teamFilter && gText !== teamFilter) return false;
         if (schoolFilter && sText !== schoolFilter) return false;
         return !q ||
           (a.fullName && a.fullName.toLowerCase().includes(q)) ||
+          (a.studentCode && a.studentCode.toLowerCase().includes(q)) ||
           (a.citizenId && String(a.citizenId).includes(q)) ||
+          (a.mobile && String(a.mobile).includes(q)) ||
           sText.toLowerCase().includes(q) ||
           gText.toLowerCase().includes(q) ||
           String(a.queueNo) === q;
@@ -873,7 +1340,7 @@
 
       const tbody = document.getElementById('adminTableBody');
       if (matched.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="p-4 text-center text-slate-400">ยังไม่มีรายชื่อ หรือไม่พบข้อมูลที่ค้นหา</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">ไม่พบรายชื่อผู้สมัครตามเงื่อนไขที่เลือก</td></tr>`;
         return;
       }
 
@@ -881,43 +1348,424 @@
         const isSel = selectedApplicant && selectedApplicant.queueNo === a.queueNo;
         const gText = getApplicantGuidanceText(a);
         const sText = getApplicantSchoolText(a);
+        const st = getPaymentStatus(a);
+        const hasSlip = !!(a.slipUrl || a.slipFileId || st === 'รอตรวจสอบสลิป' || st === 'อนุมัติแล้ว');
+        const safeFullName = `${a.prefix || ''}${a.fullName || ''}`.replace(/'/g, '');
+        const safeCode = (a.studentCode || `70-${String(a.queueNo).padStart(3, '0')}`).replace(/'/g, '');
+
         return `
-        <tr onclick="selectApplicantForReport(${a.queueNo})" class="border-b cursor-pointer transition ${isSel ? 'bg-indigo-50 font-semibold' : 'hover:bg-slate-50'}">
-          <td class="p-2.5 font-extrabold text-indigo-900">#${a.queueNo}</td>
-          <td class="p-2.5">${a.studentCode || '-'}</td>
-          <td class="p-2.5">${a.prefix || ''}${a.fullName || ''}</td>
-          <td class="p-2.5">${a.level || ''} ${a.major || ''}</td>
-          <td class="p-2.5">
-            <div class="font-bold text-slate-900">${sText}</div>
-            <div class="text-[11px] text-slate-500">วุฒิ: ${a.gradFrom || '-'} | GPA: <strong>${a.gpa || '-'}</strong></div>
+        <tr onclick="selectApplicantForReport(${a.queueNo})" class="border-b cursor-pointer transition ${isSel ? 'bg-indigo-50/90' : 'hover:bg-slate-50'}">
+          <td class="p-2.5 align-top">
+            <div class="font-extrabold text-indigo-900">#${a.queueNo}</div>
+            <div class="text-[11px] font-mono text-slate-600">${safeCode}</div>
           </td>
-          <td class="p-2.5">
-            <span class="bg-sky-100 text-sky-900 border border-sky-300 px-2.5 py-0.5 rounded-full text-[11px] font-bold">${gText}</span>
+          <td class="p-2.5 align-top">
+            <div class="font-bold text-slate-900">${safeFullName}</div>
+            <div class="text-[11px] text-slate-500">📱 ${a.mobile || '-'} | ผปค: ${a.contactMobile || '-'}</div>
           </td>
-          <td class="p-2.5 space-x-1">
-            ${a.promoEarlyBird ? '<span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded text-[10px] font-bold">30คนแรก(-1,000)</span>' : ''}
-            ${a.promoSibling ? '<span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[10px] font-bold">พี่-น้อง</span>' : ''}
-            ${a.promoGoodGrade ? '<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[10px] font-bold">ทุนเรียนดี</span>' : ''}
-            ${a.promoLoan ? '<span class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded text-[10px] font-bold">กยศ.</span>' : ''}
+          <td class="p-2.5 align-top">
+            <div class="font-bold text-slate-800">${a.level || ''} ${a.major || ''}</div>
+            <div class="text-[11px] text-slate-600">${sText} (${a.gradFrom || '-'} / GPA ${a.gpa || '-'})</div>
           </td>
-          <td class="p-2.5">${a.mobile || a.contactMobile || '-'}</td>
-          <td class="p-2.5 text-right">
-            <button class="px-3 py-1 rounded-lg text-xs font-bold ${isSel ? 'bg-indigo-900 text-white' : 'bg-slate-200 text-slate-800'}">
-              ${isSel ? '✓ กำลังแสดง' : 'เลือกพิมพ์'}
-            </button>
+          <td class="p-2.5 align-top">
+            <span class="bg-sky-100 text-sky-900 border border-sky-300 px-2 py-0.5 rounded-full text-[11px] font-bold inline-block">${gText}</span>
+          </td>
+          <td class="p-2.5 align-top">
+            ${renderPaymentBadgeHtml(a)}
+          </td>
+          <td class="p-2.5 align-top space-y-1">
+            <div class="flex flex-wrap gap-1">
+              ${a.promoEarlyBird ? '<span class="bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded text-[10px] font-bold">ลด1,000</span>' : ''}
+              ${a.promoSibling ? '<span class="bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded text-[10px] font-bold">พี่-น้อง</span>' : ''}
+              ${a.promoGoodGrade ? '<span class="bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded text-[10px] font-bold">ทุนเรียนดี</span>' : ''}
+              ${a.promoLoan ? '<span class="bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded text-[10px] font-bold">กยศ.</span>' : ''}
+            </div>
+            <div class="text-[10px] text-slate-500">สุทธิ ${Number(a.netTuition || 0).toLocaleString()}.-</div>
+          </td>
+          <td class="p-2.5 align-top text-right">
+            <div class="flex flex-col sm:flex-row items-end sm:items-center justify-end gap-1.5">
+              ${hasSlip ? `
+                <button type="button" onclick="openSlipModal(event, ${a.queueNo})" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold shadow-sm transition ${st === 'รอตรวจสอบสลิป' ? 'bg-sky-600 hover:bg-sky-700 text-white' : 'bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300'}">
+                  ${st === 'รอตรวจสอบสลิป' ? '🧾 ตรวจ/อนุมัติสลิป' : '🧾 ดูสลิป'}
+                </button>
+              ` : `
+                <button type="button" onclick="openSlipModal(event, ${a.queueNo})" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border">
+                  ⚙️ จัดการสถานะ
+                </button>
+              `}
+              ${(st === 'ยังไม่ชำระเงิน' || st === 'สลิปไม่ผ่าน') ? `
+                <button type="button" onclick="copyStudentSlipLink(event, '${safeCode}', '${safeFullName}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-200 hover:bg-amber-300 text-slate-900 border border-amber-400" title="คัดลอกลิงก์แนบสลิปส่งให้ผู้ปกครองทาง LINE">
+                  🔗 ลิงก์แนบสลิป
+                </button>
+              ` : ''}
+              <button type="button" onclick="selectApplicantForReport(${a.queueNo}, true)" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${isSel ? 'bg-indigo-900 text-white' : 'bg-slate-200 hover:bg-slate-300 text-slate-800'}">
+                ${isSel ? '✓ ใบมอบตัว' : '🖨️ ใบมอบตัว'}
+              </button>
+            </div>
           </td>
         </tr>`;
       }).join('');
     }
 
-    function selectApplicantForReport(queueNo) {
+    // =========================================================================
+    // หน้าต่างตรวจสลิป & กดอนุมัติ / ปฏิเสธ (ส่งคำสั่งไป Code.gs)
+    // =========================================================================
+    function openSlipModal(event, queueNo) {
+      if (event) event.stopPropagation();
+      const found = applicants.find(a => a && a.queueNo === queueNo);
+      if (!found) return;
+      inspectingApplicant = found;
+
+      const st = getPaymentStatus(found);
+      document.getElementById('sm_codeBadge').innerText = `${found.studentCode || ('70-' + String(found.queueNo).padStart(3, '0'))} • ใบสมัคร #${found.queueNo}`;
+      document.getElementById('sm_fullName').innerText = `${found.prefix || ''}${found.fullName || ''}`;
+      document.getElementById('sm_program').innerText = `${found.level || ''} • ${found.major || ''} • โทร ${found.mobile || '-'}`;
+      document.getElementById('sm_amount').innerText = `${Number(found.transferAmount || 1000).toLocaleString()} บาท`;
+      document.getElementById('sm_transferTime').innerText = found.transferDateTime || '-';
+      document.getElementById('sm_guidance').innerText = getApplicantGuidanceText(found);
+      document.getElementById('sm_schoolGpa').innerText = `${getApplicantSchoolText(found)} (GPA ${found.gpa || '-'})`;
+      document.getElementById('sm_approvedBy').innerText = found.approvedBy || '-';
+      document.getElementById('sm_createdBy').innerText = found.createdBy || 'ผู้สมัครกรอกเอง';
+      document.getElementById('sm_adminNote').value = found.adminNote || '';
+
+      // ป้ายสถานะปัจจุบัน
+      const stBadge = document.getElementById('sm_currentStatusBadge');
+      if (st === 'อนุมัติแล้ว') {
+        stBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold border bg-emerald-100 text-emerald-900 border-emerald-400';
+        stBadge.innerText = '✅ อนุมัติแล้ว';
+      } else if (st === 'รอตรวจสอบสลิป') {
+        stBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold border bg-sky-100 text-sky-900 border-sky-400';
+        stBadge.innerText = '⏳ รอตรวจสอบสลิป';
+      } else if (st === 'สลิปไม่ผ่าน') {
+        stBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold border bg-rose-100 text-rose-800 border-rose-400';
+        stBadge.innerText = '❌ สลิปไม่ผ่าน';
+      } else {
+        stBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold border bg-amber-100 text-amber-900 border-amber-400';
+        stBadge.innerText = '📞 ยังไม่ชำระเงิน';
+      }
+
+      // แสดงข้อมูลโควตาที่จะได้รับเมื่อกดอนุมัติ
+      const qBox = document.getElementById('sm_quotaPreviewBox');
+      const approveBtn = document.getElementById('sm_approveBtn');
+      const rejectBtn = document.getElementById('sm_rejectBtn');
+      if (st === 'อนุมัติแล้ว') {
+        qBox.className = 'p-3 rounded-xl text-xs border-2 bg-emerald-50 border-emerald-400 text-emerald-950';
+        qBox.innerHTML = found.promoEarlyBird && found.quotaOrderNo
+          ? `🏆 <strong>อนุมัติเรียบร้อยแล้ว:</strong> ได้รับโควตา 30 คนแรก <strong>ลำดับสิทธิ์ที่ ${found.quotaOrderNo} / 30</strong> โดย <strong>${found.approvedBy || '-'}</strong> (${found.approvedAt || '-'})`
+          : `✅ <strong>อนุมัติยืนยันสิทธิ์เข้าเรียนแล้ว</strong> โดย <strong>${found.approvedBy || '-'}</strong> (${found.approvedAt || '-'})`;
+        approveBtn.innerHTML = '<span>✅ บันทึกอัปเดตสถานะอนุมัติ</span>';
+        rejectBtn.innerText = '❌ ยกเลิกอนุมัติ (คืนสิทธิ์โควตา)';
+      } else if (cloudStats.remainingQuota > 0) {
+        const nextQuotaNo = cloudStats.approvedQuotaCount + 1;
+        qBox.className = 'p-3 rounded-xl text-xs border-2 bg-amber-50 border-amber-400 text-amber-950';
+        qBox.innerHTML = `💡 <strong>เมื่อกดอนุมัติสลิปนี้:</strong> ผู้สมัครจะได้รับสิทธิ์โควตา 30 คนแรก <strong>ลำดับที่ ${nextQuotaNo} / 30</strong> และบันทึกชื่อ <strong>${currentAdminUser ? currentAdminUser.name : 'Admin'}</strong> ลง Audit Log`;
+        approveBtn.innerHTML = `<span>✅ อนุมัติสลิป & มอบโควตาลำดับที่ ${nextQuotaNo}/30</span>`;
+        rejectBtn.innerText = '❌ สลิปไม่ผ่าน (ให้ส่งใหม่)';
+      } else {
+        qBox.className = 'p-3 rounded-xl text-xs border-2 bg-slate-100 border-slate-300 text-slate-800';
+        qBox.innerHTML = `⚠️ <strong>โควตา 30 คนแรกเต็มครบ 30 สิทธิ์แล้ว</strong> หากกดอนุมัติ ระบบจะยืนยันสิทธิ์เข้าเรียนให้ตามปกติ (ไม่หักส่วนลด 30 คนแรก)`;
+        approveBtn.innerHTML = '<span>✅ อนุมัติสลิป (ยืนยันสิทธิ์เข้าเรียนปกติ)</span>';
+        rejectBtn.innerText = '❌ สลิปไม่ผ่าน (ให้ส่งใหม่)';
+      }
+
+      // แสดงภาพสลิปจาก Google Drive
+      const imgEl = document.getElementById('sm_slipImg');
+      const phEl = document.getElementById('sm_slipPlaceholder');
+      const phTxt = document.getElementById('sm_slipPlaceholderText');
+      const openLink = document.getElementById('sm_openDriveLink');
+      const fileId = extractDriveFileId(found);
+
+      if (found.slipUrl && found.slipUrl.startsWith('http')) {
+        openLink.href = found.slipUrl;
+        openLink.classList.remove('hidden');
+      } else {
+        openLink.href = '#';
+        openLink.classList.add('hidden');
+      }
+
+      if (fileId) {
+        imgEl.classList.add('hidden');
+        phEl.classList.remove('hidden');
+        phTxt.innerText = '⏳ กำลังโหลดภาพสลิปจาก Google Drive...';
+        imgEl.onload = () => {
+          phEl.classList.add('hidden');
+          imgEl.classList.remove('hidden');
+        };
+        imgEl.onerror = () => {
+          imgEl.classList.add('hidden');
+          phEl.classList.remove('hidden');
+          phTxt.innerHTML = 'ไม่สามารถแสดงพรีวิวตรงนี้ได้ (ติดสิทธิ์ไฟล์ Drive)<br/>กรุณากดปุ่ม <strong>"เปิดภาพเต็ม ↗"</strong> ด้านบนเพื่อดูสลิปครับ';
+        };
+        imgEl.src = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
+      } else {
+        imgEl.classList.add('hidden');
+        phEl.classList.remove('hidden');
+        phTxt.innerText = 'ผู้สมัครรายนี้ยังไม่ได้แนบไฟล์ภาพสลิปเข้ามาในระบบ';
+      }
+
+      document.getElementById('slipModal').classList.remove('hidden');
+    }
+
+    function closeSlipModal() {
+      document.getElementById('slipModal').classList.add('hidden');
+      inspectingApplicant = null;
+    }
+
+    async function executeSlipDecision(actionType) {
+      if (!inspectingApplicant || !currentAdminAuth) return;
+
+      const appBtn = document.getElementById('sm_approveBtn');
+      const rejBtn = document.getElementById('sm_rejectBtn');
+      const note = document.getElementById('sm_adminNote').value.trim();
+
+      appBtn.disabled = true;
+      rejBtn.disabled = true;
+      appBtn.innerHTML = '<span>⏳ กำลังบันทึกคำสั่งและลง Audit Log...</span>';
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: actionType,
+            auth: currentAdminAuth,
+            studentCode: inspectingApplicant.studentCode,
+            queueNo: inspectingApplicant.queueNo,
+            adminNote: note
+          })
+        });
+        const json = await res.json();
+
+        if (json.status === 'success' && json.applicant) {
+          closeSlipModal();
+          await fetchApplicantsFromCloud(false);
+          showToast(json.message || 'อัปเดตสถานะและบันทึก Audit Log เรียบร้อยแล้ว', actionType === 'approve_slip' ? '🎉' : '❌');
+        } else {
+          showToast('เกิดข้อผิดพลาด: ' + (json.message || 'ไม่สามารถดำเนินการได้'), '❌');
+        }
+      } catch (err) {
+        showToast('ไม่สามารถเชื่อมต่อ Google Apps Script ได้ กรุณาลองใหม่อีกครั้ง', '❌');
+      } finally {
+        appBtn.disabled = false;
+        rejBtn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // แท็บที่ 2: แสดงผล กรอง และส่งออก Audit Log
+    // =========================================================================
+    function populateAuditFilterDropdowns() {
+      const sel = document.getElementById('auditTeamFilter');
+      if (!sel) return;
+      const cur = sel.value;
+      const teams = [...new Set(auditLogs.map(l => l.actorTeam).filter(Boolean))];
+      sel.innerHTML = `<option value="">ทุกสายแนะแนว / แอดมิน (${auditLogs.length} รายการ)</option>` +
+        teams.map(t => `<option value="${t}">${t === 'ALL' ? 'ADMIN ส่วนกลาง (ALL)' : t}</option>`).join('');
+      sel.value = cur;
+      document.getElementById('auditTabCountBadge').innerText = auditLogs.length;
+    }
+
+    function renderAuditLogTable() {
+      const tbody = document.getElementById('auditLogTableBody');
+      if (!tbody) return;
+
+      const teamFilter = document.getElementById('auditTeamFilter').value;
+      const actionFilter = document.getElementById('auditActionFilter').value;
+      const q = (document.getElementById('auditSearchInput').value || '').trim().toLowerCase();
+
+      const filtered = auditLogs.filter(log => {
+        if (teamFilter && log.actorTeam !== teamFilter) return false;
+        if (actionFilter && !String(log.actionLabel || '').includes(actionFilter)) return false;
+        return !q ||
+          String(log.actorName || '').toLowerCase().includes(q) ||
+          String(log.studentCode || '').toLowerCase().includes(q) ||
+          String(log.studentName || '').toLowerCase().includes(q) ||
+          String(log.note || '').toLowerCase().includes(q) ||
+          String(log.logId || '').toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">ยังไม่มีประวัติ Audit Log ตามเงื่อนไขที่เลือก</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(log => {
+        const isApprove = String(log.actionLabel).includes('อนุมัติ') && !String(log.actionLabel).includes('ยกเลิก');
+        const isReject = String(log.actionLabel).includes('ปฏิเสธ') || String(log.actionLabel).includes('ยกเลิก');
+        const badgeCls = isApprove
+          ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+          : (isReject ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-sky-100 text-sky-900 border-sky-300');
+
+        const slipAnchor = log.slipUrl && log.slipUrl.startsWith('http')
+          ? ` <a href="${log.slipUrl}" target="_blank" class="text-sky-700 font-bold underline ml-1">ดูสลิป ↗</a>`
+          : '';
+
+        return `
+          <tr class="border-b hover:bg-slate-50">
+            <td class="p-2.5 align-top whitespace-nowrap">
+              <div class="font-mono font-extrabold text-slate-800">${log.logId}</div>
+              <div class="text-[11px] font-mono text-slate-500">${log.timestamp}</div>
+            </td>
+            <td class="p-2.5 align-top">
+              <div class="font-bold text-slate-900">${log.actorName}</div>
+              <div class="text-[11px] text-slate-500">${log.actorRole} • ${log.actorTeam === 'ALL' ? 'ส่วนกลาง' : log.actorTeam} (${log.actorPhone})</div>
+            </td>
+            <td class="p-2.5 align-top">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${badgeCls}">${log.actionLabel}</span>
+            </td>
+            <td class="p-2.5 align-top">
+              <div class="font-bold text-indigo-900">${log.studentCode}</div>
+              <div class="text-[11px] text-slate-700">${log.studentName}</div>
+            </td>
+            <td class="p-2.5 align-top text-[11px]">
+              <span class="text-slate-500">${log.oldStatus}</span> ➔ <strong class="text-slate-900">${log.newStatus}</strong>
+            </td>
+            <td class="p-2.5 align-top font-bold text-amber-800">${log.quotaOrder || '-'}</td>
+            <td class="p-2.5 align-top text-[11px] text-slate-600">${log.note || '-'}${slipAnchor}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportAuditLogCSV() {
+      if (!auditLogs || auditLogs.length === 0) {
+        showToast('ยังไม่มีข้อมูล Audit Log สำหรับส่งออกครับ', '⚠️');
+        return;
+      }
+      const lines = [];
+      lines.push(['รายงานประวัติการอนุมัติสลิปและการทำรายการ (Audit Log) - วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ (ปีการศึกษา 2570)'].map(c => escapeCsvCell(c)).join(','));
+      lines.push(['Log ID','วัน-เวลา','ชื่อผู้ทำรายการ','เบอร์โทรผู้ทำรายการ','บทบาท','สายแนะแนว','การกระทำ','รหัสผู้สมัคร','ชื่อผู้สมัคร','สถานะเดิม','สถานะใหม่','ลำดับโควตา 30','หมายเหตุ','ลิงก์สลิป'].map(c => escapeCsvCell(c)).join(','));
+
+      auditLogs.forEach(l => {
+        lines.push([
+          escapeCsvCell(l.logId),
+          escapeCsvCell(l.timestamp),
+          escapeCsvCell(l.actorName),
+          escapeCsvCell(l.actorPhone, true),
+          escapeCsvCell(l.actorRole),
+          escapeCsvCell(l.actorTeam),
+          escapeCsvCell(l.actionLabel),
+          escapeCsvCell(l.studentCode, true),
+          escapeCsvCell(l.studentName),
+          escapeCsvCell(l.oldStatus),
+          escapeCsvCell(l.newStatus),
+          escapeCsvCell(l.quotaOrder),
+          escapeCsvCell(l.note),
+          escapeCsvCell(l.slipUrl)
+        ].join(','));
+      });
+
+      triggerCsvDownload(lines, `Audit_Log_อนุมัติสลิป_2570_${new Date().toISOString().slice(0, 10)}.csv`);
+      showToast('ส่งออกไฟล์ Excel ประวัติ Audit Log เรียบร้อยแล้ว', '📜');
+    }
+
+    // =========================================================================
+    // แท็บที่ 3: จัดการบัญชีอาจารย์และแอดมิน (แผ่นงาน Users)
+    // =========================================================================
+    function toggleNewUserRoleFields() {
+      const isAdmin = document.getElementById('nu_role').value === 'ADMIN';
+      document.getElementById('nu_teamWrap').classList.toggle('hidden', isAdmin);
+      document.getElementById('nu_team').required = !isAdmin;
+      document.getElementById('nu_approveWrap').classList.toggle('hidden', isAdmin);
+    }
+
+    function renderUsersTable() {
+      const tbody = document.getElementById('usersTableBody');
+      if (!tbody) return;
+      document.getElementById('usersTabCountBadge').innerText = usersSummary.length;
+
+      if (usersSummary.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">ยังไม่มีข้อมูลบัญชีผู้ใช้</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = usersSummary.map(u => `
+        <tr class="border-b hover:bg-slate-50">
+          <td class="p-2.5 font-mono font-bold text-slate-900">${u.phone}</td>
+          <td class="p-2.5 font-bold text-slate-800">${u.name}</td>
+          <td class="p-2.5"><span class="bg-sky-100 text-sky-900 px-2 py-0.5 rounded-full text-[11px] font-bold">${u.team === 'ALL' ? 'ทุกสาย (ส่วนกลาง)' : u.team}</span></td>
+          <td class="p-2.5 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${u.role === 'ADMIN' ? 'bg-slate-900 text-amber-300' : 'bg-indigo-100 text-indigo-800'}">${u.role}</span>
+          </td>
+          <td class="p-2.5 text-center font-bold ${u.canApprove ? 'text-emerald-700' : 'text-slate-400'}">
+            ${u.canApprove ? '✅ อนุมัติได้' : '🔒 กรอกแทนเท่านั้น'}
+          </td>
+          <td class="p-2.5 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${u.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${u.status}</span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function handleAddUserSubmit(event) {
+      event.preventDefault();
+      if (!currentAdminAuth) return;
+
+      const btn = document.getElementById('nu_submitBtn');
+      const origTxt = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = '⏳ กำลังบันทึกบัญชีลง Google Sheets...';
+
+      const role = document.getElementById('nu_role').value;
+      const newUser = {
+        phone: document.getElementById('nu_phone').value.trim(),
+        password: document.getElementById('nu_password').value.trim(),
+        name: document.getElementById('nu_name').value.trim(),
+        role: role,
+        team: role === 'ADMIN' ? 'ALL' : document.getElementById('nu_team').value.trim(),
+        canApprove: role === 'ADMIN' ? true : document.getElementById('nu_canApprove').checked
+      };
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'add_user',
+            auth: currentAdminAuth,
+            newUser
+          })
+        });
+        const json = await res.json();
+
+        if (json.status === 'success') {
+          if (Array.isArray(json.usersSummary)) usersSummary = json.usersSummary;
+          if (Array.isArray(json.auditLogs)) auditLogs = json.auditLogs;
+          renderUsersTable();
+          populateAuditFilterDropdowns();
+          renderAuditLogTable();
+
+          document.getElementById('nu_phone').value = '';
+          document.getElementById('nu_password').value = '';
+          document.getElementById('nu_name').value = '';
+          showToast(json.message || 'เพิ่มบัญชีอาจารย์เรียบร้อยแล้ว', '👥');
+        } else {
+          showToast(json.message || 'ไม่สามารถเพิ่มบัญชีได้', '⚠️');
+        }
+      } catch (err) {
+        showToast('เชื่อมต่อ Google Apps Script ไม่สำเร็จ กรุณาลองใหม่', '❌');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = origTxt;
+      }
+    }
+
+    // =========================================================================
+    // ระบบเลือกผู้สมัครเพื่อพิมพ์ใบมอบตัวนักเรียน (A4) และกระดานเซ็นชื่อ
+    // =========================================================================
+    function selectApplicantForReport(queueNo, scrollToPaper = false) {
       const found = applicants.find(a => a && a.queueNo === queueNo);
       if (!found) return;
       selectedApplicant = found;
       document.getElementById('rep_guardianName').value = found.contactName || found.motherName || found.fatherName || '';
       document.getElementById('rep_guardianJob').value = found.motherJob || found.fatherJob || '';
+      document.getElementById('selectedStudentLabel').innerText = `กำลังแสดงใบมอบตัว: ${found.studentCode || ''} ${found.prefix || ''}${found.fullName || ''}`;
       renderAdminList();
       syncReportPaper();
+
+      if (scrollToPaper) {
+        document.getElementById('reportPaperSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
     function syncReportPaper() {
@@ -935,7 +1783,8 @@
       const gWorkProv = document.getElementById('rep_guardianWorkProv').value || a.addrProvince || 'พระนครศรีอยุธยา';
 
       document.getElementById('p2_queueNo').innerText = `#${a.queueNo}`;
-      document.getElementById('p2_guidanceNote').innerText = `(${getApplicantGuidanceText(a)} | รร.เดิม: ${getApplicantSchoolText(a)})`;
+      const quotaTxt = a.promoEarlyBird && a.quotaOrderNo ? ` | โควตาที่ ${a.quotaOrderNo}/30` : '';
+      document.getElementById('p2_guidanceNote').innerText = `(${getApplicantGuidanceText(a)}${quotaTxt})`;
       document.getElementById('p2_studentCode').innerText = a.studentCode || `70-${String(a.queueNo).padStart(3, '0')}`;
       document.getElementById('p2_guardianName').innerText = gName;
       document.getElementById('p2_sigGuardian').innerText = gName;
@@ -989,11 +1838,15 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      buildTeacherLink(false);
-      syncReportPaper();
-      renderGuidanceSummaryTable();
-      fetchApplicantsFromCloud();
       ['sigRepGuardian', 'sigRepStudent', 'sigRepOfficer'].forEach(initSignaturePad);
+      try {
+        const saved = JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY) || 'null');
+        if (saved && saved.auth && saved.auth.phone && saved.auth.password && saved.user && saved.user.role === 'ADMIN') {
+          currentAdminAuth = saved.auth;
+          currentAdminUser = saved.user;
+          enterAdminApp();
+        }
+      } catch (e) {}
     });
   </script>
 </body>
