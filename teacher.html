@@ -159,6 +159,72 @@
       canvas.sig-pad { border: none !important; background: transparent !important; }
     }
   </style>
+  <script>
+    // กำหนดภาพโลโก้และภาพหน้าปกสำรองล่วงหน้าบน window และจัดการภาพเสียแบบ Capture Phase (ไม่ใช้ inline onerror เพื่อป้องกัน ReferenceError)
+    (function initFallbackAssets() {
+      function createFallbackLogoPng() {
+        try {
+          var c = document.createElement('canvas');
+          c.width = 200;
+          c.height = 200;
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(100, 100, 94, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 6;
+          ctx.strokeStyle = '#4a7c9b';
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(100, 100, 66, 0, Math.PI * 2);
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.fillStyle = '#db2777';
+          ctx.font = 'bold 20px Sarabun, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('ผดุงเสนา', 100, 100);
+          return c.toDataURL('image/png');
+        } catch (e) {
+          return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="#fff" stroke="#4a7c9b" stroke-width="6"/><text x="100" y="108" text-anchor="middle" font-size="24" font-weight="bold" fill="#db2777">ผดุงเสนา</text></svg>');
+        }
+      }
+
+      window.FALLBACK_LOGO_PNG = createFallbackLogoPng();
+      window.FALLBACK_COVER_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280">' +
+        '<defs><linearGradient id="sky" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="50%" stop-color="#fce7f3"/><stop offset="100%" stop-color="#fef3c7"/></linearGradient></defs>' +
+        '<rect width="480" height="280" rx="18" fill="url(#sky)"/>' +
+        '<circle cx="75" cy="60" r="24" fill="#fde047" stroke="#1e293b" stroke-width="3"/>' +
+        '<rect x="110" y="85" width="260" height="150" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>' +
+        '<polygon points="95,85 240,32 385,85" fill="#f472b6" stroke="#1e293b" stroke-width="3.5"/>' +
+        '<rect x="210" y="165" width="60" height="70" rx="6" fill="#fde047" stroke="#1e293b" stroke-width="3"/>' +
+        '<rect x="120" y="242" width="240" height="24" rx="12" fill="#1e293b"/>' +
+        '<text x="240" y="258" text-anchor="middle" font-family="Prompt, sans-serif" font-size="11.5" font-weight="bold" fill="#fde047">วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</text>' +
+        '</svg>'
+      );
+
+      window.applyFallbackToImage = function(img) {
+        if (!img || img.tagName !== 'IMG' || img.dataset.fallbackApplied === '1') return;
+        var kind = img.dataset.fallback || (img.classList.contains('college-logo') ? 'logo' : '');
+        if (kind === 'logo') {
+          img.dataset.fallbackApplied = '1';
+          img.src = window.FALLBACK_LOGO_PNG;
+        } else if (kind === 'cover') {
+          img.dataset.fallbackApplied = '1';
+          img.src = window.FALLBACK_COVER_SVG;
+        }
+      };
+
+      // ดักจับ error ของรูปภาพทั้งหมดตั้งแต่เริ่มโหลดเอกสารโดยไม่ต้องใช้ inline onerror
+      document.addEventListener('error', function(evt) {
+        var target = evt && evt.target;
+        if (target && target.tagName === 'IMG') {
+          window.applyFallbackToImage(target);
+        }
+      }, true);
+    })();
+  </script>
 </head>
 <body class="min-h-screen pb-16">
 
@@ -170,13 +236,38 @@
     <span id="toastMsg">ดำเนินการเรียบร้อยแล้ว</span>
   </div>
 
+  <!-- Modal แสดงข้อมูลเพิ่มเติมของโปรโมชั่นและสิทธิพิเศษปีการศึกษา 2570 ทั้ง 3 แถบ -->
+  <div id="promo-detail-modal" onclick="if(event.target===this) closePromoDetailModal()" class="no-print hidden fixed inset-0 z-[125] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="sketch-box bg-white max-w-lg w-full overflow-hidden">
+      <div id="pdm-header" class="px-5 py-4 border-b-2 border-slate-800 flex items-center justify-between gap-2 bg-amber-200">
+        <div class="flex items-center gap-2.5">
+          <span id="pdm-icon" class="w-9 h-9 rounded-xl bg-white border-2 border-slate-800 flex items-center justify-center text-xl shrink-0">🎟️</span>
+          <div>
+            <div id="pdm-badge" class="text-[10px] font-extrabold uppercase tracking-wide text-slate-700">เงื่อนไขสิทธิพิเศษ 2570</div>
+            <h3 id="pdm-title" class="font-extrabold text-sm sm:text-base text-slate-900 leading-tight">รายละเอียดโปรโมชั่น</h3>
+          </div>
+        </div>
+        <button type="button" onclick="closePromoDetailModal()" class="w-8 h-8 rounded-full bg-white/80 hover:bg-white border-2 border-slate-800 text-slate-900 font-extrabold text-xs flex items-center justify-center shrink-0">✕</button>
+      </div>
+      <div id="pdm-body" class="p-5 space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed max-h-[68vh] overflow-y-auto"></div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2">
+        <button type="button" onclick="closePromoDetailModal(); switchTeacherTab('apply');" class="cute-btn px-4 py-2 rounded-xl bg-amber-300 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">
+          📝 ไปหน้ากรอกใบสมัครแทนน้อง
+        </button>
+        <button type="button" onclick="closePromoDetailModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================================================================== -->
   <!-- หน้าจอเข้าสู่ระบบอาจารย์ประจำสาย (เบอร์โทร + รหัสผ่าน) -->
   <!-- ===================================================================== -->
   <section id="loginScreen" class="no-print min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-sky-950 to-slate-900">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-slate-800 overflow-hidden">
       <div class="bg-slate-900 text-white p-6 text-center space-y-2 relative">
-        <img src="icon.png" alt="โลโก้วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ" class="college-logo w-16 h-16 mx-auto rounded-full bg-white p-1 border-2 border-amber-300 object-contain" onerror="this.src=FALLBACK_LOGO_PNG" />
+        <img src="icon.png" data-fallback="logo" alt="โลโก้วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ" class="college-logo w-16 h-16 mx-auto rounded-full bg-white p-1 border-2 border-amber-300 object-contain" />
         <div>
           <span class="bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">TEACHER FIELD PORTAL 2570</span>
           <h1 class="font-extrabold text-lg mt-1.5">ระบบอาจารย์แนะแนวภาคสนาม</h1>
@@ -226,7 +317,7 @@
     <header class="no-print sticky top-0 z-50 bg-slate-900 text-white shadow-lg border-b-2 border-amber-400">
       <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-          <img src="icon.png" alt="โลโก้วิทยาลัย" class="college-logo w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white p-0.5 object-contain shrink-0" onerror="this.src=FALLBACK_LOGO_PNG" />
+          <img src="icon.png" data-fallback="logo" alt="โลโก้วิทยาลัย" class="college-logo w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white p-0.5 object-contain shrink-0" />
           <div>
             <div class="flex flex-wrap items-center gap-1.5">
               <span id="hdrTeamBadge" class="bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full">สายที่ 1</span>
@@ -319,7 +410,7 @@
 
               <div class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t-2 border-slate-800 rounded-b-[15px]">
                 <div class="flex items-center gap-3">
-                  <img src="icon.png" alt="โลโก้" class="college-logo w-10 h-10 rounded-full bg-white p-0.5 object-contain shrink-0 border border-amber-300" onerror="this.src=FALLBACK_LOGO_PNG" />
+                  <img src="icon.png" data-fallback="logo" alt="โลโก้" class="college-logo w-10 h-10 rounded-full bg-white p-0.5 object-contain shrink-0 border border-amber-300" />
                   <div class="leading-snug">
                     <div class="font-bold text-xs sm:text-sm text-amber-300">วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</div>
                     <div id="ebookFooterTeacherInfo" class="text-[11px] text-slate-300">สายแนะแนว...</div>
@@ -386,14 +477,25 @@
                 <span class="font-bold text-xs text-slate-900">🎁 สิทธิ์โปรโมชั่นในใบสมัคร</span>
                 <span id="formQuotaRemain" class="text-[11px] font-bold text-emerald-800 bg-emerald-200 px-2.5 py-0.5 rounded-full">เหลือ 30/30 สิทธิ์</span>
               </div>
-              <label class="flex items-center gap-2 text-xs cursor-pointer font-medium">
-                <input type="checkbox" id="inp_promoSibling" onchange="syncFormToPaper()" class="w-4 h-4 rounded" />
-                <span><strong>โปรฯ พี่ - น้อง:</strong> ได้รับส่วนลดค่าเทอม</span>
+              <div id="tFormQuotaHint" class="text-[11px] text-amber-900 bg-amber-100/80 px-2.5 py-1.5 rounded-xl border border-amber-300">
+                💡 <strong>โควตา 30 คนแรก (ลด 1,000 บ.):</strong> หากครบ 30 คนแรกแล้ว ผู้ที่อนุมัติสลิปถัดไปจะได้รับ <strong>สิทธิ์สำรอง</strong> (กรณีลำดับ 1–30 สละสิทธิ์)
+                <button type="button" onclick="openPromoDetailModal('early')" class="ml-1 font-bold text-rose-700 underline">ดูเงื่อนไข</button>
+              </div>
+              <label class="flex items-start gap-2 text-xs cursor-pointer font-medium">
+                <input type="checkbox" id="inp_promoSibling" onchange="syncFormToPaper()" class="w-4 h-4 mt-0.5 rounded shrink-0" />
+                <span>
+                  <strong>สิทธิ์พี่ - น้อง:</strong> คนที่เป็นน้อง (พ่อ-แม่เดียวกัน) ลดค่าเทอม <strong class="text-sky-700">2,500 บาท</strong>
+                  <button type="button" onclick="openPromoDetailModal('sibling')" class="ml-1 text-[10px] font-bold text-sky-700 underline">ดูเงื่อนไข</button>
+                </span>
               </label>
-              <input type="text" id="inp_siblingName" oninput="syncFormToPaper()" placeholder="ระบุชื่อพี่/น้อง ที่เรียนอยู่ (ถ้ามี)" class="w-full text-xs border border-amber-300 rounded-xl px-3 py-1.5 bg-white" />
-              <label class="flex items-center gap-2 text-xs font-medium bg-white/80 p-2 rounded-xl border border-amber-200">
-                <input type="checkbox" id="inp_promoGoodGrade" disabled class="w-4 h-4 rounded" />
-                <span><strong>ทุนเรียนดี:</strong> <span id="goodGradeAutoBadge" class="text-slate-600">ติ๊กอัตโนมัติเมื่อ GPA 3.00 ขึ้นไป</span></span>
+              <input type="text" id="inp_siblingName" oninput="syncFormToPaper()" placeholder="ระบุชื่อพี่/น้อง (พ่อ-แม่เดียวกัน) ที่เรียนอยู่ (ถ้ามี)" class="w-full text-xs border border-amber-300 rounded-xl px-3 py-1.5 bg-white" />
+              <label class="flex items-start gap-2 text-xs font-medium bg-white/80 p-2 rounded-xl border border-amber-200">
+                <input type="checkbox" id="inp_promoGoodGrade" disabled class="w-4 h-4 mt-0.5 rounded shrink-0" />
+                <span>
+                  <strong>ทุนเรียนดี (เฉพาะ ปวช.1):</strong>
+                  <span id="goodGradeAutoBadge" class="text-slate-600">เฉพาะ ปวช.1 เกรดเฉลี่ย 3.00 ขึ้นไป รับทุน 4,000 บ. (แบ่งจ่ายเทอมละ 2,000 บ. 2 เทอม • รอตรวจ ปพ.1 จริงวันมอบตัว)</span>
+                  <button type="button" onclick="openPromoDetailModal('grade')" class="ml-1 text-[10px] font-bold text-emerald-700 underline">ดูเงื่อนไข</button>
+                </span>
               </label>
               <div class="grid grid-cols-2 gap-2 pt-2 border-t border-amber-200">
                 <label class="flex items-center gap-2 text-xs cursor-pointer font-bold text-slate-800">
@@ -553,8 +655,8 @@
                 <label id="tOptApproveBox" class="hidden flex items-start gap-2.5 p-2.5 rounded-xl border-2 border-slate-200 bg-white cursor-pointer">
                   <input type="radio" name="tPayMode" id="tPayModeApproveNow" value="approve_now" onchange="toggleTeacherPayMode()" class="mt-0.5 w-4 h-4 accent-emerald-600" />
                   <div class="text-xs">
-                    <div class="font-extrabold text-emerald-900">⚡ 3) แนบสลิป + อนุมัติรับโควตา 30 คนแรกทันทีหน้างาน</div>
-                    <div class="text-[11px] text-slate-600">ผู้ปกครองโอน 1,000 บ. ต่อหน้าอาจารย์ ตรวจสลิปครบถ้วน กดบันทึกพร้อมอนุมัติและลง Audit Log ทันที</div>
+                    <div class="font-extrabold text-emerald-900">⚡ 3) แนบสลิป + อนุมัติรับโควตา 30 คนแรก / สิทธิ์สำรองทันทีหน้างาน</div>
+                    <div class="text-[11px] text-slate-600">ผู้ปกครองโอน 1,000 บ. ต่อหน้าอาจารย์ ตรวจสลิปครบถ้วน กดบันทึกพร้อมอนุมัติ (รันโควตา 1–30 หรือสิทธิ์สำรอง) และลง Audit Log ทันที</div>
                   </div>
                 </label>
               </div>
@@ -656,7 +758,7 @@
                       </div>
                     </td>
                     <td style="width: 22%; vertical-align: top; text-align: center;">
-                      <img src="icon.png" alt="โลโก้วิทยาลัย" class="college-logo" style="width: 68px; height: 68px; object-fit: contain;" onerror="this.src=FALLBACK_LOGO_PNG" />
+                      <img src="icon.png" data-fallback="logo" alt="โลโก้วิทยาลัย" class="college-logo" style="width: 68px; height: 68px; object-fit: contain;" />
                     </td>
                     <td style="width: 30%; vertical-align: top; text-align: right;">
                       <div style="font-size: 13.5pt; margin-bottom: 2px;">
@@ -1169,6 +1271,8 @@
       nextQueueNo: 1,
       approvedQuotaCount: 0,
       remainingQuota: MAX_EARLY_BIRD,
+      reserveCount: 0,
+      nextAvailableReserve: 1,
       pendingSlipCount: 0,
       unpaidCount: 0
     };
@@ -1224,14 +1328,110 @@
       document.getElementById('infoModal').classList.add('hidden');
     }
 
+    // ข้อมูลรายละเอียดเงื่อนไขโปรโมชั่นและสิทธิพิเศษทั้ง 3 แถบ (สำหรับปุ่ม "ดูข้อมูลเพิ่มเติม" ใน E-Book และหน้าสมัครแทน)
+    const PROMO_DETAILS = {
+      early: {
+        icon: '🎟️',
+        badge: 'สิทธิพิเศษที่ 1 • โควตา 30 คนแรก & สิทธิ์สำรอง',
+        title: 'สิทธิพิเศษ 30 คนแรก (ส่วนลดค่าเทอม 1,000 บาท)',
+        headerBg: 'bg-rose-200',
+        getBodyHtml: () => {
+          const approved = cloudStats.approvedQuotaCount || 0;
+          const remain = Math.max(0, MAX_EARLY_BIRD - approved);
+          const reserve = cloudStats.reserveCount || 0;
+          return `
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2 text-xs">
+              <span>สถานะโควตาปัจจุบัน:</span>
+              <strong class="text-rose-700">${remain > 0 ? `อนุมัติแล้ว ${approved}/30 (คงเหลือ ${remain} สิทธิ์)` : `ครบ 30/30 แล้ว (เปิดรับสิทธิ์สำรอง • ปัจจุบัน ${reserve} คน)`}</strong>
+            </div>
+            <div class="space-y-2">
+              <div class="font-extrabold text-slate-900">📌 รายละเอียดและเงื่อนไขการรับสิทธิ์:</div>
+              <ul class="list-disc pl-5 space-y-1.5 text-slate-700">
+                <li>ผู้สมัครที่โอนเงินยืนยันสิทธิ์เข้าเรียนจำนวน <strong>1,000 บาท</strong> (เข้าบัญชีธนาคารกสิกรไทย เลขที่ <strong>240-3-18897-5</strong> ชื่อบัญชี วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ) และได้รับการตรวจอนุมัติสลิปเป็น <strong>30 คนแรก</strong> จะได้รับส่วนลดค่าเทอมทันที <strong>1,000 บาท</strong></li>
+                <li>ระบบจะรันลำดับสิทธิ์ <strong>1/30 – 30/30</strong> ตามลำดับเวลาที่เจ้าหน้าที่หรืออาจารย์ประจำสายกดอนุมัติสลิปอย่างเป็นทางการ</li>
+              </ul>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-300 space-y-1">
+              <div class="font-extrabold text-amber-950">🏅 กรณีสมัครและยืนยันสิทธิ์หลังครบ 30 คนแรก (สิทธิ์สำรอง):</div>
+              <p class="text-xs text-amber-900 leading-relaxed">
+                ผู้ที่ชำระเงินยืนยันสิทธิ์และได้รับอนุมัติสลิปหลังจากครบ 30 คนแรกแล้ว ระบบจะจัดลำดับเป็น <strong>"สิทธิ์สำรอง"</strong> (สำรองลำดับที่ 1, 2, 3...) ไว้ให้โดยอัตโนมัติ <strong>เพื่อใช้เลื่อนขึ้นมารับสิทธิ์ส่วนลด 1,000 บาท แทนในกรณีที่ผู้ได้รับสิทธิ์ลำดับที่ 1 ถึง 30 มีการสละสิทธิ์</strong>ครับ
+              </p>
+            </div>
+          `;
+        }
+      },
+      sibling: {
+        icon: '👨‍👩‍👧‍👦',
+        badge: 'สิทธิพิเศษที่ 2 • โปรโมชั่นครอบครัว',
+        title: 'สิทธิ์พี่ - น้อง (รับส่วนลดค่าเทอม 2,500 บาท)',
+        headerBg: 'bg-sky-200',
+        getBodyHtml: () => `
+          <div class="p-3.5 rounded-2xl bg-sky-50 border-2 border-sky-300 text-center">
+            <div class="text-xs font-bold text-sky-800">คนที่เป็นน้อง รับส่วนลดค่าเทอมทันที</div>
+            <div class="text-2xl font-extrabold text-sky-950 mt-0.5">2,500 บาท</div>
+          </div>
+          <div class="space-y-2">
+            <div class="font-extrabold text-slate-900">📌 รายละเอียดและเงื่อนไขการรับสิทธิ์:</div>
+            <ul class="list-disc pl-5 space-y-1.5 text-slate-700">
+              <li>สำหรับผู้สมัครที่เป็น <strong>พี่น้องกันที่มีบิดาและมารดาเดียวกัน</strong> และมาศึกษาในสถานศึกษาเดียวกัน (วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ)</li>
+              <li><strong>คนที่เป็นน้อง</strong> จะได้รับสิทธิ์ส่วนลดค่าเทอมจำนวน <strong>2,500 บาท</strong></li>
+              <li>สามารถติ๊กเลือก <strong>"สิทธิ์พี่ - น้อง"</strong> พร้อมระบุชื่อ-นามสกุลของพี่ที่เรียนอยู่หรือสมัครเรียนพร้อมกันในใบสมัครออนไลน์ได้ทันที</li>
+              <li>โปรดนำสำเนาทะเบียนบ้านหรือเอกสารยืนยันความสัมพันธ์บิดา-มารดาเดียวกันมาแสดงในวันรายงานตัว/มอบตัว เพื่อยืนยันสิทธิ์กับฝ่ายทะเบียน</li>
+            </ul>
+          </div>
+        `
+      },
+      grade: {
+        icon: '🎓',
+        badge: 'สิทธิพิเศษที่ 3 • ทุนเรียนดีจากสถานศึกษาเดิม',
+        title: 'ทุนเรียนดีเฉพาะชั้น ปวช. ปีที่ 1 (จำนวน 4,000 บาท)',
+        headerBg: 'bg-emerald-200',
+        getBodyHtml: () => `
+          <div class="p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-center space-y-0.5">
+            <div class="text-xs font-bold text-emerald-800">ทุนเรียนฟรีเฉพาะชั้น ปวช. ปีที่ 1 (เกรดเฉลี่ย 3.00 ขึ้นไป)</div>
+            <div class="text-2xl font-extrabold text-emerald-950">จำนวน 4,000 บาท</div>
+            <div class="text-xs font-bold text-emerald-700">แบ่งจ่ายภาคเรียนละ 2,000 บาท (จำนวน 2 ภาคเรียน)</div>
+          </div>
+          <div class="space-y-2">
+            <div class="font-extrabold text-slate-900">📌 รายละเอียดและเงื่อนไขทุนเรียนดี:</div>
+            <ul class="list-disc pl-5 space-y-1.5 text-slate-700">
+              <li>สำหรับนักเรียนที่สมัครเข้าศึกษาต่อระดับ <strong>ปวช. ปีที่ 1</strong> และมีผลการเรียนเฉลี่ยสะสม (GPA) จากสถานศึกษาเดิมตั้งแต่ <strong>3.00 ขึ้นไป</strong></li>
+              <li>ได้รับสิทธิ์ทุนการศึกษาจำนวน <strong>4,000 บาท</strong> โดยวิทยาลัยฯ จะ<strong>แบ่งจ่ายเป็นภาคเรียนละ 2,000 บาท จำนวน 2 ภาคเรียน</strong> (เฉพาะชั้น ปวช. ปีที่ 1)</li>
+            </ul>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-300 space-y-1">
+            <div class="font-extrabold text-amber-950">⚠️ หมายเหตุสำคัญสำหรับอาจารย์แจ้งผู้ปกครองเรื่อง ปพ.1 จริง:</div>
+            <p class="text-xs text-amber-900 leading-relaxed">
+              สิทธิ์ที่ระบบแสดงตอนสมัครออนไลน์เป็น <strong>"การคัดกรองเบื้องต้น"</strong> ตามเกรดที่กรอก วิทยาลัยฯ จะยืนยันสิทธิ์ทุนเรียนดีอย่างเป็นทางการเมื่อตรวจสอบ <strong>ใบแสดงผลการเรียนฉบับจริง (ปพ.1)</strong> ในวันรายงานตัว/มอบตัวเท่านั้น หากเกรดเฉลี่ยจริงใน ปพ.1 ต่ำกว่า 3.00 จะปรับอัตราค่าเทอมเป็นปกติ (โดยยังคงสิทธิ์ส่วนลดอื่น เช่น โควตา 30 คนแรก หรือสิทธิ์พี่-น้องไว้ให้ตามเดิมครับ)
+            </p>
+          </div>
+        `
+      }
+    };
+
+    function openPromoDetailModal(key) {
+      const item = PROMO_DETAILS[key];
+      if (!item) return;
+      document.getElementById('pdm-header').className = `px-5 py-4 border-b-2 border-slate-800 flex items-center justify-between gap-2 ${item.headerBg}`;
+      document.getElementById('pdm-icon').innerText = item.icon;
+      document.getElementById('pdm-badge').innerText = item.badge;
+      document.getElementById('pdm-title').innerText = item.title;
+      document.getElementById('pdm-body').innerHTML = item.getBodyHtml();
+      document.getElementById('promo-detail-modal').classList.remove('hidden');
+    }
+
+    function closePromoDetailModal() {
+      document.getElementById('promo-detail-modal').classList.add('hidden');
+    }
+
     function openLogoutConfirmModal() {
       openInfoModal({
         icon: '🚪',
         title: 'ยืนยันการออกจากระบบ',
-        subtitle: `คุณกำลังล็อกอินในนาม ${currentUser ? currentUser.name : ''}`,
-        bodyHtml: '<div class="text-center">ต้องการออกจากระบบอาจารย์แนะแนวในอุปกรณ์นี้ใช่หรือไม่?</div>',
+        subtitle: currentUser ? `บัญชี: ${currentUser.name} (${currentUser.team === 'ALL' ? 'แอดมินส่วนกลาง' : currentUser.team})` : 'ต้องการออกจากระบบอาจารย์แนะแนวในอุปกรณ์นี้ใช่หรือไม่?',
+        bodyHtml: '<div class="text-center text-xs text-slate-600">เมื่อออกจากระบบแล้ว คุณจะต้องกรอกเบอร์โทรศัพท์และรหัสผ่านใหม่อีกครั้งในการใช้งานครั้งถัดไป</div>',
         actionsHtml: `
-          <button type="button" onclick="performLogout()" class="cute-btn w-full py-2.5 rounded-xl bg-rose-500 text-white font-extrabold text-xs">ยืนยันออกจากระบบ</button>
+          <button type="button" onclick="performLogout()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs">ยืนยันออกจากระบบ</button>
           <button type="button" onclick="closeInfoModal()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">ยกเลิก</button>
         `
       });
@@ -1239,7 +1439,7 @@
 
     function performLogout() {
       closeInfoModal();
-      localStorage.removeItem(SESSION_KEY);
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
       currentAuth = null;
       currentUser = null;
       teamApplicants = [];
@@ -1271,37 +1471,9 @@
       return `${getIndexPageBaseUrl()}?lookup=${encodeURIComponent(studentCode)}`;
     }
 
-    // โลโก้และหน้าปกสำรอง
-    function createFallbackLogoPng() {
-      const c = document.createElement('canvas');
-      c.width = 200; c.height = 200;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.arc(100, 100, 94, 0, Math.PI * 2); ctx.fill();
-      ctx.lineWidth = 6; ctx.strokeStyle = '#4a7c9b'; ctx.stroke();
-      ctx.beginPath(); ctx.arc(100, 100, 66, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.stroke();
-      ctx.fillStyle = '#db2777';
-      ctx.font = 'bold 20px Sarabun, sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('ผดุงเสนา', 100, 100);
-      return c.toDataURL('image/png');
-    }
-    const FALLBACK_LOGO_PNG = createFallbackLogoPng();
-
-    const FALLBACK_COVER_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280">
-        <defs><linearGradient id="sky" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="50%" stop-color="#fce7f3"/><stop offset="100%" stop-color="#fef3c7"/></linearGradient></defs>
-        <rect width="480" height="280" rx="18" fill="url(#sky)"/>
-        <circle cx="75" cy="60" r="24" fill="#fde047" stroke="#1e293b" stroke-width="3"/>
-        <rect x="110" y="85" width="260" height="150" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
-        <polygon points="95,85 240,32 385,85" fill="#f472b6" stroke="#1e293b" stroke-width="3.5"/>
-        <rect x="210" y="165" width="60" height="70" rx="6" fill="#fde047" stroke="#1e293b" stroke-width="3"/>
-        <rect x="120" y="242" width="240" height="24" rx="12" fill="#1e293b"/>
-        <text x="240" y="258" text-anchor="middle" font-family="Prompt, sans-serif" font-size="11.5" font-weight="bold" fill="#fde047">วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</text>
-      </svg>
-    `);
-
     function autoConvertLocalIcon() {
+      // ข้ามการดึงไฟล์ local icon.png ในหน้า Preview แบบ blob: เพื่อป้องกัน error จาก URL สัมพัทธ์
+      if (window.location.protocol === 'blob:') return;
       const img = new Image();
       img.crossOrigin = 'Anonymous';
       img.onload = function() {
@@ -1342,7 +1514,7 @@
           currentAuth = { phone, password };
           currentUser = json.user;
           if (json.stats) cloudStats = json.stats;
-          localStorage.setItem(SESSION_KEY, JSON.stringify({ auth: currentAuth, user: currentUser }));
+          try { localStorage.setItem(SESSION_KEY, JSON.stringify({ auth: currentAuth, user: currentUser })); } catch (e) {}
           enterTeacherApp();
           showToast(`ยินดีต้อนรับ ${currentUser.name} (${currentUser.team})`, '👨‍🏫');
         } else {
@@ -1443,17 +1615,25 @@
     function updateQuotaAndSummaryUi() {
       const remain = Math.max(0, MAX_EARLY_BIRD - (cloudStats.approvedQuotaCount || 0));
       const pendingGlobal = cloudStats.pendingSlipCount || 0;
+      const reserveCount = cloudStats.reserveCount || 0;
 
       document.getElementById('hdrQuotaText').innerText = remain > 0
         ? `เหลือ ${remain}/30 (รอตรวจ ${pendingGlobal})`
-        : 'ครบ 30 สิทธิ์แล้ว';
+        : `ครบ 30/30 (สิทธิ์สำรอง ${reserveCount})`;
       document.getElementById('mobileQuotaBadgeEbook').innerText = remain > 0
         ? `โควตา 30 คนแรก เหลือ ${remain} สิทธิ์`
-        : 'โควตา 30 คนแรกเต็มแล้ว';
+        : `ครบ 30 แล้ว (สิทธิ์สำรอง ${reserveCount})`;
       document.getElementById('formQueueBadge').innerText = `คนที่ #${cloudStats.nextQueueNo || 1}`;
       document.getElementById('formQuotaRemain').innerText = remain > 0
         ? `อนุมัติแล้ว ${cloudStats.approvedQuotaCount || 0}/30 (เหลือ ${remain})`
-        : 'อนุมัติครบ 30/30 แล้ว';
+        : `ครบ 30/30 (สำรองแล้ว ${reserveCount} คน)`;
+
+      const hintEl = document.getElementById('tFormQuotaHint');
+      if (hintEl) {
+        hintEl.innerHTML = remain > 0
+          ? `💡 <strong>โควตา 30 คนแรก (ลด 1,000 บ.):</strong> เหลือ ${remain}/30 สิทธิ์ หากครบ 30 คนแรกแล้ว ผู้ที่อนุมัติสลิปถัดไปจะได้รับ <strong>สิทธิ์สำรอง</strong> <button type="button" onclick="openPromoDetailModal('early')" class="ml-1 font-bold text-rose-700 underline">ดูเงื่อนไข</button>`
+          : `🏅 <strong>โควตา 30 คนแรกครบแล้ว — เปิดรับ "สิทธิ์สำรอง" (ปัจจุบัน ${reserveCount} คน):</strong> อนุมัติสลิปเพื่อรันลำดับสิทธิ์สำรองแทนกรณีลำดับ 1–30 สละสิทธิ์ <button type="button" onclick="openPromoDetailModal('early')" class="ml-1 font-bold text-rose-700 underline">ดูเงื่อนไข</button>`;
+      }
 
       let cApp = 0, cPend = 0, cUnp = 0, cRej = 0;
       teamApplicants.forEach(a => {
@@ -1470,7 +1650,9 @@
       document.getElementById('ts_unpaid').innerText = `${cUnp} คน`;
       document.getElementById('ts_rejected').innerText = `${cRej} คน`;
       document.getElementById('ts_globalQuota').innerText = `${cloudStats.approvedQuotaCount || 0} / ${MAX_EARLY_BIRD}`;
-      document.getElementById('ts_globalQuotaRemain').innerText = remain > 0 ? `คงเหลือ ${remain} สิทธิ์` : 'เต็มครบ 30 สิทธิ์แล้ว';
+      document.getElementById('ts_globalQuotaRemain').innerText = remain > 0
+        ? `คงเหลือ ${remain} สิทธิ์`
+        : `ครบ 30 แล้ว (สิทธิ์สำรอง ${reserveCount} คน)`;
 
       const navBadge = document.getElementById('navPendingBadge');
       if (cPend > 0) {
@@ -1509,7 +1691,11 @@
     // =========================================================================
     // โหมดที่ 1: E-BOOK 8 คู่หน้าสำหรับเปิดโชว์หน้างาน
     // =========================================================================
-    const getLogoSrc = () => customLogoData || 'icon.png';
+    const getLogoSrc = () => {
+      if (customLogoData) return customLogoData;
+      return window.location.protocol === 'blob:' ? window.FALLBACK_LOGO_PNG : 'icon.png';
+    };
+    const getCoverSrc = () => window.location.protocol === 'blob:' ? window.FALLBACK_COVER_SVG : 'cover.jpg';
 
     function buildLeftPageHtml(tag, html, idx) {
       return `
@@ -1562,7 +1748,7 @@
                 <span>✨ คู่มือแนะแนวการศึกษาต่อ ปีการศึกษา 2570</span>
               </div>
               <div class="flex items-center justify-center gap-3">
-                <img src="${getLogoSrc()}" alt="โลโก้" class="college-logo w-14 h-14 rounded-full bg-white border-2 border-slate-800 p-1 object-contain shrink-0" onerror="this.src=FALLBACK_LOGO_PNG" />
+                <img src="${getLogoSrc()}" data-fallback="logo" alt="โลโก้" class="college-logo w-14 h-14 rounded-full bg-white border-2 border-slate-800 p-1 object-contain shrink-0" />
                 <div class="text-left">
                   <h2 class="text-sm sm:text-lg font-extrabold text-slate-900 leading-snug">วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</h2>
                   <p class="text-[10px] font-semibold text-slate-500">Padung Business Administration Technology College of Sena</p>
@@ -1570,7 +1756,11 @@
                 </div>
               </div>
               <div class="sketch-box bg-white p-2 overflow-hidden">
-                <img src="cover.jpg" alt="หน้าปกวิทยาลัย" class="w-full h-44 sm:h-52 object-cover rounded-xl border border-slate-200" onerror="this.src=FALLBACK_COVER_SVG" />
+                <img src="${getCoverSrc()}" data-fallback="cover" alt="หน้าปกวิทยาลัย" class="w-full h-44 sm:h-52 object-cover rounded-xl border border-slate-200" />
+              </div>
+              </div>
+              <div class="sketch-box bg-white p-2 overflow-hidden">
+                <img src="cover.jpg" alt="หน้าปกวิทยาลัย" class="w-full h-44 sm:h-52 object-cover rounded-xl border border-slate-200" onerror="this.onerror=null;if(window.FALLBACK_COVER_SVG)this.src=window.FALLBACK_COVER_SVG;" />
               </div>
               <div class="bg-sky-50 border-2 border-slate-800 rounded-2xl px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
                 <span class="font-bold text-slate-800">🧭 สายแนะแนว: <strong class="text-sky-800">${teamTxt}</strong></span>
@@ -1581,6 +1771,7 @@
         },
         getRight: () => {
           const remain = Math.max(0, MAX_EARLY_BIRD - (cloudStats.approvedQuotaCount || 0));
+          const reserveCount = cloudStats.reserveCount || 0;
           return `
             <div class="space-y-3.5">
               <div class="sketch-box bg-amber-100 p-3.5">
@@ -1600,7 +1791,7 @@
               <div class="coupon-box p-3 flex flex-wrap items-center justify-between gap-2">
                 <div class="text-xs">
                   <span class="font-extrabold text-rose-600">🔥 โควตา 30 คนแรก ลดค่าเทอม 1,000 บาท</span>
-                  <div class="text-slate-600">คงเหลือ <strong>${remain} / 30 สิทธิ์</strong> (อนุมัติแล้ว ${cloudStats.approvedQuotaCount || 0} คน)</div>
+                  <div class="text-slate-600">${remain > 0 ? `คงเหลือ <strong>${remain} / 30 สิทธิ์</strong> (อนุมัติแล้ว ${cloudStats.approvedQuotaCount || 0} คน)` : `ครบ 30/30 แล้ว — เปิดรับ <strong>สิทธิ์สำรอง (${reserveCount} คน)</strong>`}</div>
                 </div>
                 <button type="button" onclick="nextEbookPage()" class="cute-btn px-3.5 py-1.5 rounded-xl bg-amber-300 text-slate-900 font-bold text-xs">พลิกเปิดอ่าน ▶</button>
               </div>
@@ -1726,12 +1917,53 @@
         `,
         getRight: () => {
           const remain = Math.max(0, MAX_EARLY_BIRD - (cloudStats.approvedQuotaCount || 0));
+          const reserveCount = cloudStats.reserveCount || 0;
           return `
-            <div class="space-y-3">
-              <div class="flex justify-between items-center"><span class="bg-rose-200 border-2 border-slate-800 text-rose-900 text-xs font-extrabold px-3 py-0.5 rounded-full">🎁 โปรโมชั่น 2570</span><span class="text-xs font-extrabold text-rose-600">เหลือ ${remain}/30 สิทธิ์</span></div>
-              <div class="coupon-box p-3 text-xs"><div class="font-extrabold text-rose-700">🎟️ 1. โควตา 30 คนแรก ลดค่าเทอม 1,000 บาท</div><div>เมื่อชำระยืนยันสิทธิ์ 1,000 บาท และได้รับการอนุมัติสลิป</div></div>
-              <div class="coupon-box p-3 text-xs" style="border-color:#0284c7;background:#f0f9ff;"><div class="font-extrabold text-sky-800">🎟️ 2. โปรโมชั่น พี่ - น้อง</div><div>มีพี่หรือน้องเรียนที่วิทยาลัยฯ ได้รับส่วนลดค่าเทอม</div></div>
-              <div class="coupon-box p-3 text-xs" style="border-color:#059669;background:#ecfdf5;"><div class="font-extrabold text-emerald-800">🎟️ 3. ทุนเรียนดี (อัตโนมัติ)</div><div>ผลการเรียนเฉลี่ย (GPA) จากโรงเรียนเดิม 3.00 ขึ้นไป</div></div>
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap justify-between items-center gap-1">
+                <span class="bg-rose-200 border-2 border-slate-800 text-rose-900 text-xs font-extrabold px-3 py-0.5 rounded-full">🎁 โปรโมชั่นพิเศษ 2570</span>
+                <span class="text-xs font-extrabold text-rose-600">${remain > 0 ? `คงเหลือ ${remain} / 30 สิทธิ์` : `ครบ 30 แล้ว (รับสิทธิ์สำรอง: ${reserveCount})`}</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">สิทธิพิเศษ & โปรโมชั่นสมัครเรียน ปีการศึกษา 2570</h3>
+
+              <!-- แถบที่ 1: สิทธิพิเศษ 30 คนแรก & สิทธิ์สำรอง -->
+              <div class="coupon-box p-3 space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="font-extrabold text-xs text-rose-700">🎟️ 1. สิทธิพิเศษ 30 คนแรก (ลดค่าเทอม 1,000 บาท)</div>
+                  <button type="button" onclick="openPromoDetailModal('early')" class="shrink-0 px-2.5 py-0.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold shadow-sm transition active:scale-95">
+                    🔍 ดูข้อมูลเพิ่มเติม
+                  </button>
+                </div>
+                <p class="text-[11px] sm:text-xs text-slate-700 leading-snug">
+                  โอนยืนยันสิทธิ์ 1,000 บาท (ธ.กสิกรไทย) และอนุมัติสลิป 30 คนแรกรับส่วนลดทันที <strong>1,000 บาท</strong> หากสมัครหลังครบ 30 คนจะเป็น <strong>สิทธิ์สำรอง</strong> กรณีลำดับ 1–30 สละสิทธิ์
+                </p>
+              </div>
+
+              <!-- แถบที่ 2: สิทธิ์พี่ - น้อง -->
+              <div class="coupon-box p-3 space-y-1.5" style="border-color:#0284c7;background:#f0f9ff;">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="font-extrabold text-xs text-sky-800">🎟️ 2. สิทธิ์พี่ - น้อง (คนที่เป็นน้องลด 2,500 บาท)</div>
+                  <button type="button" onclick="openPromoDetailModal('sibling')" class="shrink-0 px-2.5 py-0.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold shadow-sm transition active:scale-95">
+                    🔍 ดูข้อมูลเพิ่มเติม
+                  </button>
+                </div>
+                <p class="text-[11px] sm:text-xs text-slate-700 leading-snug">
+                  กรณีเป็นพี่น้องกัน (พ่อและแม่เดียวกัน) มาเรียนในสถานศึกษาเดียวกัน คนที่เป็นน้องได้รับส่วนลดค่าเทอม <strong>2,500 บาท</strong>
+                </p>
+              </div>
+
+              <!-- แถบที่ 3: ทุนเรียนดี ปวช.1 -->
+              <div class="coupon-box p-3 space-y-1.5" style="border-color:#059669;background:#ecfdf5;">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="font-extrabold text-xs text-emerald-800">🎟️ 3. ทุนเรียนดี ปวช. ปีที่ 1 (4,000 บาท)</div>
+                  <button type="button" onclick="openPromoDetailModal('grade')" class="shrink-0 px-2.5 py-0.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold shadow-sm transition active:scale-95">
+                    🔍 ดูข้อมูลเพิ่มเติม
+                  </button>
+                </div>
+                <p class="text-[11px] sm:text-xs text-slate-700 leading-snug">
+                  เกรดเฉลี่ย 3.00 ขึ้นไป รับทุนเฉพาะ <strong>ปวช. ปีที่ 1</strong> จำนวน <strong>4,000 บาท</strong> (แบ่งจ่ายเทอมละ 2,000 บาท 2 ภาคเรียน • <em>รอตรวจ ปพ.1 จริงวันมอบตัว</em>)
+                </p>
+              </div>
             </div>
           `;
         }
@@ -1781,12 +2013,13 @@
         },
         getRight: () => {
           const remain = Math.max(0, MAX_EARLY_BIRD - (cloudStats.approvedQuotaCount || 0));
+          const reserveCount = cloudStats.reserveCount || 0;
           return `
             <div class="flex flex-col justify-center h-full">
               <div class="sketch-box bg-gradient-to-br from-amber-100 via-pink-100 to-sky-100 p-5 text-center space-y-3">
-                <img src="${getLogoSrc()}" alt="โลโก้" class="college-logo w-16 h-16 mx-auto rounded-full bg-white p-1 border-2 border-slate-800 object-contain" onerror="this.src=FALLBACK_LOGO_PNG" />
+                <img src="${getLogoSrc()}" data-fallback="logo" alt="โลโก้" class="college-logo w-16 h-16 mx-auto rounded-full bg-white p-1 border-2 border-slate-800 object-contain" />
                 <h3 class="text-lg font-extrabold text-slate-900">พร้อมสมัครเรียนแล้วใช่ไหม?</h3>
-                <p class="text-xs text-slate-700">โควตา 30 คนแรก (ลด 1,000 บาท) คงเหลือ <strong class="text-rose-600">${remain} สิทธิ์</strong></p>
+                <p class="text-xs text-slate-700">${remain > 0 ? `โควตา 30 คนแรก (ลด 1,000 บาท) คงเหลือ <strong class="text-rose-600">${remain} สิทธิ์</strong>` : `โควตา 30 คนแรกครบแล้ว — เปิดรับ <strong class="text-amber-800">สิทธิ์สำรอง (${reserveCount} คน)</strong>`}</p>
                 <button type="button" onclick="switchTeacherTab('apply')" class="cute-btn w-full py-3 rounded-2xl bg-amber-300 hover:bg-amber-400 text-slate-950 font-extrabold text-sm">
                   📝 ให้อาจารย์กรอกใบสมัครให้ทันที
                 </button>
@@ -1944,6 +2177,7 @@
           : ' items-start gap-2.5 p-2.5 rounded-xl border-2 border-slate-200 bg-white cursor-pointer');
 
       const btn = document.getElementById('submitApplyBtn');
+      const remain = Math.max(0, MAX_EARLY_BIRD - (cloudStats.approvedQuotaCount || 0));
       if (mode === 'later') {
         btn.className = 'cute-btn w-full py-3.5 rounded-2xl bg-amber-300 hover:bg-amber-400 text-slate-950 font-extrabold text-sm';
         btn.innerText = '📝 บันทึกใบสมัครไว้ก่อน (ยังไม่ชำระเงิน)';
@@ -1952,7 +2186,9 @@
         btn.innerText = '📎 บันทึกใบสมัคร & แนบสลิป (รอตรวจสอบ)';
       } else {
         btn.className = 'cute-btn w-full py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-500 text-slate-950 font-extrabold text-sm';
-        btn.innerText = '⚡ บันทึกใบสมัคร & อนุมัติโควตา 30 คนแรกทันที!';
+        btn.innerText = remain > 0
+          ? '⚡ บันทึกใบสมัคร & อนุมัติโควตา 30 คนแรกทันที!'
+          : '⚡ บันทึกใบสมัคร & อนุมัติรับสิทธิ์สำรองทันที!';
       }
       syncFormToPaper();
     }
@@ -1999,13 +2235,24 @@
         ? 'อนุมัติชำระ 1,000.- หน้างาน'
         : (payMode === 'pending' ? 'แนบสลิปแล้ว (รอตรวจสอบ)' : 'ยังไม่ชำระเงิน');
 
+      const level = document.getElementById('inp_level').value;
+      const major = document.getElementById('inp_major').value;
+
+      // ทุนเรียนดีคัดกรองเบื้องต้น: เฉพาะระดับ ปวช. ปีที่ 1 และ GPA >= 3.00 (รอตรวจ ปพ.1 ฉบับจริงวันมอบตัว)
       const gpaRaw = document.getElementById('inp_gpa').value.trim();
       const gpaVal = parseFloat(gpaRaw);
-      const isGoodGrade = !isNaN(gpaVal) && gpaVal >= 3.00;
+      const isGoodGrade = level === 'ปวช.' && !isNaN(gpaVal) && gpaVal >= 3.00;
       document.getElementById('inp_promoGoodGrade').checked = isGoodGrade;
-      document.getElementById('goodGradeAutoBadge').innerHTML = isGoodGrade
-        ? `<strong class="text-emerald-700">✓ ได้รับทุนเรียนดีอัตโนมัติ (GPA ${gpaVal.toFixed(2)})</strong>`
-        : 'ติ๊กอัตโนมัติเมื่อ GPA 3.00 ขึ้นไป';
+      const gradeBadge = document.getElementById('goodGradeAutoBadge');
+      if (gradeBadge) {
+        if (level !== 'ปวช.') {
+          gradeBadge.innerHTML = `<span class="text-slate-500">ทุนเรียนดี 4,000 บ. มอบให้เฉพาะระดับ ปวช. ปีที่ 1 เท่านั้น</span>`;
+        } else if (isGoodGrade) {
+          gradeBadge.innerHTML = `<strong class="text-emerald-700">✓ เข้าเกณฑ์เบื้องต้น (GPA ${gpaVal.toFixed(2)}) — 4,000 บ. เทอมละ 2,000 บ.</strong> <span class="text-amber-700 font-semibold">(รอตรวจ ปพ.1 จริงวันมอบตัว)</span>`;
+        } else {
+          gradeBadge.innerHTML = 'เฉพาะ ปวช.1 เกรดเฉลี่ย 3.00 ขึ้นไป รับทุน 4,000 บ. (แบ่งจ่ายเทอมละ 2,000 บ. 2 เทอม • รอตรวจ ปพ.1 จริง)';
+        }
+      }
 
       document.getElementById('p1_chkEarly').innerHTML = (payMode === 'approve_now' && remain > 0) ? '/' : '&nbsp;';
       document.getElementById('p1_chkSibling').innerHTML = document.getElementById('inp_promoSibling').checked ? '/' : '&nbsp;';
@@ -2013,8 +2260,6 @@
       document.getElementById('p1_chkLoan').innerHTML = document.getElementById('inp_promoLoan').checked ? '/' : '&nbsp;';
       document.getElementById('p1_chkRorDor').innerHTML = document.getElementById('inp_promoRorDor').checked ? '/' : '&nbsp;';
 
-      const level = document.getElementById('inp_level').value;
-      const major = document.getElementById('inp_major').value;
       document.getElementById('p1_lvlVoc').innerHTML = level === 'ปวช.' ? '/' : '&nbsp;';
       document.getElementById('p1_lvlHvoc').innerHTML = level === 'ปวส.' ? '/' : '&nbsp;';
       document.getElementById('p1_vocAcc').innerHTML = (level === 'ปวช.' && major === 'สาขาการบัญชี') ? '/' : '&nbsp;';
@@ -2093,7 +2338,7 @@
       clone.style.transform = 'none';
       clone.querySelectorAll('.no-print').forEach(el => el.remove());
       const logoImg = clone.querySelector('.college-logo');
-      if (logoImg) logoImg.src = customLogoData || FALLBACK_LOGO_PNG;
+      if (logoImg) logoImg.src = customLogoData || window.FALLBACK_LOGO_PNG || '';
 
       const sigAppCanvas = document.getElementById('sigApplicant');
       const sigOffCanvas = document.getElementById('sigOfficer');
@@ -2147,6 +2392,7 @@
       const level = document.getElementById('inp_level').value;
       const baseTuition = level === 'ปวช.' ? 5500 : 11500;
       const gpaVal = parseFloat(document.getElementById('inp_gpa').value);
+      const promoGoodGrade = level === 'ปวช.' && !isNaN(gpaVal) && gpaVal >= 3.00;
       const teamName = currentUser.team === 'ALL' ? 'ส่วนกลางวิทยาลัย' : currentUser.team;
 
       const appData = {
@@ -2187,7 +2433,7 @@
         gpa: document.getElementById('inp_gpa').value,
         promoSibling: document.getElementById('inp_promoSibling').checked,
         siblingName: document.getElementById('inp_siblingName').value,
-        promoGoodGrade: !isNaN(gpaVal) && gpaVal >= 3.00,
+        promoGoodGrade: promoGoodGrade,
         promoLoan: document.getElementById('inp_promoLoan').checked,
         promoRorDor: document.getElementById('inp_promoRorDor').checked,
         netTuition: baseTuition,
@@ -2223,8 +2469,14 @@
           const slipLink = getDirectSlipLink(json.studentCode);
           await refreshTeacherDashboard(false);
 
-          const quotaLine = saved.promoEarlyBird && saved.quotaOrderNo
-            ? `<div class="text-emerald-700 font-extrabold">🏆 ได้รับโควตา 30 คนแรก ลำดับที่ ${saved.quotaOrderNo} / 30 (อนุมัติโดย ${currentUser.name})</div>`
+          let quotaLine = '';
+          if (saved.promoEarlyBird && saved.quotaOrderNo) {
+            quotaLine = `<div class="text-emerald-700 font-extrabold">🏆 ได้รับโควตา 30 คนแรก ลำดับที่ ${saved.quotaOrderNo} / 30 (อนุมัติโดย ${currentUser.name})</div>`;
+          } else if (saved.reserveOrderNo) {
+            quotaLine = `<div class="text-amber-800 font-extrabold">🏅 ได้รับสิทธิ์สำรอง ลำดับที่ ${saved.reserveOrderNo} (กรณีลำดับ 1–30 สละสิทธิ์ • อนุมัติโดย ${currentUser.name})</div>`;
+          }
+          const gradeLine = saved.promoGoodGrade
+            ? `<div class="text-emerald-800 font-semibold">🎓 ทุนเรียนดี ปวช.1 (4,000 บ. เทอมละ 2,000 บ.): <strong>เข้าเกณฑ์เบื้องต้น (รอตรวจ ปพ.1 จริงวันมอบตัว)</strong></div>`
             : '';
 
           openInfoModal({
@@ -2236,6 +2488,7 @@
               <div><strong>ผู้สมัคร:</strong> ${saved.prefix}${saved.fullName} (${saved.level} ${saved.major})</div>
               <div><strong>สถานะ:</strong> <strong class="text-sky-800">${json.paymentStatus}</strong></div>
               ${quotaLine}
+              ${gradeLine}
             `,
             actionsHtml: `
               ${json.paymentStatus === 'ยังไม่ชำระเงิน' ? `<button type="button" onclick="copyTextValue('${slipLink}', 'คัดลอกลิงก์แนบสลิปเฉพาะบุคคลเรียบร้อย ส่งให้ผู้ปกครองได้เลย!')" class="cute-btn w-full py-2.5 rounded-xl bg-amber-300 text-slate-950 font-extrabold text-xs">🔗 คัดลอกลิงก์แนบสลิปส่งให้ผู้ปกครอง</button>` : ''}
@@ -2313,14 +2566,34 @@
 
         let badgeHtml = '';
         if (st === 'อนุมัติแล้ว') {
-          badgeHtml = `<span class="inline-block bg-emerald-100 text-emerald-900 border border-emerald-400 px-2 py-0.5 rounded-full text-[11px] font-extrabold">✅ อนุมัติแล้ว</span>` +
-            (a.promoEarlyBird && a.quotaOrderNo ? `<div class="mt-1"><span class="bg-amber-200 text-amber-950 border border-amber-400 px-2 py-0.5 rounded-full text-[10px] font-extrabold">🏆 โควตาที่ ${a.quotaOrderNo}/30</span></div>` : '');
+          let orderBadge = '';
+          if (a.promoEarlyBird && a.quotaOrderNo) {
+            orderBadge = `<div class="mt-1"><span class="bg-amber-200 text-amber-950 border border-amber-400 px-2 py-0.5 rounded-full text-[10px] font-extrabold">🏆 โควตาที่ ${a.quotaOrderNo}/30</span></div>`;
+          } else if (a.reserveOrderNo) {
+            orderBadge = `<div class="mt-1"><span class="bg-orange-100 text-orange-900 border border-orange-400 px-2 py-0.5 rounded-full text-[10px] font-extrabold">🏅 สิทธิ์สำรองที่ ${a.reserveOrderNo}</span></div>`;
+          }
+          badgeHtml = `<span class="inline-block bg-emerald-100 text-emerald-900 border border-emerald-400 px-2 py-0.5 rounded-full text-[11px] font-extrabold">✅ อนุมัติแล้ว</span>${orderBadge}`;
         } else if (st === 'รอตรวจสอบสลิป') {
           badgeHtml = `<span class="inline-block bg-sky-100 text-sky-900 border border-sky-400 px-2 py-0.5 rounded-full text-[11px] font-extrabold animate-pulse">⏳ รอตรวจสอบสลิป</span><div class="text-[10px] text-slate-500 mt-0.5">โอน: ${a.transferDateTime || '-'}</div>`;
         } else if (st === 'สลิปไม่ผ่าน') {
           badgeHtml = `<span class="inline-block bg-rose-100 text-rose-800 border border-rose-400 px-2 py-0.5 rounded-full text-[11px] font-extrabold">❌ สลิปไม่ผ่าน</span>`;
         } else {
           badgeHtml = `<span class="inline-block bg-amber-100 text-amber-900 border border-amber-400 px-2 py-0.5 rounded-full text-[11px] font-extrabold">📞 ยังไม่ชำระเงิน</span>`;
+        }
+
+        // ป้ายสถานะทุนเรียนดี ปวช.1 และสิทธิ์พี่-น้อง
+        let promoBadgesHtml = '';
+        if (a.promoSibling) {
+          promoBadgesHtml += `<span class="inline-block bg-sky-100 text-sky-900 px-1.5 py-0.5 rounded text-[10px] font-bold mr-1">พี่-น้อง(-2,500)</span>`;
+        }
+        if (a.promoGoodGrade) {
+          const gSt = a.gpaVerifyStatus || 'รอตรวจ ปพ.1 จริง';
+          const gCls = gSt.includes('ผ่านเกณฑ์')
+            ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
+            : 'bg-amber-100 text-amber-900 border border-amber-300';
+          promoBadgesHtml += `<span class="inline-block ${gCls} px-1.5 py-0.5 rounded text-[10px] font-bold">🎓 ทุน ปวช.1 (${gSt.includes('ผ่านเกณฑ์') ? 'ตรวจ ปพ.1 แล้ว' : 'รอตรวจ ปพ.1'})</span>`;
+        } else if (a.gpaVerifyStatus && a.gpaVerifyStatus.includes('ไม่ถึง 3.00')) {
+          promoBadgesHtml += `<span class="inline-block bg-rose-50 text-rose-700 border border-rose-200 px-1.5 py-0.5 rounded text-[10px] font-bold">ปพ.1 จริง ${a.verifiedGpa || '-'} (ไม่ถึงเกณฑ์ทุน)</span>`;
         }
 
         const canUploadBehalf = st === 'ยังไม่ชำระเงิน' || st === 'สลิปไม่ผ่าน';
@@ -2338,7 +2611,8 @@
             </td>
             <td class="p-2.5 align-top">
               <div class="font-bold text-slate-800">${a.level || ''} ${a.major || ''}</div>
-              <div class="text-[11px] text-slate-500">${a.gradSchool || '-'} (GPA ${a.gpa || '-'})</div>
+              <div class="text-[11px] text-slate-500">${a.gradSchool || '-'} (GPA ${a.gpa || '-'}${a.verifiedGpa ? ` ➔ จริง ${a.verifiedGpa}` : ''})</div>
+              ${promoBadgesHtml ? `<div class="mt-1">${promoBadgesHtml}</div>` : ''}
             </td>
             <td class="p-2.5 align-top">${badgeHtml}</td>
             <td class="p-2.5 align-top text-[11px] text-slate-600">
@@ -2418,21 +2692,28 @@
 
       const notice = document.getElementById('vm_quotaNotice');
       const remain = Math.max(0, MAX_EARLY_BIRD - (cloudStats.approvedQuotaCount || 0));
+      const nextReserve = cloudStats.nextAvailableReserve || ((cloudStats.reserveCount || 0) + 1);
       const approveBtn = document.getElementById('vm_approveBtn');
       const rejectBtn = document.getElementById('vm_rejectBtn');
 
       if (st === 'อนุมัติแล้ว') {
         notice.className = 'p-3 rounded-xl text-xs border-2 bg-emerald-50 border-emerald-400 text-emerald-950';
-        notice.innerHTML = found.promoEarlyBird && found.quotaOrderNo
-          ? `🏆 <strong>อนุมัติแล้ว:</strong> โควตาที่ <strong>${found.quotaOrderNo}/30</strong> โดย ${found.approvedBy || '-'} (${found.approvedAt || '-'})`
-          : `✅ <strong>อนุมัติยืนยันสิทธิ์แล้ว</strong> โดย ${found.approvedBy || '-'} (${found.approvedAt || '-'})`;
+        if (found.promoEarlyBird && found.quotaOrderNo) {
+          notice.innerHTML = `🏆 <strong>อนุมัติแล้ว:</strong> โควตา 30 คนแรก <strong>ลำดับที่ ${found.quotaOrderNo}/30</strong> โดย ${found.approvedBy || '-'} (${found.approvedAt || '-'})`;
+        } else if (found.reserveOrderNo) {
+          notice.innerHTML = `🏅 <strong>อนุมัติแล้ว (สิทธิ์สำรองลำดับที่ ${found.reserveOrderNo}):</strong> ใช้แทนกรณีลำดับ 1–30 สละสิทธิ์ • โดย ${found.approvedBy || '-'} (${found.approvedAt || '-'})`;
+        } else {
+          notice.innerHTML = `✅ <strong>อนุมัติยืนยันสิทธิ์แล้ว</strong> โดย ${found.approvedBy || '-'} (${found.approvedAt || '-'})`;
+        }
       } else if (remain > 0) {
         const nextQ = (cloudStats.approvedQuotaCount || 0) + 1;
         notice.className = 'p-3 rounded-xl text-xs border-2 bg-amber-50 border-amber-400 text-amber-950';
-        notice.innerHTML = `💡 เมื่อกดอนุมัติ ผู้สมัครจะได้รับสิทธิ์โควตา 30 คนแรก <strong>ลำดับที่ ${nextQ}/30</strong> และบันทึกชื่อ <strong>${currentUser.name}</strong> ลงใน Audit Log`;
+        notice.innerHTML = `💡 เมื่อกดอนุมัติ ผู้สมัครจะได้รับสิทธิ์โควตา 30 คนแรก <strong>ลำดับที่ ${nextQ}/30</strong> (ลดค่าเทอม 1,000 บาท) และบันทึกชื่อ <strong>${currentUser.name}</strong> ลงใน Audit Log`;
+        approveBtn.innerText = `✅ อนุมัติสลิป & มอบโควตาลำดับที่ ${nextQ}/30`;
       } else {
-        notice.className = 'p-3 rounded-xl text-xs border-2 bg-slate-100 border-slate-300 text-slate-800';
-        notice.innerHTML = `⚠️ โควตา 30 คนแรกเต็มแล้ว หากอนุมัติจะยืนยันสิทธิ์เข้าเรียนปกติ (ไม่หักส่วนลด 30 คนแรก)`;
+        notice.className = 'p-3 rounded-xl text-xs border-2 bg-orange-50 border-orange-300 text-orange-950';
+        notice.innerHTML = `🏅 <strong>โควตา 30 คนแรกเต็มครบแล้ว:</strong> เมื่อกดอนุมัติ ผู้สมัครรายนี้จะได้รับ <strong>"สิทธิ์สำรองลำดับที่ ${nextReserve}"</strong> (ใช้เลื่อนรับส่วนลด 1,000 บ. หากลำดับ 1–30 สละสิทธิ์) และบันทึกชื่อ <strong>${currentUser.name}</strong> ลง Audit Log`;
+        approveBtn.innerText = `✅ อนุมัติสลิป & จัดเป็นสิทธิ์สำรองลำดับที่ ${nextReserve}`;
       }
 
       // เช็กสิทธิ์การอนุมัติ (และล็อกไม่ให้ TEACHER ยกเลิกใบที่อนุมัติไปแล้ว)
@@ -2627,18 +2908,23 @@
       const lines = [];
       const teamTitle = currentUser.team === 'ALL' ? 'ทุกสายแนะแนว' : currentUser.team;
       lines.push([`รายชื่อผู้สมัคร ${teamTitle} (${onlyUnpaid ? 'เฉพาะกลุ่มยังไม่ชำระเงิน/รอแนะแนวซ้ำ' : 'ทั้งหมด'}) - ออกรายงานโดย ${currentUser.name}`].map(c => escapeCsv(c)).join(','));
-      lines.push(['เลขประจำตัว','ชื่อ-นามสกุล','ระดับ/สาขา','โรงเรียนเดิม','GPA','สถานะการชำระเงิน','โควตา 30 คนแรก','ผู้อนุมัติ','เบอร์นักเรียน','ผู้ปกครอง','เบอร์ผู้ปกครอง','ลิงก์แนบสลิปเฉพาะบุคคล'].map(c => escapeCsv(c)).join(','));
+      lines.push(['เลขประจำตัว','ชื่อ-นามสกุล','ระดับ/สาขา','โรงเรียนเดิม','GPA ที่กรอก','GPA จริง (ปพ.1)','สถานะตรวจวุฒิ (ปพ.1)','สถานะการชำระเงิน','โควตา 30 คนแรก / สิทธิ์สำรอง','ผู้อนุมัติ','เบอร์นักเรียน','ผู้ปกครอง','เบอร์ผู้ปกครอง','ลิงก์แนบสลิปเฉพาะบุคคล'].map(c => escapeCsv(c)).join(','));
 
       list.forEach(a => {
         const code = a.studentCode || '';
+        const quotaCol = a.quotaOrderNo
+          ? `โควตาที่ ${a.quotaOrderNo}/30`
+          : (a.reserveOrderNo ? `สิทธิ์สำรองที่ ${a.reserveOrderNo}` : '-');
         lines.push([
           escapeCsv(code, true),
           escapeCsv(`${a.prefix || ''}${a.fullName || ''}`),
           escapeCsv(`${a.level || ''} ${a.major || ''}`),
           escapeCsv(a.gradSchool || '-'),
           escapeCsv(a.gpa || '-'),
+          escapeCsv(a.verifiedGpa || '-'),
+          escapeCsv(a.gpaVerifyStatus || (a.promoGoodGrade ? 'รอตรวจ ปพ.1 จริง' : 'ปกติ')),
           escapeCsv(a.paymentStatus || 'ยังไม่ชำระเงิน'),
-          escapeCsv(a.quotaOrderNo ? `สิทธิ์ที่ ${a.quotaOrderNo}/30` : '-'),
+          escapeCsv(quotaCol),
           escapeCsv(a.approvedBy || '-'),
           escapeCsv(a.mobile || '-', true),
           escapeCsv(a.contactName || '-'),
@@ -2809,7 +3095,16 @@
     }
 
     // เริ่มต้นระบบและตรวจสอบการล็อกอินที่บันทึกไว้ในอุปกรณ์
+    function applyBrokenImageFallbacks() {
+      document.querySelectorAll('img[data-fallback]').forEach(img => {
+        if (window.location.protocol === 'blob:' || (img.complete && img.naturalWidth === 0)) {
+          window.applyFallbackToImage(img);
+        }
+      });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      applyBrokenImageFallbacks();
       autoConvertLocalIcon();
       initBookTouchSwipe();
       initSignaturePad('sigMobilePad', 'sigApplicant');
