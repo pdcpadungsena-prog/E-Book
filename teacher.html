@@ -277,7 +277,7 @@
 
       <form onsubmit="handleTeacherLogin(event)" class="p-6 space-y-4">
         <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3 text-xs text-sky-900 leading-relaxed">
-          👨‍🏫 เข้าสู่ระบบด้วย <strong>เบอร์โทรศัพท์ + รหัสผ่าน</strong> ของอาจารย์ประจำสาย เพื่อเปิด E-Book หน้างาน, กรอกสมัคร/อัปสลิปแทน, อนุมัติสลิปในสาย และสร้างลิงก์ส่งให้เด็กได้ทันที
+          👨‍🏫 เข้าสู่ระบบด้วย <strong>เบอร์โทรศัพท์ + รหัสผ่าน</strong> ของอาจารย์ประจำสาย เพื่อเปิด E-Book หน้างาน, กรอกสมัคร/อัปสลิปแทน, อนุมัติสลิปในสาย และจัดการคลัง QR กลุ่ม LINE แยกโรงเรียนได้ทันที
         </div>
 
         <div id="loginErrorBox" class="hidden bg-rose-50 border-2 border-rose-300 text-rose-700 text-xs font-bold p-3 rounded-xl"></div>
@@ -336,6 +336,9 @@
             <span>โควตา 30 คนแรก:</span>
             <strong id="hdrQuotaText" class="text-amber-300 font-extrabold">เหลือ 30/30</strong>
           </div>
+          <button type="button" onclick="openQuickLineQrModal()" class="px-3 py-1.5 rounded-xl bg-[#06c755] hover:bg-[#05b34c] text-white font-extrabold text-xs transition shadow">
+            💬 QR กลุ่ม LINE รร.
+          </button>
           <button type="button" onclick="refreshTeacherDashboard(true)" id="btnRefreshData" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">
             🔄 ซิงค์ข้อมูล
           </button>
@@ -359,7 +362,7 @@
             <span id="navPendingBadge" class="hidden bg-rose-500 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span>
           </button>
           <button type="button" onclick="switchTeacherTab('share')" id="navTab_share" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5">
-            <span>🔗 4. ลิงก์ & QR ส่งให้เด็ก</span>
+            <span>🔗 4. ลิงก์สมัคร & คลัง QR กลุ่ม LINE</span>
           </button>
         </div>
       </div>
@@ -373,10 +376,13 @@
       <section id="tab-ebook" class="no-print space-y-3">
         <div class="bg-sky-900 text-white rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs shadow">
           <div>
-            <strong>📘 โหมดนำเสนอ E-Book หน้างาน:</strong> ข้อมูลชื่อสายแนะแนวและเบอร์โทรในเล่มถูกปรับเป็นข้อมูลของคุณอัตโนมัติ
+            <strong>📘 โหมดนำเสนอ E-Book หน้างาน:</strong> ข้อมูลชื่อสายแนะแนวและเบอร์ติดต่ออาจารย์ประจำสายในเล่มถูกดึงมาแสดงครบทุกท่านอัตโนมัติ
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <span id="mobileQuotaBadgeEbook" class="bg-amber-400 text-slate-950 font-extrabold px-2.5 py-0.5 rounded-full">โควตา 30 คนแรก: เหลือ 30</span>
+            <button type="button" onclick="openQuickLineQrModal()" class="bg-[#06c755] hover:bg-[#05b34c] text-white font-extrabold px-3 py-1 rounded-xl">
+              💬 เปิด QR กลุ่ม LINE รร.
+            </button>
             <button type="button" onclick="switchTeacherTab('apply')" class="bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold px-3 py-1 rounded-xl">
               📝 กรอกสมัครให้น้องเลย
             </button>
@@ -417,8 +423,11 @@
                   </div>
                 </div>
                 <div class="flex items-center gap-2 w-full sm:w-auto flex-wrap">
+                  <button type="button" onclick="openQuickLineQrModal()" class="flex-1 sm:flex-none py-2 px-3.5 rounded-xl bg-[#06c755] hover:bg-[#05b34c] text-white font-extrabold text-xs">
+                    💬 QR กลุ่ม LINE รร.
+                  </button>
                   <button type="button" onclick="switchTeacherTab('share')" class="flex-1 sm:flex-none py-2 px-3.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-xs">
-                    🔗 เปิด QR ให้เด็กสแกน
+                    🔗 เปิด QR สมัครเรียน
                   </button>
                   <button type="button" onclick="switchTeacherTab('apply')" class="flex-1 sm:flex-none py-2 px-4 rounded-xl bg-amber-300 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow">
                     📝 กรอกใบสมัครแทนน้องทันที
@@ -439,7 +448,7 @@
             <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white border-2 border-slate-800 flex items-center justify-center text-xl shrink-0">📝</div>
             <div>
               <h2 class="font-extrabold text-sm sm:text-lg text-slate-900">กรอกใบสมัคร & แนบสลิปแทนนักศึกษา (โหมดอาจารย์หน้างาน)</h2>
-              <p class="text-[11px] sm:text-xs text-slate-700">บันทึกเข้าสายแนะแนวของคุณอัตโนมัติ พร้อมบันทึกชื่ออาจารย์ผู้บันทึก/ผู้อนุมัติลงใน Audit Log</p>
+              <p class="text-[11px] sm:text-xs text-slate-700">บันทึกเข้าสายแนะแนวของคุณอัตโนมัติ พร้อมบันทึกชื่ออาจารย์ผู้รับสมัคร (ผู้เซ็น) และผู้อนุมัติลงใน Audit Log</p>
             </div>
           </div>
           <div class="flex items-center gap-2">
@@ -462,13 +471,16 @@
               </div>
             </div>
 
-            <!-- ป้ายล็อกชื่ออาจารย์และสายแนะแนว -->
-            <div class="bg-sky-50 border-2 border-sky-400 rounded-2xl p-3 flex items-center justify-between gap-2">
-              <div class="space-y-0.5">
-                <div class="text-[11px] font-bold text-sky-800">👨‍🏫 บันทึกในนามอาจารย์ประจำสาย (ล็อกอัตโนมัติ)</div>
-                <div id="applyLockedTeacher" class="font-extrabold text-xs sm:text-sm text-slate-900">สายที่ 1 (อ.แนะแนว)</div>
+            <!-- ป้ายล็อกชื่ออาจารย์และสายแนะแนว (แสดงอาจารย์ทุกคนในสาย) -->
+            <div class="bg-sky-50 border-2 border-sky-400 rounded-2xl p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="space-y-0.5">
+                  <div class="text-[11px] font-bold text-sky-800">👨‍🏫 บันทึกในนามอาจารย์ประจำสาย (ล็อกอัตโนมัติ)</div>
+                  <div id="applyLockedTeacher" class="font-extrabold text-xs sm:text-sm text-slate-900">สายที่ 1 (อ.แนะแนว)</div>
+                </div>
+                <span class="bg-sky-700 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0">Audit Log</span>
               </div>
-              <span class="bg-sky-700 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0">Audit Log</span>
+              <div id="applyTeamTeachersList" class="text-[11px] text-slate-700 space-y-1"></div>
             </div>
 
             <!-- กล่องสิทธิ์โปรโมชั่น & โควตา 30 คนแรก -->
@@ -619,13 +631,25 @@
               </div>
             </div>
 
-            <!-- กระดานเซ็นชื่อผู้สมัคร -->
-            <div class="space-y-2 border-t pt-3">
+            <!-- กระดานเซ็นชื่อผู้สมัคร & เลือกอาจารย์ผู้รับสมัคร (ผู้เซ็น) & ผูกกลุ่ม LINE โรงเรียน -->
+            <div class="space-y-2.5 border-t pt-3">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-800">✍️ ให้นักเรียนเซ็นชื่อบนหน้าจอได้เลย</span>
                 <button type="button" onclick="clearMobileAndPaperSig()" class="text-xs text-rose-600 font-bold underline">ล้างลายเซ็น</button>
               </div>
               <canvas id="sigMobilePad" width="320" height="75" class="w-full h-20 border-2 border-dashed border-slate-400 rounded-xl bg-slate-50 touch-none"></canvas>
+
+              <div class="bg-sky-50/80 border border-sky-300 rounded-xl p-2.5 space-y-1">
+                <label for="inp_receiverTeacher" class="block text-xs font-extrabold text-sky-950">👨‍🏫 เลือกอาจารย์ประจำสายผู้เซ็นรับสมัคร (แสดงตรงช่องลายเซ็นในใบสมัคร):</label>
+                <select id="inp_receiverTeacher" onchange="onReceiverTeacherChange('inp_receiverTeacher')" class="w-full border-2 border-sky-300 focus:border-sky-600 outline-none rounded-xl px-3 py-2 text-xs font-bold bg-white text-slate-900"></select>
+              </div>
+
+              <div class="bg-emerald-50/70 border border-emerald-300 rounded-xl p-2.5 space-y-1">
+                <label for="inp_applyLineGroup" class="block text-xs font-extrabold text-emerald-950">💬 ผูกกลุ่ม LINE ของโรงเรียน (สำหรับเด้ง QR หลังแนบสลิป • ไม่แสดงบนใบสมัคร A4):</label>
+                <select id="inp_applyLineGroup" class="w-full border border-emerald-300 focus:border-emerald-600 outline-none rounded-xl px-3 py-2 text-xs font-bold bg-white text-slate-900">
+                  <option value="">-- จับคู่อัตโนมัติตามชื่อโรงเรียนเดิมที่กรอก --</option>
+                </select>
+              </div>
             </div>
 
             <!-- ส่วนการชำระเงิน 1,000 บาท & แนบสลิป + อนุมัติทันทีหน้างาน -->
@@ -720,8 +744,8 @@
               </button>
             </div>
           </div>
-
-          <!-- ตัวอย่างกระดาษใบสมัคร A4 ด้านขวา -->
+<!-- ==================== จบท่อนที่ 1/3 (วางท่อนที่ 2/3 ต่อจากบรรทัดนี้ทันที) ==================== -->
+          <!-- ตัวอย่างกระดาษใบสมัคร A4 ด้านขวา (ไม่มี QR Code บนใบสมัคร) -->
           <div class="lg:col-span-7">
             <div class="no-print text-center text-xs text-slate-600 mb-2 lg:hidden">🔍 ตัวอย่างใบสมัคร A4 (ย่ออัตโนมัติตามหน้าจอ)</div>
             <div id="a4PreviewShell" class="a4-responsive-shell">
@@ -774,18 +798,18 @@
                 <div style="font-weight: bold; font-size: 13.5pt; margin-bottom: 1.5px;">ผู้สมัครลงรายการข้อ 1-3 ด้วยตัวบรรจง</div>
 
                 <div style="white-space: nowrap; margin-bottom: 2.5px;">
-                  1. ชื่อ - นามสกุล (นาย/นาง/นางสาว) <span id="p1_fullName" class="dot-fill-left" style="width: 195px;"></span>
+1. ชื่อ - นามสกุล (นาย/นาง/นางสาว) <span id="p1_fullName" class="dot-fill-left" style="width: 195px;"></span>
                   อายุ <span id="p1_age" class="dot-fill" style="width: 34px;"></span> ปี
                   วัน/เดือน/ปีเกิด <span id="p1_dob" class="dot-fill" style="width: 105px;"></span>
                 </div>
 
                 <div style="white-space: nowrap; margin-bottom: 2.5px;">
-                  2. เลขประจำตัวประชาชน <span id="p1_citizenBoxes"></span>
+2. เลขประจำตัวประชาชน <span id="p1_citizenBoxes"></span>
                 </div>
 
                 <div style="margin-bottom: 2.5px;">
                   <div style="white-space: nowrap; margin-bottom: 1.5px;">
-                    3. ที่อยู่ปัจจุบันของผู้สมัครที่ติดต่อได้ บ้านเลขที่ <span id="p1_addrNo" class="dot-fill" style="width: 55px;"></span>
+3. ที่อยู่ปัจจุบันของผู้สมัครที่ติดต่อได้ บ้านเลขที่ <span id="p1_addrNo" class="dot-fill" style="width: 55px;"></span>
                     หมู่ที่ <span id="p1_addrMoo" class="dot-fill" style="width: 35px;"></span>
                     ถนน <span id="p1_addrRoad" class="dot-fill-left" style="width: 85px;"></span>
                     ตำบล <span id="p1_addrTambon" class="dot-fill-left" style="width: 115px;"></span>
@@ -803,7 +827,7 @@
 
                 <div style="margin-bottom: 2.5px;">
                   <div style="white-space: nowrap; margin-bottom: 1.5px;">
-                    4. ชื่อ - สกุล บิดา <span id="p1_fatherName" class="dot-fill-left" style="width: 205px;"></span>
+4. ชื่อ - สกุล บิดา <span id="p1_fatherName" class="dot-fill-left" style="width: 205px;"></span>
                     อาชีพ <span id="p1_fatherJob" class="dot-fill-left" style="width: 115px;"></span>
                     เบอร์โทรศัพท์ <span id="p1_fatherTel" class="dot-fill-left" style="width: 120px;"></span>
                   </div>
@@ -822,7 +846,7 @@
 
                 <div style="margin-bottom: 2.5px;">
                   <div style="white-space: nowrap; margin-bottom: 1.5px;">
-                    5. บุคคลใกล้เคียงที่ติดต่อได้ (นาย/นาง/นางสาว) <span id="p1_contactName" class="dot-fill-left" style="width: 195px;"></span>
+5. บุคคลใกล้เคียงที่ติดต่อได้ (นาย/นาง/นางสาว) <span id="p1_contactName" class="dot-fill-left" style="width: 195px;"></span>
                     เกี่ยวข้องเป็น <span id="p1_contactRel" class="dot-fill" style="width: 85px;"></span> ของผู้สมัคร
                   </div>
                   <div style="white-space: nowrap; padding-left: 14px;">
@@ -902,7 +926,8 @@
                         <span id="sigOfficerWrap"><canvas id="sigOfficer" width="150" height="30" class="sig-pad"></canvas></span>
                       </div>
                       <div style="margin-top: 1px;">(<span id="p1_officerSigName" class="dot-fill" style="width: 170px;"></span>)</div>
-                      <div class="no-print" style="margin-top: 1px;">
+                      <div class="no-print" style="margin-top: 2px; display: flex; flex-direction: column; align-items: center; gap: 2px;">
+                        <select id="paper_receiverTeacher" onchange="onReceiverTeacherChange('paper_receiverTeacher')" style="font-family: 'Prompt', sans-serif; font-size: 10px; border: 1px solid #0284c7; border-radius: 6px; padding: 2px 6px; background: #f0f9ff; color: #0c4a6e; max-width: 210px;"></select>
                         <button type="button" onclick="clearCanvas('sigOfficer')" style="font-size: 10pt; color: #dc2626; text-decoration: underline;">ล้างลายเซ็นผู้รับสมัคร</button>
                       </div>
                     </td>
@@ -997,7 +1022,7 @@
                   <th class="p-2.5">ชื่อ - นามสกุล & เบอร์ติดต่อ</th>
                   <th class="p-2.5">ระดับ / สาขา & โรงเรียนเดิม</th>
                   <th class="p-2.5">สถานะชำระเงิน & โควตา 30</th>
-                  <th class="p-2.5">ผู้อนุมัติ / ผู้บันทึก</th>
+                  <th class="p-2.5">ผู้อนุมัติ / ผู้รับสมัคร</th>
                   <th class="p-2.5 text-right">ดำเนินการ</th>
                 </tr>
               </thead>
@@ -1034,15 +1059,69 @@
       </section>
 
       <!-- =================================================================== -->
-      <!-- โหมดที่ 4: สร้างลิงก์สั้น & การ์ด QR Code ส่วนตัวส่งให้นักเรียน/ผู้ปกครอง -->
+      <!-- โหมดที่ 4: คลังกลุ่ม LINE แยกตามโรงเรียน & ลิงก์/QR สมัครเรียนประจำสาย -->
       <!-- =================================================================== -->
-      <section id="tab-share" class="no-print hidden max-w-4xl mx-auto space-y-5">
+      <section id="tab-share" class="no-print hidden max-w-5xl mx-auto space-y-6">
+
+        <!-- ส่วนที่ 4.1: คลังกลุ่ม LINE แยกตามโรงเรียนในสาย (รูปแบบที่ 2) -->
+        <div class="sketch-box bg-gradient-to-br from-emerald-50 via-white to-teal-50 p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 pb-3">
+            <div>
+              <span class="bg-[#06c755] text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">SCHOOL LINE GROUP QR LIBRARY</span>
+              <h2 class="font-extrabold text-lg text-slate-900 mt-1">💬 คลังกลุ่ม LINE แยกตามโรงเรียนในสาย (<span id="lg_teamTitle" class="text-emerald-800">สายที่ 1</span>)</h2>
+              <p class="text-xs text-slate-600">เพิ่ม/สลับลิงก์กลุ่ม LINE แยกตามแต่ละโรงเรียนที่ออกแนะแนว (เช่น รร. ก., รร. ข.) เพื่อเปิด QR ให้เด็กสแกนหน้างาน และให้ป๊อปอัปเด้งตรงโรงเรียนหลังเด็กสมัคร+แนบสลิป</p>
+            </div>
+            <button type="button" onclick="openQuickLineQrModal()" class="cute-btn px-4 py-2 rounded-xl bg-[#06c755] hover:bg-[#05b34c] text-white font-extrabold text-xs shrink-0">
+              📱 เปิดจอสแกน QR หน้างาน
+            </button>
+          </div>
+
+          <!-- ฟอร์มเพิ่ม / แก้ไขกลุ่ม LINE โรงเรียน -->
+          <form id="lineGroupForm" onsubmit="saveSchoolLineGroup(event)" class="bg-white border-2 border-emerald-300 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div id="lgFormHeading" class="font-extrabold text-xs sm:text-sm text-emerald-950">➕ เพิ่มกลุ่ม LINE ของโรงเรียนใหม่เข้าคลัง</div>
+              <button type="button" id="lgCancelEditBtn" onclick="resetLineGroupForm()" class="hidden text-xs font-bold text-rose-600 underline">ยกเลิกการแก้ไข</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">🏫 ชื่อโรงเรียน *</label>
+                <input type="text" id="lg_schoolName" required placeholder="เช่น โรงเรียนเสนาประสิทธิ์" class="w-full border-2 border-slate-200 focus:border-emerald-600 outline-none rounded-xl px-3 py-2 text-xs font-semibold" />
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">💬 ชื่อกลุ่ม LINE (แสดงบนการ์ด QR)</label>
+                <input type="text" id="lg_groupName" placeholder="เช่น กลุ่มแนะแนว รร.เสนาประสิทธิ์ 2570" class="w-full border-2 border-slate-200 focus:border-emerald-600 outline-none rounded-xl px-3 py-2 text-xs font-semibold" />
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">🔗 ลิงก์เชิญเข้ากลุ่ม LINE / OpenChat *</label>
+                <input type="url" id="lg_lineUrl" required placeholder="https://line.me/ti/g/..." class="w-full border-2 border-slate-200 focus:border-emerald-600 outline-none rounded-xl px-3 py-2 text-xs font-mono" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span class="text-[11px] text-slate-500">💡 วางลิงก์กลุ่ม LINE แล้วระบบจะสร้าง QR Code ให้อัตโนมัติทันที และอาจารย์ทุกคนในสายนี้จะเห็นคลังนี้ร่วมกัน</span>
+              <button type="submit" id="lg_saveBtn" class="cute-btn px-5 py-2.5 rounded-xl bg-[#06c755] hover:bg-[#05b34c] text-white font-extrabold text-xs">
+                💾 บันทึกและสร้าง QR กลุ่ม LINE
+              </button>
+            </div>
+          </form>
+
+          <!-- รายการคลังกลุ่ม LINE แยกตามโรงเรียน -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-sm text-slate-900">📂 รายชื่อกลุ่ม LINE โรงเรียนในสายของคุณ (<span id="lg_countBadge">0</span> แห่ง)</h3>
+            </div>
+            <div id="lineGroupsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+          </div>
+        </div>
+
+        <!-- ส่วนที่ 4.2: ลิงก์สมัครเรียน & การ์ด QR Code ประจำสาย (รองรับผูกกลุ่ม LINE โรงเรียน) -->
         <div class="sketch-box bg-gradient-to-br from-sky-50 via-white to-amber-50 p-5 sm:p-6 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
             <div>
               <span class="bg-sky-700 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">PERSONAL REFERRAL LINK & QR</span>
-              <h2 class="font-extrabold text-lg text-slate-900 mt-1">🔗 ลิงก์แนะแนว & การ์ด QR Code ประจำตัวอาจารย์</h2>
-              <p class="text-xs text-slate-600">เมื่อนักเรียนหรือผู้ปกครองสแกน QR หรือเปิดลิงก์นี้ ระบบจะล็อกสายแนะแนวและชื่อของคุณลงในใบสมัครให้อัตโนมัติ 100%</p>
+              <h2 class="font-extrabold text-lg text-slate-900 mt-1">🔗 ลิงก์สมัครเรียน & การ์ด QR Code ประจำสายแนะแนว</h2>
+              <p class="text-xs text-slate-600">เมื่อนักเรียนหรือผู้ปกครองสแกน QR สมัครเรียน ระบบจะล็อกสายแนะแนว รายชื่ออาจารย์ทุกคนในสาย และกลุ่ม LINE โรงเรียนที่ผูกไว้ให้อัตโนมัติ 100%</p>
             </div>
           </div>
 
@@ -1050,8 +1129,23 @@
             <div class="md:col-span-7 space-y-4">
               <div class="bg-white border-2 border-slate-200 rounded-2xl p-4 space-y-2 text-xs">
                 <div class="flex justify-between"><span class="text-slate-500">สายแนะแนว:</span><strong id="sh_team" class="text-sky-800 text-sm">-</strong></div>
-                <div class="flex justify-between"><span class="text-slate-500">อาจารย์ผู้แนะแนว:</span><strong id="sh_name" class="text-slate-900 text-sm">-</strong></div>
-                <div class="flex justify-between"><span class="text-slate-500">เบอร์โทรติดต่อบนคู่มือ:</span><strong id="sh_phone" class="text-slate-800">-</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500">อาจารย์ผู้ล็อกอิน:</span><strong id="sh_name" class="text-slate-900 text-sm">-</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500">เบอร์โทรติดต่อ:</span><strong id="sh_phone" class="text-slate-800">-</strong></div>
+                <div class="pt-1.5 border-t">
+                  <div class="text-[11px] font-bold text-sky-900 mb-1">👥 รายชื่ออาจารย์ประจำสายทั้งหมด (แสดงใน E-Book และ Dropdown ผู้รับสมัคร):</div>
+                  <div id="sh_allTeachersList" class="space-y-1"></div>
+                </div>
+              </div>
+
+              <!-- เลือกผูกกลุ่ม LINE โรงเรียนเข้ากับลิงก์สมัครเรียน -->
+              <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3.5 space-y-1.5">
+                <label for="sh_bindLineGroup" class="block text-xs font-extrabold text-emerald-950">🏫 ผูกกลุ่ม LINE ของโรงเรียนเข้ากับลิงก์/QR สมัครเรียนนี้ (แนะนำ):</label>
+                <select id="sh_bindLineGroup" onchange="generateMyPersonalLink(false)" class="w-full border-2 border-emerald-400 rounded-xl px-3 py-2 text-xs font-bold bg-white text-slate-900">
+                  <option value="">-- ไม่ระบุโรงเรียน (ให้ระบบจับคู่อัตโนมัติจากชื่อ รร. ที่เด็กกรอก) --</option>
+                </select>
+                <div class="text-[11px] text-emerald-800">
+                  เมื่อเลือกโรงเรียน (เช่น รร. ก.) แม้เด็กจะกลับไปสมัครที่บ้านภายหลัง (ตอนที่คุณย้ายไป รร. ข. แล้ว) ป๊อปอัปหลังแนบสลิปของเด็ก รร. ก. ก็จะยังคงแสดงกลุ่ม LINE ของ รร. ก. ตรงเป๊ะครับ
+                </div>
               </div>
 
               <div>
@@ -1063,18 +1157,12 @@
                 <button type="button" id="btnShortenMine" onclick="generateMyPersonalLink(true)" class="cute-btn px-4 py-2.5 rounded-xl bg-amber-300 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">
                   ⚡ ย่อลิงก์ให้สั้น (TinyURL)
                 </button>
-                <button type="button" onclick="copyTextValue(document.getElementById('sh_urlInput').value, 'คัดลอกลิงก์แนะแนวส่วนตัวเรียบร้อยแล้ว ส่งให้นักเรียนได้เลย!')" class="cute-btn px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs">
+                <button type="button" onclick="copyTextValue(document.getElementById('sh_urlInput').value, 'คัดลอกลิงก์แนะแนวเรียบร้อยแล้ว ส่งให้นักเรียนได้เลย!')" class="cute-btn px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs">
                   📋 คัดลอกลิงก์
                 </button>
                 <a id="sh_openPreviewBtn" href="#" target="_blank" class="cute-btn px-4 py-2.5 rounded-xl bg-slate-900 text-amber-300 font-bold text-xs">
                   🔗 ทดสอบเปิดหน้าเด็ก
                 </a>
-              </div>
-
-              <div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 text-xs text-emerald-950 space-y-1">
-                <div class="font-extrabold">💡 วิธีใช้งานตอนออกแนะแนวตามโรงเรียน:</div>
-                <div>1. กดปุ่ม <strong>"ดาวน์โหลดการ์ด QR Code (.png)"</strong> เก็บไว้ในอัลบั้มรูปมือถือ หรือเปิดหน้าจอนี้ให้น้องสแกน</div>
-                <div>2. น้องที่สมัครผ่าน QR นี้ทุกคนจะเด้งเข้ามาอยู่ใน <strong>แท็บ 3 (รายชื่อในสายของคุณ)</strong> ทันที</div>
               </div>
             </div>
 
@@ -1083,7 +1171,7 @@
               <img id="sh_qrImg" crossorigin="anonymous" src="" alt="QR Code ส่วนตัว" class="w-48 h-48 object-contain border-2 border-slate-200 p-2 rounded-2xl" />
               <div id="sh_qrCaption" class="text-xs font-extrabold text-sky-900 text-center">-</div>
               <button type="button" onclick="downloadMyQrCard()" class="cute-btn w-full py-3 rounded-xl bg-emerald-400 hover:bg-emerald-500 text-slate-950 font-extrabold text-xs">
-                ⬇️ ดาวน์โหลดการ์ด QR Code (.png)
+                ⬇️ ดาวน์โหลดการ์ด QR สมัครเรียน (.png)
               </button>
             </div>
           </div>
@@ -1220,7 +1308,7 @@
         <label id="ub_approveNowWrap" class="hidden flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50 border-2 border-emerald-400 cursor-pointer">
           <input type="checkbox" id="ub_approveNowChk" checked class="mt-0.5 w-4 h-4 accent-emerald-600" />
           <div class="text-xs">
-            <div class="font-extrabold text-emerald-900">⚡ อนุมัติสลิปและรันโควตา 30 คนแรกทันที</div>
+            <div class="font-extrabold text-emerald-900">⚡ อนุมัติสลิปและรันโควตา 30 คนแรก / สิทธิ์สำรองทันที</div>
             <div class="text-[11px] text-emerald-800">บันทึกชื่ออาจารย์และเวลาจริงลงใน Audit Log อัตโนมัติ</div>
           </div>
         </label>
@@ -1252,6 +1340,63 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- Modal 4: หน้าต่างเปิด QR Code กลุ่ม LINE โรงเรียนขนาดใหญ่ให้เด็ก/ผู้ปกครองสแกนหน้างาน -->
+  <!-- ===================================================================== -->
+  <div id="lineQrViewerModal" onclick="if(event.target===this) closeLineQrViewerModal()" class="no-print hidden fixed inset-0 z-[120] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="sketch-box bg-white max-w-md w-full overflow-hidden">
+      <div class="bg-[#06c755] text-white px-5 py-4 border-b-2 border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-2xl bg-white text-[#06c755] border-2 border-slate-800 flex items-center justify-center text-2xl shrink-0">💬</span>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wide text-emerald-50">SCAN LINE GROUP QR • แนะแนวภาคสนาม</div>
+            <h3 id="lqv_title" class="font-extrabold text-sm sm:text-base leading-tight">QR Code กลุ่ม LINE โรงเรียน</h3>
+          </div>
+        </div>
+        <button type="button" onclick="closeLineQrViewerModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white font-extrabold text-xs flex items-center justify-center shrink-0">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 text-center max-h-[78vh] overflow-y-auto">
+        <!-- ตัวสลับโรงเรียนอย่างรวดเร็วหน้างาน -->
+        <div id="lqv_switchWrap" class="text-left space-y-1">
+          <label class="block text-xs font-extrabold text-slate-700">🏫 เลือกโรงเรียนที่กำลังแนะแนว / เยี่ยมบ้าน:</label>
+          <select id="lqv_schoolSelect" onchange="renderLineQrViewerById(this.value)" class="w-full border-2 border-emerald-400 rounded-xl px-3 py-2 text-xs font-bold bg-emerald-50/40 text-slate-900"></select>
+        </div>
+
+        <div id="lqv_emptyState" class="hidden py-6 space-y-3">
+          <div class="text-4xl">💬</div>
+          <div class="font-extrabold text-sm text-slate-800">ยังไม่มีกลุ่ม LINE โรงเรียนในคลังของสายนี้</div>
+          <p class="text-xs text-slate-500">ไปที่แท็บ 4 (ลิงก์สมัคร & คลัง QR กลุ่ม LINE) เพื่อวางลิงก์กลุ่ม LINE ของโรงเรียนแรกได้เลยครับ</p>
+          <button type="button" onclick="closeLineQrViewerModal(); switchTeacherTab('share');" class="cute-btn px-5 py-2.5 rounded-xl bg-[#06c755] text-white font-extrabold text-xs">
+            ➕ ไปเพิ่มกลุ่ม LINE โรงเรียนเดี๋ยวนี้
+          </button>
+        </div>
+
+        <div id="lqv_qrContent" class="space-y-3.5">
+          <div class="bg-white border-2 border-slate-800 rounded-3xl p-4 inline-flex flex-col items-center space-y-2 shadow-sm">
+            <div id="lqv_schoolBadge" class="bg-emerald-100 text-emerald-950 border border-emerald-400 px-3.5 py-1 rounded-full text-xs font-extrabold">-</div>
+            <img id="lqv_qrImg" crossorigin="anonymous" src="" alt="QR กลุ่ม LINE โรงเรียน" class="w-56 h-56 sm:w-64 sm:h-64 object-contain rounded-2xl border border-slate-200 p-1.5" />
+            <div id="lqv_groupName" class="text-xs font-extrabold text-slate-800">-</div>
+            <div id="lqv_teamLabel" class="text-[11px] text-slate-500 font-semibold">-</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="copyActiveViewerLineLink()" class="cute-btn py-2.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 font-extrabold text-xs">
+              📋 คัดลอกลิงก์กลุ่ม
+            </button>
+            <button type="button" onclick="downloadActiveViewerLineQrCard()" class="cute-btn py-2.5 rounded-xl bg-amber-300 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">
+              ⬇️ โหลดการ์ด QR
+            </button>
+          </div>
+
+          <a id="lqv_openBtn" href="#" target="_blank" rel="noopener noreferrer" class="cute-btn w-full py-2.5 rounded-xl bg-[#06c755] hover:bg-[#05b34c] text-white font-extrabold text-xs flex items-center justify-center gap-1.5">
+            <span>💬 เปิดลิงก์กลุ่ม LINE นี้</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+<!-- ==================== จบท่อนที่ 2/3 (วางท่อนที่ 3/3 ต่อจากบรรทัดนี้ทันที) ==================== -->
   <script>
     // =========================================================================
     // ตั้งค่าการเชื่อมต่อ Google Apps Script (ชุดเดียวกับ index.html และ admin.html)
@@ -1266,6 +1411,10 @@
     let currentUser = null; // { phone, name, team, role, canApprove }
     let teamApplicants = [];
     let teamAuditLogs = [];
+    let teamTeachers = [];
+    let teamLineGroups = [];
+    let editingLineGroupId = '';
+    let activeViewerGroup = null;
     let cloudStats = {
       totalApplicants: 0,
       nextQueueNo: 1,
@@ -1444,6 +1593,10 @@
       currentUser = null;
       teamApplicants = [];
       teamAuditLogs = [];
+      teamTeachers = [];
+      teamLineGroups = [];
+      editingLineGroupId = '';
+      activeViewerGroup = null;
       document.getElementById('mainAppShell').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
       document.getElementById('login_password').value = '';
@@ -1514,6 +1667,8 @@
           currentAuth = { phone, password };
           currentUser = json.user;
           if (json.stats) cloudStats = json.stats;
+          if (Array.isArray(json.teamTeachers)) teamTeachers = json.teamTeachers;
+          if (Array.isArray(json.lineGroups)) teamLineGroups = json.lineGroups;
           try { localStorage.setItem(SESSION_KEY, JSON.stringify({ auth: currentAuth, user: currentUser })); } catch (e) {}
           enterTeacherApp();
           showToast(`ยินดีต้อนรับ ${currentUser.name} (${currentUser.team})`, '👨‍🏫');
@@ -1554,18 +1709,21 @@
       document.getElementById('ebookFooterTeacherInfo').innerText = `แนะแนวโดย: ${teamDisplay} • ${currentUser.name} (${currentUser.phone})`;
       document.getElementById('tblTeamTitle').innerText = teamDisplay;
       document.getElementById('ts_teamNameSub').innerText = teamDisplay;
+      document.getElementById('lg_teamTitle').innerText = teamDisplay;
 
-      // สร้างลิงก์ส่วนตัวและ QR ในแท็บ 4
+      // แสดงข้อมูลส่วนตัวและคลังกลุ่ม LINE ในแท็บ 4
       document.getElementById('sh_team').innerText = currentUser.team === 'ALL' ? 'ส่วนกลางวิทยาลัย' : currentUser.team;
       document.getElementById('sh_name').innerText = currentUser.name;
       document.getElementById('sh_phone').innerText = currentUser.phone;
+      renderTeamTeachersUi();
+      renderLineGroupsLibrary();
       generateMyPersonalLink(false);
 
       switchTeacherTab('ebook');
       refreshTeacherDashboard(false);
     }
 
-    // ดึงข้อมูลผู้สมัครเฉพาะสาย + Audit Log ของสายจาก Code.gs
+    // ดึงข้อมูลผู้สมัครเฉพาะสาย + Audit Log + อาจารย์ทั้งหมดในสาย + คลังกลุ่ม LINE จาก Code.gs
     async function refreshTeacherDashboard(showMsg = false) {
       if (!currentAuth) return;
       const btn = document.getElementById('btnRefreshData');
@@ -1593,8 +1751,13 @@
           if (json.user) currentUser = json.user;
           teamApplicants = Array.isArray(json.data) ? json.data : [];
           teamAuditLogs = Array.isArray(json.auditLogs) ? json.auditLogs : [];
+          if (Array.isArray(json.teamTeachers)) teamTeachers = json.teamTeachers;
+          if (Array.isArray(json.lineGroups)) teamLineGroups = json.lineGroups;
           if (json.stats) cloudStats = json.stats;
 
+          renderTeamTeachersUi();
+          renderLineGroupsLibrary();
+          generateMyPersonalLink(false);
           updateQuotaAndSummaryUi();
           populateTeamSchoolFilter();
           renderTeamStudentsTable();
@@ -1609,6 +1772,433 @@
       } finally {
         btn.disabled = false;
         btn.innerText = '🔄 ซิงค์ข้อมูล';
+      }
+    }
+
+    // =========================================================================
+    // จัดการรายชื่ออาจารย์ประจำสายหลายคน (แสดงใน E-Book & Dropdown ผู้เซ็นรับสมัคร)
+    // =========================================================================
+    function getActiveTeamTeachersList() {
+      const merged = [];
+      const seen = new Set();
+      const pushTeacher = (name, phone, team) => {
+        const n = String(name || '').trim();
+        if (!n) return;
+        const key = n.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        merged.push({
+          name: n,
+          phone: String(phone || '').trim() || '-',
+          team: String(team || (currentUser ? currentUser.team : '')).trim()
+        });
+      };
+
+      if (Array.isArray(teamTeachers) && teamTeachers.length > 0) {
+        teamTeachers.forEach(t => pushTeacher(t.name, t.phone, t.team));
+      }
+      if (currentUser && currentUser.name) {
+        pushTeacher(currentUser.name, currentUser.phone, currentUser.team);
+      }
+      return merged;
+    }
+
+    function buildTeamTeachersHtml(compact = false) {
+      const list = getActiveTeamTeachersList();
+      if (list.length === 0) return '<div class="text-slate-600">-</div>';
+      if (compact) {
+        return list.map(t =>
+          `<span class="inline-flex items-center gap-1 bg-white border border-sky-300 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-slate-800">👨‍🏫 <strong>${t.name}</strong> (${t.phone})</span>`
+        ).join(' ');
+      }
+      return list.map((t, i) =>
+        `<div class="flex flex-wrap items-center justify-between gap-1 bg-white/90 border border-sky-200 rounded-lg px-2.5 py-1 text-[11px]">
+          <span class="font-bold text-slate-900">${list.length > 1 ? `${i + 1}. ` : ''}👨‍🏫 ${t.name}</span>
+          <a href="tel:${String(t.phone || '').replace(/[^0-9+]/g, '')}" class="font-mono font-bold text-sky-800 hover:underline">📞 ${t.phone}</a>
+        </div>`
+      ).join('');
+    }
+
+    function populateReceiverDropdowns() {
+      const formSel = document.getElementById('inp_receiverTeacher');
+      const paperSel = document.getElementById('paper_receiverTeacher');
+      if (!formSel || !paperSel) return;
+
+      const prevVal = formSel.value || paperSel.value || '';
+      const list = getActiveTeamTeachersList();
+      const optsHtml = list.map(t =>
+        `<option value="${t.name.replace(/"/g, '&quot;')}">${t.name}${t.phone && t.phone !== '-' ? ` (${t.phone})` : ''}</option>`
+      ).join('');
+
+      formSel.innerHTML = optsHtml || '<option value="">-- อาจารย์ผู้รับสมัคร --</option>';
+      paperSel.innerHTML = optsHtml || '<option value="">-- อาจารย์ผู้รับสมัคร --</option>';
+
+      let chosen = prevVal;
+      if (!chosen || !list.some(t => t.name === chosen)) {
+        chosen = currentUser ? currentUser.name : (list[0] ? list[0].name : '');
+      }
+      formSel.value = chosen;
+      paperSel.value = chosen;
+    }
+
+    function onReceiverTeacherChange(sourceId) {
+      const formSel = document.getElementById('inp_receiverTeacher');
+      const paperSel = document.getElementById('paper_receiverTeacher');
+      const val = document.getElementById(sourceId)?.value || '';
+      if (formSel && sourceId !== 'inp_receiverTeacher') formSel.value = val;
+      if (paperSel && sourceId !== 'paper_receiverTeacher') paperSel.value = val;
+      syncFormToPaper();
+    }
+
+    function renderTeamTeachersUi() {
+      const list = getActiveTeamTeachersList();
+      const teamDisplay = currentUser ? (currentUser.team === 'ALL' ? 'ส่วนกลางวิทยาลัย' : currentUser.team) : '';
+      const footerNames = list.map(t => `${t.name} (${t.phone})`).join(' • ');
+      const footerEl = document.getElementById('ebookFooterTeacherInfo');
+      if (footerEl) footerEl.innerText = `แนะแนวโดย: ${teamDisplay} • ${footerNames}`;
+
+      const applyListEl = document.getElementById('applyTeamTeachersList');
+      if (applyListEl) applyListEl.innerHTML = buildTeamTeachersHtml(false);
+
+      const shListEl = document.getElementById('sh_allTeachersList');
+      if (shListEl) shListEl.innerHTML = buildTeamTeachersHtml(false);
+
+      populateReceiverDropdowns();
+    }
+
+    // =========================================================================
+    // คลังกลุ่ม LINE แยกตามโรงเรียนในสาย (รูปแบบที่ 2) + หน้าต่างสแกน QR หน้างาน
+    // =========================================================================
+    function renderLineGroupsLibrary() {
+      const container = document.getElementById('lineGroupsContainer');
+      const countEl = document.getElementById('lg_countBadge');
+      const bindSel = document.getElementById('sh_bindLineGroup');
+      const applySel = document.getElementById('inp_applyLineGroup');
+
+      const groups = Array.isArray(teamLineGroups) ? teamLineGroups : [];
+      if (countEl) countEl.innerText = groups.length;
+
+      // อัปเดต Dropdown เลือกโรงเรียนในหน้าสมัครแทน & หน้าสร้างลิงก์แชร์
+      const prevBind = bindSel ? bindSel.value : '';
+      const prevApply = applySel ? applySel.value : '';
+      const optionsMarkup = groups.map(g =>
+        `<option value="${g.groupId}">🏫 ${g.schoolName} — ${g.groupName}</option>`
+      ).join('');
+
+      if (bindSel) {
+        bindSel.innerHTML = '<option value="">-- ไม่ระบุโรงเรียน (จับคู่อัตโนมัติจากชื่อ รร. ที่เด็กกรอก) --</option>' + optionsMarkup;
+        bindSel.value = groups.some(g => g.groupId === prevBind) ? prevBind : '';
+      }
+      if (applySel) {
+        applySel.innerHTML = '<option value="">-- จับคู่อัตโนมัติตามชื่อโรงเรียนเดิมที่กรอก --</option>' + optionsMarkup;
+        applySel.value = groups.some(g => g.groupId === prevApply) ? prevApply : '';
+      }
+
+      if (!container) return;
+      if (groups.length === 0) {
+        container.innerHTML = `
+          <div class="md:col-span-2 bg-white/80 border-2 border-dashed border-emerald-300 rounded-2xl p-6 text-center text-xs text-slate-500 space-y-1">
+            <div class="text-2xl">💬</div>
+            <div class="font-bold text-slate-700">ยังไม่มีกลุ่ม LINE โรงเรียนในคลังของสายนี้</div>
+            <div>กรอกชื่อโรงเรียนและวางลิงก์กลุ่ม LINE ด้านบนเพื่อสร้าง QR Code กลุ่มแรกได้เลยครับ</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = groups.map(g => {
+        const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=8&data=${encodeURIComponent(g.lineUrl)}`;
+        const safeId = String(g.groupId || '').replace(/'/g, '');
+        return `
+          <div class="bg-white border-2 border-slate-800 rounded-2xl p-3.5 shadow-sm flex gap-3 items-start">
+            <img src="${qrSrc}" alt="QR ${g.schoolName}" onclick="openLineQrViewerModal('${safeId}')" class="w-20 h-20 rounded-xl border border-slate-200 p-1 object-contain shrink-0 cursor-pointer hover:scale-105 transition" title="คลิกขยาย QR ขนาดใหญ่" />
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-extrabold px-2 py-0.5 rounded-full">🏫 ${g.schoolName}</span>
+                  <span class="text-[10px] font-mono text-slate-400">${g.groupId}</span>
+                </div>
+                <div class="font-extrabold text-xs text-slate-900 mt-1 truncate">${g.groupName}</div>
+                <div class="text-[10px] text-slate-500 truncate">${g.lineUrl}</div>
+              </div>
+              <div class="flex flex-wrap gap-1 pt-0.5">
+                <button type="button" onclick="openLineQrViewerModal('${safeId}')" class="px-2.5 py-1 rounded-lg bg-[#06c755] hover:bg-[#05b34c] text-white font-extrabold text-[10px]">📱 เปิด QR ใหญ่</button>
+                <button type="button" onclick="downloadLineGroupQrCard('${safeId}')" class="px-2.5 py-1 rounded-lg bg-amber-200 hover:bg-amber-300 text-slate-900 font-bold text-[10px]">⬇️ โหลดการ์ด</button>
+                <button type="button" onclick="bindLineGroupToShareLink('${safeId}')" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[10px]">🔗 ผูกลิงก์สมัคร</button>
+                <button type="button" onclick="editSchoolLineGroup('${safeId}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[10px]">✏️</button>
+                <button type="button" onclick="confirmDeleteLineGroup('${safeId}')" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[10px]">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function resetLineGroupForm() {
+      editingLineGroupId = '';
+      document.getElementById('lg_schoolName').value = '';
+      document.getElementById('lg_groupName').value = '';
+      document.getElementById('lg_lineUrl').value = '';
+      document.getElementById('lgFormHeading').innerText = '➕ เพิ่มกลุ่ม LINE ของโรงเรียนใหม่เข้าคลัง';
+      document.getElementById('lg_saveBtn').innerText = '💾 บันทึกและสร้าง QR กลุ่ม LINE';
+      document.getElementById('lgCancelEditBtn').classList.add('hidden');
+    }
+
+    function editSchoolLineGroup(groupId) {
+      const found = teamLineGroups.find(g => g.groupId === groupId);
+      if (!found) return;
+      editingLineGroupId = found.groupId;
+      document.getElementById('lg_schoolName').value = found.schoolName || '';
+      document.getElementById('lg_groupName').value = found.groupName || '';
+      document.getElementById('lg_lineUrl').value = found.lineUrl || '';
+      document.getElementById('lgFormHeading').innerText = `✏️ กำลังแก้ไขกลุ่ม LINE: ${found.schoolName} (${found.groupId})`;
+      document.getElementById('lg_saveBtn').innerText = '💾 บันทึกการแก้ไขกลุ่ม LINE';
+      document.getElementById('lgCancelEditBtn').classList.remove('hidden');
+      document.getElementById('lg_schoolName').focus();
+    }
+
+    async function saveSchoolLineGroup(event) {
+      event.preventDefault();
+      if (!currentAuth) return;
+
+      const schoolName = document.getElementById('lg_schoolName').value.trim();
+      const groupName = document.getElementById('lg_groupName').value.trim() || `กลุ่มแนะแนว ${schoolName}`;
+      const lineUrl = document.getElementById('lg_lineUrl').value.trim();
+      if (!schoolName || !lineUrl) {
+        showToast('กรุณากรอกชื่อโรงเรียนและลิงก์กลุ่ม LINE ให้ครบถ้วนครับ', '⚠️');
+        return;
+      }
+
+      const btn = document.getElementById('lg_saveBtn');
+      const origTxt = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = '⏳ กำลังบันทึกกลุ่ม LINE...';
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'save_line_group',
+            auth: currentAuth,
+            group: {
+              groupId: editingLineGroupId,
+              team: currentUser.team === 'ALL' ? 'สายที่ 1' : currentUser.team,
+              schoolName,
+              groupName,
+              lineUrl
+            }
+          })
+        });
+        const json = await res.json();
+
+        if (json.status === 'success') {
+          if (Array.isArray(json.lineGroups)) teamLineGroups = json.lineGroups;
+          resetLineGroupForm();
+          renderLineGroupsLibrary();
+          showToast(json.message || 'บันทึกกลุ่ม LINE โรงเรียนเรียบร้อยแล้ว', '💬');
+          if (json.groupId) {
+            openLineQrViewerModal(json.groupId);
+          }
+        } else {
+          showToast(json.message || 'ไม่สามารถบันทึกกลุ่ม LINE ได้', '❌');
+        }
+      } catch (err) {
+        showToast('เชื่อมต่อ Google Apps Script ไม่สำเร็จ กรุณาลองใหม่', '❌');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = origTxt;
+      }
+    }
+
+    function confirmDeleteLineGroup(groupId) {
+      const found = teamLineGroups.find(g => g.groupId === groupId);
+      if (!found) return;
+      openInfoModal({
+        icon: '🗑️',
+        title: 'ยืนยันลบกลุ่ม LINE โรงเรียน',
+        subtitle: `โรงเรียน: ${found.schoolName} (${found.groupName})`,
+        bodyHtml: '<div class="text-center text-xs text-slate-600">กลุ่มนี้จะถูกนำออกจากคลังกลุ่ม LINE ของสาย (ประวัติจะยังถูกเก็บไว้ใน Audit Log)</div>',
+        actionsHtml: `
+          <button type="button" onclick="executeDeleteLineGroup('${String(found.groupId || '').replace(/'/g, '')}')" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs">ยืนยันลบกลุ่มนี้</button>
+          <button type="button" onclick="closeInfoModal()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">ยกเลิก</button>
+        `
+      });
+    }
+
+    async function executeDeleteLineGroup(groupId) {
+      closeInfoModal();
+      if (!currentAuth || !groupId) return;
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'delete_line_group',
+            auth: currentAuth,
+            groupId
+          })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          if (Array.isArray(json.lineGroups)) teamLineGroups = json.lineGroups;
+          if (editingLineGroupId === groupId) resetLineGroupForm();
+          renderLineGroupsLibrary();
+          generateMyPersonalLink(false);
+          showToast(json.message || 'ลบกลุ่ม LINE เรียบร้อยแล้ว', '🗑️');
+        } else {
+          showToast(json.message || 'ไม่สามารถลบกลุ่ม LINE ได้', '❌');
+        }
+      } catch (err) {
+        showToast('เชื่อมต่อ Google Apps Script ไม่สำเร็จ กรุณาลองใหม่', '❌');
+      }
+    }
+
+    function bindLineGroupToShareLink(groupId) {
+      const sel = document.getElementById('sh_bindLineGroup');
+      if (sel) {
+        sel.value = groupId;
+        generateMyPersonalLink(false);
+        sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const found = teamLineGroups.find(g => g.groupId === groupId);
+        showToast(`ผูกกลุ่ม LINE "${found ? found.schoolName : ''}" เข้ากับลิงก์สมัครเรียนแล้ว!`, '🔗');
+      }
+    }
+
+    function openQuickLineQrModal() {
+      const firstId = teamLineGroups.length > 0 ? teamLineGroups[0].groupId : '';
+      openLineQrViewerModal(firstId);
+    }
+
+    function openLineQrViewerModal(groupIdOrObj) {
+      const modal = document.getElementById('lineQrViewerModal');
+      const sel = document.getElementById('lqv_schoolSelect');
+      const switchWrap = document.getElementById('lqv_switchWrap');
+      const emptyEl = document.getElementById('lqv_emptyState');
+      const contentEl = document.getElementById('lqv_qrContent');
+
+      const directObj = (groupIdOrObj && typeof groupIdOrObj === 'object') ? groupIdOrObj : null;
+      const targetId = directObj ? directObj.groupId : String(groupIdOrObj || '');
+
+      const pool = [...teamLineGroups];
+      if (directObj && !pool.some(g => g.groupId === directObj.groupId)) {
+        pool.unshift(directObj);
+      }
+
+      if (pool.length === 0) {
+        activeViewerGroup = null;
+        switchWrap.classList.add('hidden');
+        contentEl.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        document.getElementById('lqv_title').innerText = 'QR Code กลุ่ม LINE โรงเรียน';
+        modal.classList.remove('hidden');
+        return;
+      }
+
+      switchWrap.classList.remove('hidden');
+      emptyEl.classList.add('hidden');
+      contentEl.classList.remove('hidden');
+
+      sel.innerHTML = pool.map(g =>
+        `<option value="${g.groupId}">🏫 ${g.schoolName} — ${g.groupName}</option>`
+      ).join('');
+
+      const selected = pool.find(g => g.groupId === targetId) || pool[0];
+      sel.value = selected.groupId;
+      renderLineQrViewerObject(selected);
+      modal.classList.remove('hidden');
+    }
+
+    function renderLineQrViewerById(groupId) {
+      const found = teamLineGroups.find(g => g.groupId === groupId);
+      if (found) renderLineQrViewerObject(found);
+    }
+
+    function renderLineQrViewerObject(group) {
+      if (!group) return;
+      activeViewerGroup = group;
+      const schoolTxt = group.schoolName || 'โรงเรียน';
+      document.getElementById('lqv_title').innerText = `กลุ่มไลน์ ${schoolTxt}`;
+      document.getElementById('lqv_schoolBadge').innerText = `🏫 ${schoolTxt}`;
+      document.getElementById('lqv_groupName').innerText = group.groupName || `กลุ่ม LINE ${schoolTxt}`;
+      document.getElementById('lqv_teamLabel').innerText = `สายแนะแนว: ${group.team || (currentUser ? currentUser.team : '')}`;
+      document.getElementById('lqv_qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=10&data=${encodeURIComponent(group.lineUrl)}`;
+      document.getElementById('lqv_openBtn').href = group.lineUrl;
+    }
+
+    function closeLineQrViewerModal() {
+      document.getElementById('lineQrViewerModal').classList.add('hidden');
+    }
+
+    function copyActiveViewerLineLink() {
+      if (!activeViewerGroup) return;
+      copyTextValue(activeViewerGroup.lineUrl, `คัดลอกลิงก์กลุ่ม LINE (${activeViewerGroup.schoolName}) เรียบร้อยแล้ว`);
+    }
+
+    function downloadActiveViewerLineQrCard() {
+      if (!activeViewerGroup) return;
+      downloadLineGroupQrCard(activeViewerGroup.groupId, activeViewerGroup);
+    }
+
+    async function downloadLineGroupQrCard(groupId, groupObjOverride = null) {
+      const group = groupObjOverride || teamLineGroups.find(g => g.groupId === groupId);
+      if (!group || !group.lineUrl) return;
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=10&data=${encodeURIComponent(group.lineUrl)}`;
+
+      try {
+        const res = await fetch(qrUrl);
+        const blob = await res.blob();
+        const bitmap = await createImageBitmap(blob);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 520; canvas.height = 650;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 520, 650);
+        ctx.strokeStyle = '#06c755';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(12, 12, 496, 626);
+
+        ctx.fillStyle = '#06c755';
+        ctx.fillRect(12, 12, 496, 102);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 22px Prompt, Sarabun, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('สแกนเข้ากลุ่ม LINE แจ้งข่าวสารโรงเรียน', 260, 52);
+        ctx.fillStyle = '#ecfdf5';
+        ctx.font = 'bold 16px Prompt, Sarabun, sans-serif';
+        ctx.fillText('วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ (ปี 2570)', 260, 84);
+
+        ctx.drawImage(bitmap, 90, 132, 340, 340);
+
+        ctx.fillStyle = '#ecfdf5';
+        ctx.fillRect(34, 488, 452, 122);
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(34, 488, 452, 122);
+
+        ctx.fillStyle = '#065f46';
+        ctx.font = 'bold 22px Prompt, Sarabun, sans-serif';
+        ctx.fillText(group.schoolName || 'โรงเรียน', 260, 526);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 17px Prompt, Sarabun, sans-serif';
+        ctx.fillText(group.groupName || '', 260, 558);
+        ctx.fillStyle = '#475569';
+        ctx.font = '15px Prompt, Sarabun, sans-serif';
+        ctx.fillText(`สายแนะแนว: ${group.team || (currentUser ? currentUser.team : '')}`, 260, 588);
+
+        const safeName = `LINE_QR_${group.schoolName || 'school'}`.replace(/\s+/g, '_');
+        const link = document.createElement('a');
+        link.download = `${safeName}.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast(`ดาวน์โหลดการ์ด QR กลุ่ม LINE (${safeName}.png) เรียบร้อยแล้ว`, '⬇️');
+      } catch (err) {
+        window.open(qrUrl, '_blank');
       }
     }
 
@@ -1740,8 +2330,6 @@
         rightTag: 'สารบัญคู่มือแนะแนว',
         getLeft: () => {
           const teamTxt = currentUser ? (currentUser.team === 'ALL' ? 'ส่วนกลางวิทยาลัย' : currentUser.team) : 'สายแนะแนว';
-          const nameTxt = currentUser ? currentUser.name : '';
-          const phoneTxt = currentUser ? currentUser.phone : '';
           return `
             <div class="text-center space-y-3">
               <div class="inline-flex items-center gap-2 bg-amber-200 border-2 border-slate-800 px-3.5 py-1 rounded-full text-xs font-extrabold text-slate-900">
@@ -1758,13 +2346,9 @@
               <div class="sketch-box bg-white p-2 overflow-hidden">
                 <img src="${getCoverSrc()}" data-fallback="cover" alt="หน้าปกวิทยาลัย" class="w-full h-44 sm:h-52 object-cover rounded-xl border border-slate-200" />
               </div>
-              </div>
-              <div class="sketch-box bg-white p-2 overflow-hidden">
-                <img src="cover.jpg" alt="หน้าปกวิทยาลัย" class="w-full h-44 sm:h-52 object-cover rounded-xl border border-slate-200" onerror="this.onerror=null;if(window.FALLBACK_COVER_SVG)this.src=window.FALLBACK_COVER_SVG;" />
-              </div>
-              <div class="bg-sky-50 border-2 border-slate-800 rounded-2xl px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
-                <span class="font-bold text-slate-800">🧭 สายแนะแนว: <strong class="text-sky-800">${teamTxt}</strong></span>
-                <span class="font-semibold text-slate-700">👨‍🏫 ${nameTxt} (${phoneTxt})</span>
+              <div class="bg-sky-50 border-2 border-slate-800 rounded-2xl px-3.5 py-2.5 text-xs text-left space-y-1.5">
+                <div class="font-extrabold text-slate-900">🧭 สายแนะแนว: <strong class="text-sky-800">${teamTxt}</strong></div>
+                <div class="flex flex-wrap gap-1.5">${buildTeamTeachersHtml(true)}</div>
               </div>
             </div>
           `;
@@ -2003,10 +2587,9 @@
                 </div>
                 <div class="text-xs">ชื่อบัญชี: <strong>วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</strong></div>
               </div>
-              <div class="sketch-box bg-sky-50 p-3.5 text-xs">
-                <div class="font-bold text-sky-900">🧭 อาจารย์ผู้แนะแนวที่ดูแลคุณ:</div>
-                <div class="font-extrabold text-slate-900 mt-0.5">${teamTxt} — ${currentUser ? currentUser.name : ''}</div>
-                <div>📞 โทร: <strong>${currentUser ? currentUser.phone : ''}</strong></div>
+              <div class="sketch-box bg-sky-50 p-3.5 text-xs space-y-1.5">
+                <div class="font-bold text-sky-900">🧭 อาจารย์ผู้แนะแนวประจำสายของคุณ (${teamTxt}):</div>
+                <div class="space-y-1">${buildTeamTeachersHtml(false)}</div>
               </div>
             </div>
           `;
@@ -2025,6 +2608,9 @@
                 </button>
                 <button type="button" onclick="switchTeacherTab('share')" class="cute-btn w-full py-2.5 rounded-2xl bg-sky-200 hover:bg-sky-300 text-slate-950 font-bold text-xs">
                   🔗 เปิด QR ให้น้องสแกนสมัครเองบนมือถือ
+                </button>
+                <button type="button" onclick="openQuickLineQrModal()" class="cute-btn w-full py-2.5 rounded-2xl bg-[#06c755] hover:bg-[#05b34c] text-white font-extrabold text-xs">
+                  💬 เปิด QR กลุ่ม LINE โรงเรียนให้น้องสแกน
                 </button>
               </div>
             </div>
@@ -2058,7 +2644,7 @@
       if (dir === 'next') {
         contentEl.innerHTML = `<div class="lg:col-span-6">${buildLeftPageHtml(curS.leftTag, curS.getLeft(), currentEbookPage)}</div><div class="lg:col-span-6">${buildRightPageHtml(nextS.rightTag, nextS.getRight(), targetIdx)}</div>`;
         leafLayer.className = 'turning-leaf-right';
-        leafLayer.innerHTML = `<div class="leaf-face leaf-front">${buildRightPageHtml(curS.rightTag, curS.getRight(), currentEbookPage)}</div><div class="leaf-face leaf-back">${buildLeftPageHtml(nextS.leftTag, nextS.getLeft(), targetIdx)}</div>`;
+        leafLayer.innerHTML = `<div class="leaf-face leaf-front">${buildRightPageHtml(curS.rightTag, curS.getRight(), currentEbookPage)}</div><div class="leaf-face leaf-back">${buildLeftPageHtml(nextS.leftTag, nextS.leftTag ? nextS.getLeft() : '', targetIdx)}</div>`;
       } else {
         contentEl.innerHTML = `<div class="lg:col-span-6">${buildLeftPageHtml(nextS.leftTag, nextS.getLeft(), targetIdx)}</div><div class="lg:col-span-6">${buildRightPageHtml(curS.rightTag, curS.getRight(), currentEbookPage)}</div>`;
         leafLayer.className = 'turning-leaf-left';
@@ -2225,9 +2811,10 @@
       document.getElementById('p1_queueNo').innerText = `#${nextQueue}`;
       document.getElementById('p1_studentCode').innerText = `70-${String(nextQueue).padStart(3, '0')}`;
 
-      const teamTxt = currentUser ? (currentUser.team === 'ALL' ? 'ส่วนกลางวิทยาลัย' : `${currentUser.team} (${currentUser.name})`) : 'สายแนะแนว';
+      const chosenReceiver = document.getElementById('inp_receiverTeacher')?.value || document.getElementById('paper_receiverTeacher')?.value || (currentUser ? currentUser.name : '');
+      const teamTxt = currentUser ? (currentUser.team === 'ALL' ? 'ส่วนกลางวิทยาลัย' : `${currentUser.team} (${chosenReceiver || currentUser.name})`) : 'สายแนะแนว';
       document.getElementById('p1_guidanceLabel').innerText = teamTxt;
-      document.getElementById('p1_officerSigName').innerText = currentUser ? currentUser.name : '';
+      document.getElementById('p1_officerSigName').innerText = chosenReceiver;
 
       const payMode = document.querySelector('input[name="tPayMode"]:checked')?.value || 'later';
       const remain = Math.max(0, MAX_EARLY_BIRD - (cloudStats.approvedQuotaCount || 0));
@@ -2336,6 +2923,7 @@
     function buildCleanPdfHtmlSnapshot() {
       const clone = document.getElementById('applicationPaper').cloneNode(true);
       clone.style.transform = 'none';
+      // ลบองค์ประกอบ .no-print ทั้งหมดรวมถึง Dropdown เลือกอาจารย์ผู้รับสมัครออกก่อนสร้าง PDF
       clone.querySelectorAll('.no-print').forEach(el => el.remove());
       const logoImg = clone.querySelector('.college-logo');
       if (logoImg) logoImg.src = customLogoData || window.FALLBACK_LOGO_PNG || '';
@@ -2358,6 +2946,8 @@
       document.getElementById('inp_promoLoan').checked = false;
       document.getElementById('inp_promoRorDor').checked = false;
       document.getElementById('tPayModeLater').checked = true;
+      const lgSel = document.getElementById('inp_applyLineGroup');
+      if (lgSel) lgSel.value = '';
       clearSlipUpload('apply');
       clearMobileAndPaperSig();
       toggleTeacherPayMode();
@@ -2394,6 +2984,9 @@
       const gpaVal = parseFloat(document.getElementById('inp_gpa').value);
       const promoGoodGrade = level === 'ปวช.' && !isNaN(gpaVal) && gpaVal >= 3.00;
       const teamName = currentUser.team === 'ALL' ? 'ส่วนกลางวิทยาลัย' : currentUser.team;
+      const chosenReceiver = document.getElementById('inp_receiverTeacher')?.value || document.getElementById('paper_receiverTeacher')?.value || currentUser.name;
+      const selectedLineGroupId = document.getElementById('inp_applyLineGroup')?.value || '';
+      const matchedTeacherObj = getActiveTeamTeachersList().find(t => t.name === chosenReceiver);
 
       const appData = {
         applyDate: new Date().toLocaleDateString('th-TH'),
@@ -2438,9 +3031,11 @@
         promoRorDor: document.getElementById('inp_promoRorDor').checked,
         netTuition: baseTuition,
         guidanceTeam: teamName,
-        guidanceTeacher: currentUser.name,
-        guidanceTel: currentUser.phone,
-        guidanceLabel: `${teamName} (${currentUser.name})`
+        guidanceTeacher: chosenReceiver,
+        guidanceTel: matchedTeacherObj ? matchedTeacherObj.phone : currentUser.phone,
+        guidanceLabel: `${teamName} (${chosenReceiver})`,
+        receiverTeacher: chosenReceiver,
+        lineGroupId: selectedLineGroupId
       };
 
       const payload = {
@@ -2448,6 +3043,7 @@
         auth: currentAuth,
         applicant: appData,
         folderId: FOLDER_ID,
+        lineGroupId: selectedLineGroupId,
         htmlSnapshot: buildCleanPdfHtmlSnapshot(),
         slipBase64: payMode !== 'later' ? applySlipBase64 : '',
         transferAmount: payMode !== 'later' ? CONFIRM_FEE : 0,
@@ -2479,6 +3075,10 @@
             ? `<div class="text-emerald-800 font-semibold">🎓 ทุนเรียนดี ปวช.1 (4,000 บ. เทอมละ 2,000 บ.): <strong>เข้าเกณฑ์เบื้องต้น (รอตรวจ ปพ.1 จริงวันมอบตัว)</strong></div>`
             : '';
 
+          const matchedLg = json.matchedLineGroup || null;
+          const showLineQrBtn = payMode !== 'later' && (matchedLg || teamLineGroups.length > 0);
+          const lineQrTargetId = matchedLg ? String(matchedLg.groupId || '').replace(/'/g, '') : '';
+
           openInfoModal({
             icon: saved.paymentStatus === 'อนุมัติแล้ว' ? '🏆' : '🎉',
             title: 'บันทึกใบสมัครเรียนเรียบร้อยแล้ว!',
@@ -2486,17 +3086,24 @@
             bodyHtml: `
               <div><strong>เลขประจำตัว:</strong> <span class="text-rose-700 font-extrabold">${json.studentCode}</span> (ใบสมัคร #${json.queueNo})</div>
               <div><strong>ผู้สมัคร:</strong> ${saved.prefix}${saved.fullName} (${saved.level} ${saved.major})</div>
+              <div><strong>ผู้รับสมัคร (ผู้เซ็น):</strong> ${chosenReceiver}</div>
               <div><strong>สถานะ:</strong> <strong class="text-sky-800">${json.paymentStatus}</strong></div>
               ${quotaLine}
               ${gradeLine}
             `,
             actionsHtml: `
+              ${showLineQrBtn ? `<button type="button" onclick="closeInfoModal(); openLineQrViewerModal('${lineQrTargetId}');" class="cute-btn w-full py-2.5 rounded-xl bg-[#06c755] hover:bg-[#05b34c] text-white font-extrabold text-xs">💬 เปิด QR กลุ่ม LINE (${matchedLg ? matchedLg.schoolName : 'เลือกโรงเรียน'}) ให้เด็กสแกน</button>` : ''}
               ${json.paymentStatus === 'ยังไม่ชำระเงิน' ? `<button type="button" onclick="copyTextValue('${slipLink}', 'คัดลอกลิงก์แนบสลิปเฉพาะบุคคลเรียบร้อย ส่งให้ผู้ปกครองได้เลย!')" class="cute-btn w-full py-2.5 rounded-xl bg-amber-300 text-slate-950 font-extrabold text-xs">🔗 คัดลอกลิงก์แนบสลิปส่งให้ผู้ปกครอง</button>` : ''}
               <button type="button" onclick="closeInfoModal(); window.print();" class="cute-btn w-full py-2.5 rounded-xl bg-sky-300 text-slate-950 font-extrabold text-xs">🖨️ พิมพ์ใบสมัคร (A4)</button>
               <button type="button" onclick="closeInfoModal(); resetApplyForm(); switchTeacherTab('students');" class="w-full py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-xs">ไปดูรายชื่อในสายของคุณ</button>
               <button type="button" onclick="closeInfoModal(); resetApplyForm();" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">กรอกผู้สมัครคนถัดไป</button>
             `
           });
+
+          // กรณีกรอกสมัครพร้อมแนบสลิปและจับคู่กลุ่ม LINE โรงเรียนได้ เปิด QR กลุ่ม LINE ให้เด็กสแกนหน้างานทันที
+          if (payMode !== 'later' && matchedLg) {
+            openLineQrViewerModal(matchedLg);
+          }
         } else {
           showToast('เกิดข้อผิดพลาด: ' + (json.message || 'ไม่สามารถบันทึกได้'), '❌');
         }
@@ -2612,11 +3219,13 @@
             <td class="p-2.5 align-top">
               <div class="font-bold text-slate-800">${a.level || ''} ${a.major || ''}</div>
               <div class="text-[11px] text-slate-500">${a.gradSchool || '-'} (GPA ${a.gpa || '-'}${a.verifiedGpa ? ` ➔ จริง ${a.verifiedGpa}` : ''})</div>
+              ${a.lineGroupSchoolName ? `<div class="text-[10px] text-emerald-700 font-bold mt-0.5">💬 กลุ่ม LINE: ${a.lineGroupSchoolName}</div>` : ''}
               ${promoBadgesHtml ? `<div class="mt-1">${promoBadgesHtml}</div>` : ''}
             </td>
             <td class="p-2.5 align-top">${badgeHtml}</td>
             <td class="p-2.5 align-top text-[11px] text-slate-600">
               <div>อนุมัติ: <strong class="text-slate-800">${a.approvedBy || '-'}</strong></div>
+              <div class="text-[10px] text-slate-500">ผู้เซ็นรับสมัคร: ${a.receiverTeacher || a.guidanceTeacher || '-'}</div>
               <div class="text-[10px] text-slate-400">บันทึก: ${a.createdBy || 'ผู้สมัครกรอกเอง'}</div>
             </td>
             <td class="p-2.5 align-top text-right">
@@ -2654,7 +3263,7 @@
         <tr class="border-b hover:bg-slate-50">
           <td class="p-2 font-mono text-[11px] text-slate-600 whitespace-nowrap">${log.timestamp}</td>
           <td class="p-2 font-bold text-slate-900">${log.actorName}</td>
-          <td class="p-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${log.actionLabel.includes('อนุมัติ') ? 'bg-emerald-100 text-emerald-800' : (log.actionLabel.includes('ปฏิเสธ') || log.actionLabel.includes('ยกเลิก') ? 'bg-rose-100 text-rose-800' : 'bg-sky-100 text-sky-800')}">${log.actionLabel}</span></td>
+          <td class="p-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${log.actionLabel.includes('อนุมัติ') ? 'bg-emerald-100 text-emerald-800' : (log.actionLabel.includes('ปฏิเสธ') || log.actionLabel.includes('ยกเลิก') || log.actionLabel.includes('ลบ') ? 'bg-rose-100 text-rose-800' : (log.actionLabel.includes('LINE') ? 'bg-green-100 text-green-800' : 'bg-sky-100 text-sky-800'))}">${log.actionLabel}</span></td>
           <td class="p-2 font-semibold">${log.studentCode} ${log.studentName}</td>
           <td class="p-2 text-[11px]">${log.oldStatus} ➔ <strong>${log.newStatus}</strong> ${log.quotaOrder && log.quotaOrder !== '-' ? `<span class="text-amber-700 font-bold">(${log.quotaOrder})</span>` : ''}</td>
           <td class="p-2 text-[11px] text-slate-600">${log.note}</td>
@@ -2873,6 +3482,9 @@
           closeUploadBehalfModal();
           await refreshTeacherDashboard(false);
           showToast(json.message || 'อัปสลิปแทนเรียบร้อยแล้ว', approveNow ? '🏆' : '📷');
+          if (json.matchedLineGroup) {
+            openLineQrViewerModal(json.matchedLineGroup);
+          }
         } else {
           showToast(json.message || 'ไม่สามารถอัปโหลดสลิปได้', '❌');
         }
@@ -2908,7 +3520,7 @@
       const lines = [];
       const teamTitle = currentUser.team === 'ALL' ? 'ทุกสายแนะแนว' : currentUser.team;
       lines.push([`รายชื่อผู้สมัคร ${teamTitle} (${onlyUnpaid ? 'เฉพาะกลุ่มยังไม่ชำระเงิน/รอแนะแนวซ้ำ' : 'ทั้งหมด'}) - ออกรายงานโดย ${currentUser.name}`].map(c => escapeCsv(c)).join(','));
-      lines.push(['เลขประจำตัว','ชื่อ-นามสกุล','ระดับ/สาขา','โรงเรียนเดิม','GPA ที่กรอก','GPA จริง (ปพ.1)','สถานะตรวจวุฒิ (ปพ.1)','สถานะการชำระเงิน','โควตา 30 คนแรก / สิทธิ์สำรอง','ผู้อนุมัติ','เบอร์นักเรียน','ผู้ปกครอง','เบอร์ผู้ปกครอง','ลิงก์แนบสลิปเฉพาะบุคคล'].map(c => escapeCsv(c)).join(','));
+      lines.push(['เลขประจำตัว','ชื่อ-นามสกุล','ระดับ/สาขา','โรงเรียนเดิม','GPA ที่กรอก','GPA จริง (ปพ.1)','สถานะตรวจวุฒิ (ปพ.1)','สถานะการชำระเงิน','โควตา 30 คนแรก / สิทธิ์สำรอง','ผู้อนุมัติ','อาจารย์ผู้รับสมัคร (ผู้เซ็น)','กลุ่ม LINE โรงเรียน','เบอร์นักเรียน','ผู้ปกครอง','เบอร์ผู้ปกครอง','ลิงก์แนบสลิปเฉพาะบุคคล'].map(c => escapeCsv(c)).join(','));
 
       list.forEach(a => {
         const code = a.studentCode || '';
@@ -2926,6 +3538,8 @@
           escapeCsv(a.paymentStatus || 'ยังไม่ชำระเงิน'),
           escapeCsv(quotaCol),
           escapeCsv(a.approvedBy || '-'),
+          escapeCsv(a.receiverTeacher || a.guidanceTeacher || '-'),
+          escapeCsv(a.lineGroupSchoolName || '-'),
           escapeCsv(a.mobile || '-', true),
           escapeCsv(a.contactName || '-'),
           escapeCsv(a.contactMobile || '-', true),
@@ -2946,19 +3560,23 @@
     }
 
     // =========================================================================
-    // โหมดที่ 4: สร้างลิงก์สั้น & การ์ด QR Code ส่วนตัวของอาจารย์
+    // โหมดที่ 4: สร้างลิงก์สั้น & การ์ด QR Code ประจำสาย (รองรับอาจารย์หลายคน & ผูกกลุ่ม LINE โรงเรียน)
     // =========================================================================
     async function generateMyPersonalLink(tryShorten = false) {
       if (!currentUser) return;
       const team = currentUser.team === 'ALL' ? 'ส่วนกลางวิทยาลัย' : currentUser.team;
-      const teacher = currentUser.name;
-      const tel = currentUser.phone;
+      const list = getActiveTeamTeachersList();
+      const teacherNamesParam = list.length > 0 ? list.map(t => t.name).join(',') : currentUser.name;
+      const teacherPhonesParam = list.length > 0 ? list.map(t => t.phone).join(',') : currentUser.phone;
+      const bindLgId = document.getElementById('sh_bindLineGroup')?.value || '';
+      const boundGroup = teamLineGroups.find(g => g.groupId === bindLgId) || null;
 
       const btn = document.getElementById('btnShortenMine');
       if (tryShorten && btn) btn.innerText = '⏳ กำลังย่อลิงก์...';
 
       const baseUrl = getIndexPageBaseUrl();
-      const params = new URLSearchParams({ t: team, a: teacher, p: tel });
+      const params = new URLSearchParams({ t: team, a: teacherNamesParam, p: teacherPhonesParam });
+      if (bindLgId) params.set('lg', bindLgId);
       let finalUrl = `${baseUrl}?${params.toString()}`;
 
       if (tryShorten && window.location.protocol.startsWith('http') && !window.location.hostname.includes('localhost')) {
@@ -2974,11 +3592,13 @@
       document.getElementById('sh_urlInput').value = finalUrl;
       document.getElementById('sh_openPreviewBtn').href = finalUrl;
       document.getElementById('sh_qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=10&data=${encodeURIComponent(finalUrl)}`;
-      document.getElementById('sh_qrCaption').innerText = `${team} — ${teacher} (${tel})`;
+      document.getElementById('sh_qrCaption').innerText = boundGroup
+        ? `${team} • 🏫 ${boundGroup.schoolName}`
+        : `${team} — ${currentUser.name} (${currentUser.phone})`;
 
       if (tryShorten && btn) {
         btn.innerText = '⚡ ย่อลิงก์ให้สั้น (TinyURL)';
-        showToast('อัปเดตลิงก์สั้นและ QR Code ส่วนตัวเรียบร้อยแล้ว', '⚡');
+        showToast('อัปเดตลิงก์สั้นและ QR Code เรียบร้อยแล้ว', '⚡');
       }
     }
 
@@ -2987,6 +3607,8 @@
       const team = currentUser.team === 'ALL' ? 'ส่วนกลางวิทยาลัย' : currentUser.team;
       const teacher = currentUser.name;
       const tel = currentUser.phone;
+      const bindLgId = document.getElementById('sh_bindLineGroup')?.value || '';
+      const boundGroup = teamLineGroups.find(g => g.groupId === bindLgId) || null;
       const qrUrl = document.getElementById('sh_qrImg').src;
 
       try {
@@ -3023,16 +3645,16 @@
         ctx.strokeRect(36, 480, 448, 115);
 
         ctx.fillStyle = '#0369a1';
-        ctx.font = 'bold 22px Prompt, Sarabun, sans-serif';
-        ctx.fillText(team, 260, 518);
+        ctx.font = 'bold 21px Prompt, Sarabun, sans-serif';
+        ctx.fillText(boundGroup ? `${team} • ${boundGroup.schoolName}` : team, 260, 518);
         ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 19px Prompt, Sarabun, sans-serif';
+        ctx.font = 'bold 18px Prompt, Sarabun, sans-serif';
         ctx.fillText(`อาจารย์ผู้แนะแนว: ${teacher}`, 260, 550);
         ctx.fillStyle = '#475569';
         ctx.font = '16px Prompt, Sarabun, sans-serif';
         ctx.fillText(`โทรติดต่อ: ${tel}`, 260, 578);
 
-        const safeName = `QR_${team}_${teacher}`.replace(/\s+/g, '_');
+        const safeName = `QR_${team}_${boundGroup ? boundGroup.schoolName : teacher}`.replace(/\s+/g, '_');
         const link = document.createElement('a');
         link.download = `${safeName}.png`;
         link.href = canvas.toDataURL('image/png');
