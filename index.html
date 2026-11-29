@@ -464,6 +464,11 @@
             </div>
           </div>
 
+          <!-- แจ้งเงื่อนไขการกรอกข้อมูลให้ครบทุกช่อง -->
+          <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-3 text-xs text-amber-950 leading-relaxed">
+            <strong>📌 คำแนะนำการกรอกใบสมัคร:</strong> กรุณากรอกข้อมูลให้ครบทุกช่อง (ข้อ 1–6) จึงจะสามารถกดบันทึกใบสมัครได้ <strong>หากส่วนใดไม่มีข้อมูลให้ใส่เครื่องหมาย <span class="px-1.5 py-0.5 rounded bg-white border border-amber-400 font-mono font-extrabold">-</span></strong> และหากเลือกชำระเงินทันทีจะต้อง<strong>แนบภาพสลิป</strong>ก่อนกดบันทึกครับ
+          </div>
+
           <!-- ล็อกสายอาจารย์แนะแนวตามลิงก์ 100% (รองรับแสดงอาจารย์ประจำสายมากกว่า 1 ท่าน) -->
           <div class="bg-sky-50 border-2 border-sky-400 rounded-2xl p-3.5 space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -555,8 +560,8 @@
               <input type="text" id="inp_fullName" oninput="syncFormToPaper()" placeholder="ชื่อ - นามสกุล ผู้สมัคร *" class="col-span-2 border rounded-xl px-3 py-2 text-xs" />
             </div>
             <div class="grid grid-cols-3 gap-2">
-              <input type="number" id="inp_age" oninput="syncFormToPaper()" placeholder="อายุ (ปี)" class="border rounded-xl px-3 py-2 text-xs" />
-              <input type="text" id="inp_dob" oninput="syncFormToPaper()" placeholder="ว/ด/ป เกิด (เช่น 02/02/2555)" class="col-span-2 border rounded-xl px-3 py-2 text-xs" />
+              <input type="text" inputmode="numeric" id="inp_age" oninput="syncFormToPaper()" placeholder="อายุ (ปี) *" class="border rounded-xl px-3 py-2 text-xs" />
+              <input type="text" id="inp_dob" oninput="syncFormToPaper()" placeholder="ว/ด/ป เกิด (เช่น 02/02/2555) *" class="col-span-2 border rounded-xl px-3 py-2 text-xs" />
             </div>
             <input type="text" id="inp_citizenId" maxlength="13" inputmode="numeric" oninput="syncFormToPaper()" placeholder="เลขบัตรประชาชนผู้สมัคร 13 หลัก *" class="w-full border rounded-xl px-3 py-2 text-xs font-mono" />
           </div>
@@ -623,10 +628,10 @@
               <input type="text" id="inp_gradSchool" oninput="syncFormToPaper()" placeholder="จากโรงเรียน..." class="col-span-2 border rounded-xl px-2.5 py-2 text-xs" />
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <input type="text" id="inp_gradAmphoe" oninput="syncFormToPaper()" placeholder="อำเภอ" class="border rounded-xl px-2.5 py-2 text-xs" />
-              <input type="text" id="inp_gradProvince" oninput="syncFormToPaper()" placeholder="จังหวัด" class="border rounded-xl px-2.5 py-2 text-xs" />
-              <input type="text" id="inp_gradDate" oninput="syncFormToPaper()" placeholder="ว/ด/ป ที่จบ" class="border rounded-xl px-2.5 py-2 text-xs" />
-              <input type="number" step="0.01" min="0" max="4" id="inp_gpa" oninput="syncFormToPaper()" placeholder="เกรดเฉลี่ย (3.00+)" class="border-2 border-emerald-400 rounded-xl px-2.5 py-2 text-xs font-bold bg-emerald-50/40" />
+              <input type="text" id="inp_gradAmphoe" oninput="syncFormToPaper()" placeholder="อำเภอ *" class="border rounded-xl px-2.5 py-2 text-xs" />
+              <input type="text" id="inp_gradProvince" oninput="syncFormToPaper()" placeholder="จังหวัด *" class="border rounded-xl px-2.5 py-2 text-xs" />
+              <input type="text" id="inp_gradDate" oninput="syncFormToPaper()" placeholder="ว/ด/ป ที่จบ *" class="border rounded-xl px-2.5 py-2 text-xs" />
+              <input type="text" inputmode="decimal" id="inp_gpa" oninput="syncFormToPaper()" placeholder="GPA (3.00+ หรือ -)" class="border-2 border-emerald-400 rounded-xl px-2.5 py-2 text-xs font-bold bg-emerald-50/40" />
             </div>
             <div class="flex flex-wrap gap-3 text-xs pt-1">
               <label class="flex items-center gap-1"><input type="checkbox" id="inp_docTranscript" checked onchange="syncFormToPaper()" /> ใบแสดงผลการศึกษา</label>
@@ -708,7 +713,7 @@
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-slate-700 mb-1">วัน-เวลาที่โอน (ตามสลิป) *</label>
-                  <input type="text" id="inp_transferDateTime" placeholder="เช่น 28/11/2569 10:30" class="w-full border rounded-xl px-2.5 py-2 text-xs bg-white" />
+                  <input type="text" id="inp_transferDateTime" oninput="updateSubmitButtonState()" placeholder="เช่น 28/11/2569 10:30" class="w-full border rounded-xl px-2.5 py-2 text-xs bg-white" />
                 </div>
               </div>
 
@@ -734,8 +739,10 @@
 
           <!-- ปุ่มกดยืนยันการสมัคร -->
           <div class="pt-2 border-t space-y-2.5">
-            <button type="button" id="submitBtn" onclick="submitApplication()" class="cute-btn w-full py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-500 text-slate-950 font-extrabold text-sm">
-              ✅ ยืนยันการสมัครเรียน & ส่งสลิปเข้าตรวจสอบ
+            <!-- กล่องแจ้งสถานะความครบถ้วนของข้อมูลและสลิปแบบเรียลไทม์ -->
+            <div id="applyValidationBox" class="rounded-2xl border-2 border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 space-y-1.5"></div>
+            <button type="button" id="submitBtn" disabled onclick="submitApplication()" class="w-full py-3.5 rounded-2xl border-2 border-slate-300 bg-slate-200 text-slate-500 font-extrabold text-sm cursor-not-allowed transition">
+              🔒 กรุณากรอกข้อมูลให้ครบทุกส่วน & แนบสลิปก่อนกดบันทึก
             </button>
             <button type="button" onclick="window.print()" class="cute-btn w-full py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-900 font-bold text-xs">
               🖨️ พิมพ์ใบสมัคร / บันทึกเป็น PDF ลงเครื่อง (1 หน้า A4)
@@ -1023,7 +1030,7 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">วัน-เวลาที่โอนเงิน (ตามสลิป) *</label>
-              <input type="text" id="lk_transferDateTime" placeholder="เช่น 28/11/2569 14:20" class="w-full border rounded-xl px-3 py-2 text-xs bg-white" />
+              <input type="text" id="lk_transferDateTime" oninput="updateLookupSlipButtonState()" placeholder="เช่น 28/11/2569 14:20" class="w-full border rounded-xl px-3 py-2 text-xs bg-white" />
             </div>
           </div>
 
@@ -1044,8 +1051,12 @@
             </div>
           </div>
 
-          <button type="button" id="lk_submitSlipBtn" onclick="submitLateSlip()" class="cute-btn w-full py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-500 text-slate-950 font-extrabold text-sm">
-            ✅ ส่งสลิปยืนยันสิทธิ์ 1,000 บาท เข้าตรวจสอบ
+          <div id="lookupValidationBox" class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-900">
+            🔒 กรุณาแนบภาพสลิปการโอนเงิน 1,000 บาท และระบุวัน-เวลาที่โอนก่อนจึงจะกดส่งได้
+          </div>
+
+          <button type="button" id="lk_submitSlipBtn" disabled onclick="submitLateSlip()" class="w-full py-3.5 rounded-2xl border-2 border-slate-300 bg-slate-200 text-slate-500 font-extrabold text-sm cursor-not-allowed transition">
+            🔒 กรุณาแนบภาพสลิป 1,000 บาทก่อนกดส่ง
           </button>
         </div>
 
@@ -1093,6 +1104,8 @@
     let customLogoData = '';
     let applySlipBase64 = '';
     let lookupSlipBase64 = '';
+    let isSubmittingApp = false;
+    let isSubmittingLateSlip = false;
     let currentLookupApplicant = null;
     let lastSubmittedCode = '';
     let cloudTeamTeachers = [];
@@ -1145,20 +1158,211 @@
       if (!document.getElementById('lk_transferDateTime').value.trim()) {
         document.getElementById('lk_transferDateTime').value = getNowThaiDateTimeStr();
       }
+      updateLookupSlipButtonState();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // =========================================================================
-    // ระบบ Toast และ Modal แจ้งเตือน (แทน alert() เพื่อให้ทำงานลื่นไหลทุกอุปกรณ์)
+    // ระบบตรวจสอบความครบถ้วนของข้อมูลใบสมัคร & สลิปก่อนเปิดให้กดบันทึก
+    // (ช่องใดไม่มีข้อมูลสามารถใส่เครื่องหมาย - ได้)
+    // =========================================================================
+    const REQUIRED_APPLY_FIELDS = [
+      { id: 'inp_fullName', label: 'ชื่อ-นามสกุลผู้สมัคร' },
+      { id: 'inp_age', label: 'อายุ' },
+      { id: 'inp_dob', label: 'วัน/เดือน/ปีเกิด' },
+      { id: 'inp_citizenId', label: 'เลขบัตรประชาชนผู้สมัคร' },
+      { id: 'inp_addrNo', label: 'บ้านเลขที่' },
+      { id: 'inp_addrMoo', label: 'หมู่ที่' },
+      { id: 'inp_addrRoad', label: 'ถนน' },
+      { id: 'inp_addrTambon', label: 'ตำบล' },
+      { id: 'inp_addrAmphoe', label: 'อำเภอ' },
+      { id: 'inp_addrProvince', label: 'จังหวัด' },
+      { id: 'inp_addrZip', label: 'รหัสไปรษณีย์' },
+      { id: 'inp_telHome', label: 'โทรบ้าน' },
+      { id: 'inp_mobile', label: 'มือถือผู้สมัคร' },
+      { id: 'inp_fatherName', label: 'ชื่อ-สกุล บิดา' },
+      { id: 'inp_fatherJob', label: 'อาชีพบิดา' },
+      { id: 'inp_fatherTel', label: 'เบอร์โทรบิดา' },
+      { id: 'inp_fatherId', label: 'เลขบัตรประชาชนบิดา' },
+      { id: 'inp_motherName', label: 'ชื่อ-สกุล มารดา' },
+      { id: 'inp_motherJob', label: 'อาชีพมารดา' },
+      { id: 'inp_motherTel', label: 'เบอร์โทรมารดา' },
+      { id: 'inp_motherId', label: 'เลขบัตรประชาชนมารดา' },
+      { id: 'inp_contactName', label: 'ชื่อผู้ติดต่อ/ผู้ปกครอง' },
+      { id: 'inp_contactRel', label: 'ความสัมพันธ์ผู้ติดต่อ' },
+      { id: 'inp_contactTel', label: 'โทรบ้านผู้ติดต่อ' },
+      { id: 'inp_contactMobile', label: 'มือถือผู้ปกครอง' },
+      { id: 'inp_gradSchool', label: 'ชื่อโรงเรียนเดิม' },
+      { id: 'inp_gradAmphoe', label: 'อำเภอโรงเรียนเดิม' },
+      { id: 'inp_gradProvince', label: 'จังหวัดโรงเรียนเดิม' },
+      { id: 'inp_gradDate', label: 'ว/ด/ป ที่จบ' },
+      { id: 'inp_gpa', label: 'เกรดเฉลี่ย (GPA)' }
+    ];
+
+    function validateApplicationForm() {
+      const missingFields = [];
+      const isPayNow = document.getElementById('payModeNow')?.checked;
+
+      // หากติ๊กเลือกสิทธิ์พี่-น้อง ต้องระบุชื่อพี่/น้องด้วย
+      if (document.getElementById('inp_promoSibling')?.checked) {
+        const sibVal = (document.getElementById('inp_siblingName')?.value || '').trim();
+        if (!sibVal) {
+          missingFields.push({ id: 'inp_siblingName', label: 'ชื่อพี่/น้องที่เรียนอยู่' });
+        }
+      }
+
+      // ตรวจสอบความครบถ้วนของข้อมูลทุกส่วนในข้อ 1–6 (ใส่ "-" ได้กรณีไม่มีข้อมูล)
+      REQUIRED_APPLY_FIELDS.forEach(item => {
+        const el = document.getElementById(item.id);
+        if (!el) return;
+        const val = String(el.value || '').trim();
+        if (!val) {
+          missingFields.push(item);
+        }
+      });
+
+      // กรณีเลือกจ่ายเงินทันที ต้องระบุวัน-เวลาโอน และแนบภาพสลิปก่อนกดบันทึก
+      let missingTransferTime = false;
+      let missingSlip = false;
+      if (isPayNow) {
+        const dtVal = (document.getElementById('inp_transferDateTime')?.value || '').trim();
+        if (!dtVal) missingTransferTime = true;
+        if (!applySlipBase64) missingSlip = true;
+      }
+
+      const isValid = missingFields.length === 0 && !missingTransferTime && !missingSlip;
+      return {
+        isValid,
+        isPayNow,
+        missingFields,
+        missingTransferTime,
+        missingSlip
+      };
+    }
+
+    function updateSubmitButtonState() {
+      const btn = document.getElementById('submitBtn');
+      const box = document.getElementById('applyValidationBox');
+      if (!btn || !box || isSubmittingApp) return;
+
+      const v = validateApplicationForm();
+
+      if (v.isValid) {
+        btn.disabled = false;
+        if (v.isPayNow) {
+          btn.className = 'cute-btn w-full py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-500 text-slate-950 font-extrabold text-sm';
+          btn.innerText = '✅ ยืนยันการสมัครเรียน & ส่งสลิปเข้าตรวจสอบ';
+          box.className = 'rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-3 text-xs text-emerald-900 font-bold';
+          box.innerHTML = '✅ ข้อมูลครบถ้วนและแนบสลิปเรียบร้อยแล้ว สามารถกดปุ่มยืนยันการสมัครเรียนด้านล่างได้เลยครับ';
+        } else {
+          btn.className = 'cute-btn w-full py-3.5 rounded-2xl bg-amber-300 hover:bg-amber-400 text-slate-950 font-extrabold text-sm';
+          btn.innerText = '📝 ส่งใบสมัครไว้ก่อน (มาแนบสลิปยืนยันสิทธิ์ภายหลัง)';
+          box.className = 'rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-3 text-xs text-emerald-900 font-bold';
+          box.innerHTML = '✅ กรอกข้อมูลครบทุกส่วนแล้ว สามารถกดส่งใบสมัครไว้ก่อนได้ทันทีครับ';
+        }
+        return;
+      }
+
+      // ล็อกปุ่มไม่ให้กดได้จนกว่าเงื่อนไขจะครบ
+      btn.disabled = true;
+      btn.className = 'w-full py-3.5 rounded-2xl border-2 border-slate-300 bg-slate-200 text-slate-500 font-extrabold text-sm cursor-not-allowed transition';
+
+      const issues = [];
+      if (v.missingFields.length > 0) {
+        const previewNames = v.missingFields.slice(0, 4).map(f => f.label).join(', ');
+        const moreTxt = v.missingFields.length > 4 ? ` และอีก ${v.missingFields.length - 4} ช่อง` : '';
+        issues.push(`<div>📝 <strong>ยังกรอกข้อมูลไม่ครบ (${v.missingFields.length} ช่อง):</strong> ${previewNames}${moreTxt} <span class="text-slate-600">(ช่องใดไม่มีข้อมูลให้ใส่ <strong>-</strong>)</span></div>`);
+      }
+      if (v.missingTransferTime) {
+        issues.push('<div>🕒 <strong>กรุณากรอกวัน-เวลาที่โอนเงิน</strong> (ตามสลิป)</div>');
+      }
+      if (v.missingSlip) {
+        issues.push('<div class="text-rose-700 font-extrabold">📷 เลือกชำระเงินทันที: กรุณาแนบภาพสลิปการโอนเงิน 1,000 บาทก่อน จึงจะกดบันทึกได้</div>');
+      }
+
+      if (v.isPayNow && v.missingSlip && v.missingFields.length === 0 && !v.missingTransferTime) {
+        btn.innerText = '🔒 กรุณาแนบภาพสลิป 1,000 บาทก่อนกดบันทึก';
+      } else if (v.isPayNow && v.missingSlip) {
+        btn.innerText = '🔒 กรอกข้อมูลให้ครบทุกส่วน & แนบสลิปก่อนกดบันทึก';
+      } else {
+        btn.innerText = `🔒 กรุณากรอกข้อมูลให้ครบทุกส่วนก่อนกดบันทึก (ขาดอีก ${v.missingFields.length + (v.missingTransferTime ? 1 : 0)} ช่อง)`;
+      }
+
+      box.className = 'rounded-2xl border-2 border-amber-400 bg-amber-50 p-3 text-xs text-amber-950 space-y-2';
+      box.innerHTML = `
+        <div class="space-y-1">${issues.join('')}</div>
+        <button type="button" onclick="focusFirstMissingField()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100 border border-amber-400 text-amber-950 font-extrabold text-[11px] shadow-sm transition">
+          👉 คลิกไปยังจุดที่ยังไม่ได้กรอก/แนบสลิป
+        </button>
+      `;
+    }
+
+    function focusFirstMissingField() {
+      const v = validateApplicationForm();
+      let targetEl = null;
+      let msg = '';
+
+      if (v.missingFields.length > 0) {
+        targetEl = document.getElementById(v.missingFields[0].id);
+        msg = `กรุณากรอก "${v.missingFields[0].label}" (หากไม่มีข้อมูลให้ใส่เครื่องหมาย - )`;
+      } else if (v.missingTransferTime) {
+        targetEl = document.getElementById('inp_transferDateTime');
+        msg = 'กรุณากรอกวัน-เวลาที่โอนเงินตามสลิปครับ';
+      } else if (v.missingSlip) {
+        targetEl = document.getElementById('bankTransferBox');
+        msg = 'กรุณาแนบภาพสลิปการโอนเงิน 1,000 บาทก่อนกดบันทึกครับ';
+      }
+
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (typeof targetEl.focus === 'function' && targetEl.tagName !== 'DIV') {
+          targetEl.focus();
+        }
+        targetEl.classList.add('ring-2', 'ring-rose-500', 'border-rose-500');
+        setTimeout(() => targetEl.classList.remove('ring-2', 'ring-rose-500', 'border-rose-500'), 2500);
+      }
+      if (msg) showToast(msg, '⚠️');
+    }
+
+    function updateLookupSlipButtonState() {
+      const btn = document.getElementById('lk_submitSlipBtn');
+      const box = document.getElementById('lookupValidationBox');
+      if (!btn || !box || isSubmittingLateSlip) return;
+
+      const dtVal = (document.getElementById('lk_transferDateTime')?.value || '').trim();
+      const ready = Boolean(lookupSlipBase64) && Boolean(dtVal);
+
+      if (ready) {
+        btn.disabled = false;
+        btn.className = 'cute-btn w-full py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-500 text-slate-950 font-extrabold text-sm';
+        btn.innerText = '✅ ส่งสลิปยืนยันสิทธิ์ 1,000 บาท เข้าตรวจสอบ';
+        box.className = 'rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-[11px] font-bold text-emerald-900';
+        box.innerText = '✅ แนบภาพสลิปและระบุเวลาโอนครบถ้วนแล้ว กดส่งตรวจสอบได้เลยครับ';
+      } else {
+        btn.disabled = true;
+        btn.className = 'w-full py-3.5 rounded-2xl border-2 border-slate-300 bg-slate-200 text-slate-500 font-extrabold text-sm cursor-not-allowed transition';
+        btn.innerText = !lookupSlipBase64
+          ? '🔒 กรุณาแนบภาพสลิป 1,000 บาทก่อนกดส่ง'
+          : '🔒 กรุณาระบุวัน-เวลาที่โอนเงินก่อนกดส่ง';
+        box.className = 'rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-900';
+        box.innerText = !lookupSlipBase64
+          ? '🔒 กรุณาแนบภาพสลิปการโอนเงิน 1,000 บาทก่อน จึงจะสามารถกดส่งตรวจสอบได้'
+          : '🔒 กรุณาระบุวัน-เวลาที่โอนเงินตามสลิปให้ครบถ้วนก่อนกดส่ง';
+      }
+    }
+
+    // =========================================================================
+    // ยูทิลิตี้แจ้งเตือน Toast, Modal สรุปผล, Modal โปรโมชั่น และป๊อปอัปกลุ่ม LINE โรงเรียน
     // =========================================================================
     let toastTimer = null;
     function showToast(msg, icon = '✅') {
       const box = document.getElementById('toast-box');
+      if (!box) return;
       document.getElementById('toast-icon').innerText = icon;
       document.getElementById('toast-msg').innerText = msg;
       box.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.add('hidden'), 3500);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3600);
     }
 
     function openResultModal(title, subtitle, detailsHtml, icon = '🎉', showPrint = true) {
@@ -1174,7 +1378,6 @@
       document.getElementById('result-modal').classList.add('hidden');
     }
 
-    // ข้อมูลรายละเอียดเงื่อนไขโปรโมชั่นและสิทธิพิเศษทั้ง 3 แถบ (สำหรับปุ่ม "ดูข้อมูลเพิ่มเติม" ใน E-Book และหน้าสมัคร)
     const PROMO_DETAILS = {
       early: {
         icon: '🎟️',
@@ -1246,9 +1449,9 @@
             </ul>
           </div>
           <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-300 space-y-1">
-            <div class="font-extrabold text-amber-950">⚠️ หมายเหตุสำคัญเรื่องการตรวจวุฒิฉบับจริง (ปพ.1):</div>
+            <div class="font-extrabold text-amber-950">⚠️ หมายเหตุสำคัญเรื่องการตรวจใบ ปพ.1 ฉบับจริง:</div>
             <p class="text-xs text-amber-900 leading-relaxed">
-              สิทธิ์ที่ระบบแสดงตอนสมัครออนไลน์เป็น <strong>"การคัดกรองเบื้องต้น"</strong> ตามเกรดที่ผู้สมัครกรอก วิทยาลัยฯ จะยืนยันสิทธิ์ทุนเรียนดีอย่างเป็นทางการเมื่อตรวจสอบ <strong>ใบแสดงผลการเรียนฉบับจริง (ปพ.1)</strong> ในวันรายงานตัว/มอบตัวเท่านั้น หากเกรดเฉลี่ยจริงใน ปพ.1 ต่ำกว่า 3.00 จะปรับอัตราค่าเทอมเป็นปกติ (โดยยังคงสิทธิ์ส่วนลดอื่น เช่น โควตา 30 คนแรก หรือสิทธิ์พี่-น้องไว้ให้ตามเดิมครับ)
+              สิทธิ์ที่ระบบแสดงตอนสมัครออนไลน์เป็น <strong>"การคัดกรองเบื้องต้น"</strong> ตามเกรดที่กรอก วิทยาลัยฯ จะยืนยันสิทธิ์ทุนเรียนดีอย่างเป็นทางการเมื่อตรวจสอบ <strong>ใบแสดงผลการเรียนฉบับจริง (ปพ.1)</strong> ในวันรายงานตัว/มอบตัวเท่านั้น หากเกรดเฉลี่ยจริงใน ปพ.1 ต่ำกว่า 3.00 จะปรับอัตราค่าเทอมเป็นปกติ (โดยยังคงสิทธิ์ส่วนลดอื่น เช่น โควตา 30 คนแรก หรือสิทธิ์พี่-น้องไว้ให้ตามเดิมครับ)
             </p>
           </div>
         `
@@ -1270,64 +1473,62 @@
       document.getElementById('promo-detail-modal').classList.add('hidden');
     }
 
-    // =========================================================================
-    // ป๊อปอัปเชิญเข้าร่วมกลุ่ม LINE ของโรงเรียน (แสดงหลังสมัคร+แนบสลิปเรียบร้อยเท่านั้น)
-    // =========================================================================
-    function renderLineGroupCardInModal(group) {
+    function renderLineGroupPopupCard(group) {
       if (!group || !group.lineUrl) return;
-      const schoolTitle = group.schoolName || activeLineSchoolHint || 'โรงเรียนของคุณ';
-      document.getElementById('lgm_title').innerText = `เข้าร่วมกลุ่มไลน์ของ${schoolTitle.startsWith('โรงเรียน') ? schoolTitle : 'โรงเรียน' + schoolTitle}`;
-      document.getElementById('lgm_schoolDesc').innerHTML = `กลุ่มแจ้งข่าวสารสำหรับนักเรียน <strong>${schoolTitle}</strong> (${group.team || activeGuidance.team}) เพื่อติดตามกำหนดการมอบตัวและข้อมูลเพิ่มเติม`;
-      document.getElementById('lgm_qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data=${encodeURIComponent(group.lineUrl)}`;
-      document.getElementById('lgm_groupNameBadge').innerText = group.groupName || `กลุ่ม LINE ${schoolTitle}`;
+      const schoolTxt = group.schoolName || activeLineSchoolHint || 'โรงเรียนของคุณ';
+      document.getElementById('lgm_title').innerText = `เข้าร่วมกลุ่มไลน์ของโรงเรียน ${schoolTxt}`;
+      document.getElementById('lgm_schoolDesc').innerText = `เชิญเข้าร่วมกลุ่ม LINE "${group.groupName || schoolTxt}" เพื่อรับข้อมูลข่าวสาร กำหนดการมอบตัว และสอบถามอาจารย์ประจำสาย`;
+      document.getElementById('lgm_qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=10&data=${encodeURIComponent(group.lineUrl)}`;
+      document.getElementById('lgm_groupNameBadge').innerText = `🏫 ${schoolTxt} — ${group.groupName || 'กลุ่มแนะแนว'}`;
       document.getElementById('lgm_teamBadge').innerText = `สายแนะแนว: ${group.team || activeGuidance.team}`;
-      const joinBtn = document.getElementById('lgm_joinBtn');
-      joinBtn.href = group.lineUrl;
-      joinBtn.innerHTML = `<span>💬 เข้าร่วมกลุ่ม LINE (${schoolTitle}) ทันที</span>`;
+      document.getElementById('lgm_joinBtn').href = group.lineUrl;
     }
 
-    function openLineGroupPopup(matchedGroup, fallbackGroups, schoolNameHint) {
-      activeLineSchoolHint = (schoolNameHint || '').trim();
-      const pool = (Array.isArray(fallbackGroups) && fallbackGroups.length > 0)
-        ? fallbackGroups
-        : cloudLineGroups;
-      activeTeamLineGroups = pool || [];
+    function openLineGroupPopup(matchedGroup, teamGroups, schoolHint = '') {
+      activeMatchedLineGroup = matchedGroup || null;
+      activeLineSchoolHint = schoolHint || '';
 
-      let selected = matchedGroup || preferredLineGroup || null;
-      if (!selected && activeTeamLineGroups.length >= 1) {
-        selected = activeTeamLineGroups[0];
+      const pool = [];
+      const seen = new Set();
+      const addGrp = (g) => {
+        if (!g || !g.lineUrl) return;
+        const key = g.groupId || g.lineUrl;
+        if (seen.has(key)) return;
+        seen.add(key);
+        pool.push(g);
+      };
+
+      if (matchedGroup) addGrp(matchedGroup);
+      if (Array.isArray(teamGroups)) teamGroups.forEach(addGrp);
+      if (preferredLineGroup) addGrp(preferredLineGroup);
+      if (pool.length === 0 && Array.isArray(cloudLineGroups)) {
+        cloudLineGroups.forEach(addGrp);
       }
 
-      if (!selected || !selected.lineUrl) {
-        activeMatchedLineGroup = null;
-        return false;
-      }
+      activeTeamLineGroups = pool;
+      if (pool.length === 0) return;
 
-      activeMatchedLineGroup = selected;
+      const selected = matchedGroup || preferredLineGroup || pool[0];
       const selWrap = document.getElementById('lgm_selectorWrap');
-      const selEl = document.getElementById('lgm_groupSelect');
+      const sel = document.getElementById('lgm_groupSelect');
 
-      // หากยังจับคู่ไม่ได้ตรงโรงเรียนและในสายมีหลายโรงเรียน ให้แสดง dropdown ให้เลือกโรงเรียนของตนเองได้
-      if (!matchedGroup && activeTeamLineGroups.length > 1) {
-        selWrap.classList.remove('hidden');
-        selEl.innerHTML = activeTeamLineGroups.map(g =>
-          `<option value="${g.groupId}" ${g.groupId === selected.groupId ? 'selected' : ''}>${g.schoolName} — ${g.groupName}</option>`
+      if (pool.length > 1) {
+        sel.innerHTML = pool.map(g =>
+          `<option value="${String(g.groupId || g.lineUrl).replace(/"/g, '&quot;')}">🏫 ${g.schoolName || '-'} — ${g.groupName || ''}</option>`
         ).join('');
+        sel.value = selected.groupId || selected.lineUrl;
+        selWrap.classList.remove('hidden');
       } else {
         selWrap.classList.add('hidden');
       }
 
-      renderLineGroupCardInModal(selected);
+      renderLineGroupPopupCard(selected);
       document.getElementById('line-group-modal').classList.remove('hidden');
-      return true;
     }
 
-    function selectSchoolLineGroupInPopup(groupId) {
-      const found = activeTeamLineGroups.find(g => g.groupId === groupId);
-      if (found) {
-        activeMatchedLineGroup = found;
-        renderLineGroupCardInModal(found);
-      }
+    function selectSchoolLineGroupInPopup(groupKey) {
+      const found = activeTeamLineGroups.find(g => (g.groupId || g.lineUrl) === groupKey);
+      if (found) renderLineGroupPopupCard(found);
     }
 
     function closeLineGroupPopup() {
@@ -1532,6 +1733,7 @@
             if (!document.getElementById('lk_transferDateTime').value.trim()) {
               document.getElementById('lk_transferDateTime').value = getNowThaiDateTimeStr();
             }
+            updateLookupSlipButtonState();
           }
           showToast('แนบและย่อขนาดรูปสลิปเรียบร้อยแล้ว', '📷');
         };
@@ -1552,6 +1754,7 @@
         document.getElementById('inp_lookupSlipFile').value = '';
         document.getElementById('lookupSlipPreviewWrap').classList.add('hidden');
         document.getElementById('lookupSlipUploadLabel').innerText = '📷 คลิกเลือกรูปสลิปการโอนเงิน';
+        updateLookupSlipButtonState();
       }
     }
 
@@ -1565,10 +1768,9 @@
         ? 'flex items-start gap-2.5 p-3 rounded-xl border-2 border-slate-800 bg-amber-50 cursor-pointer transition'
         : 'flex items-start gap-2.5 p-3 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer transition';
 
-      const btn = document.getElementById('submitBtn');
-      btn.innerText = isPayNow
-        ? '✅ ยืนยันการสมัครเรียน & ส่งสลิปเข้าตรวจสอบ'
-        : '📝 ส่งใบสมัครไว้ก่อน (มาแนบสลิปยืนยันสิทธิ์ภายหลัง)';
+      if (isPayNow && !document.getElementById('inp_transferDateTime').value.trim()) {
+        document.getElementById('inp_transferDateTime').value = getNowThaiDateTimeStr();
+      }
 
       syncFormToPaper();
     }
@@ -2214,7 +2416,7 @@
       // ทุนเรียนดีคัดกรองเบื้องต้น: เฉพาะระดับ ปวช. ปีที่ 1 และ GPA >= 3.00 (รอตรวจ ปพ.1 ฉบับจริงวันมอบตัว)
       const gpaRaw = document.getElementById('inp_gpa').value.trim();
       const gpaVal = parseFloat(gpaRaw);
-      const isGoodGrade = level === 'ปวช.' && !isNaN(gpaVal) && gpaVal >= 3.00;
+      const isGoodGrade = level === 'ปวช.' && !isNaN(gpaVal) && gpaVal >= 3.00 && gpaVal <= 4.00;
       document.getElementById('inp_promoGoodGrade').checked = isGoodGrade;
       const gradeBadge = document.getElementById('goodGradeAutoBadge');
       if (gradeBadge) {
@@ -2326,6 +2528,8 @@
       document.getElementById('p1_day').innerText = now.getDate();
       document.getElementById('p1_month').innerText = thMonths[now.getMonth()];
       document.getElementById('p1_year').innerText = now.getFullYear() + 543;
+
+      updateSubmitButtonState();
     }
 
     // สร้างไฟล์ HTML สะอาดสำหรับให้ Google Drive แปลงเป็น PDF 1 หน้า A4 (ไม่มี Dropdown และไม่มี QR)
@@ -2356,28 +2560,19 @@
     // ส่งใบสมัครเข้า Google Apps Script (action='submit')
     // =========================================================================
     async function submitApplication() {
+      const validation = validateApplicationForm();
+      if (!validation.isValid) {
+        focusFirstMissingField();
+        return;
+      }
+
       const fullName = document.getElementById('inp_fullName').value.trim();
       const citizenId = document.getElementById('inp_citizenId').value.trim();
       const mobile = document.getElementById('inp_mobile').value.trim();
-      const isPayNow = document.getElementById('payModeNow').checked;
-
-      if (!fullName) {
-        showToast('กรุณากรอก ชื่อ - นามสกุล ผู้สมัครก่อนกดยืนยันครับ', '⚠️');
-        document.getElementById('inp_fullName').focus();
-        return;
-      }
-      if (!citizenId && !mobile) {
-        showToast('กรุณากรอก เลขบัตรประชาชน หรือ เบอร์มือถือ เพื่อใช้ตรวจสอบสถานะใบสมัครครับ', '⚠️');
-        document.getElementById('inp_citizenId').focus();
-        return;
-      }
-      if (isPayNow && !applySlipBase64) {
-        showToast('กรุณาแนบภาพสลิปการโอนเงิน 1,000 บาท ก่อนกดยืนยันการสมัครครับ', '⚠️');
-        return;
-      }
+      const isPayNow = validation.isPayNow;
 
       const btn = document.getElementById('submitBtn');
-      const origBtnText = btn.innerText;
+      isSubmittingApp = true;
       btn.disabled = true;
       btn.innerText = isPayNow
         ? '⏳ กำลังบันทึกใบสมัคร อัปโหลดสลิป และสร้าง PDF...'
@@ -2386,7 +2581,7 @@
       const level = document.getElementById('inp_level').value;
       const baseTuition = level === 'ปวช.' ? 5500 : 11500;
       const gpaVal = parseFloat(document.getElementById('inp_gpa').value);
-      const promoGoodGrade = level === 'ปวช.' && !isNaN(gpaVal) && gpaVal >= 3.00;
+      const promoGoodGrade = level === 'ปวช.' && !isNaN(gpaVal) && gpaVal >= 3.00 && gpaVal <= 4.00;
       const chosenReceiver = document.getElementById('inp_receiverTeacher')?.value || document.getElementById('paper_receiverTeacher')?.value || '';
       const teamTeachersList = getGuidanceTeachersList();
       const matchedTeacherObj = teamTeachersList.find(t => t.name === chosenReceiver);
@@ -2518,8 +2713,8 @@
       } catch (err) {
         showToast('ไม่สามารถเชื่อมต่อฐานข้อมูลได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่ครับ', '❌');
       } finally {
-        btn.disabled = false;
-        btn.innerText = origBtnText;
+        isSubmittingApp = false;
+        updateSubmitButtonState();
       }
     }
 
@@ -2678,17 +2873,25 @@
       } else if (lkLineWrap) {
         lkLineWrap.classList.add('hidden');
       }
+
+      updateLookupSlipButtonState();
     }
 
     async function submitLateSlip() {
       if (!currentLookupApplicant) return;
+      const dtVal = (document.getElementById('lk_transferDateTime')?.value || '').trim();
       if (!lookupSlipBase64) {
         showToast('กรุณาเลือกรูปภาพสลิปการโอนเงิน 1,000 บาทก่อนกดส่งครับ', '⚠️');
         return;
       }
+      if (!dtVal) {
+        showToast('กรุณาระบุวัน-เวลาที่โอนเงินตามสลิปก่อนกดส่งครับ', '⚠️');
+        document.getElementById('lk_transferDateTime')?.focus();
+        return;
+      }
 
       const btn = document.getElementById('lk_submitSlipBtn');
-      const origText = btn.innerText;
+      isSubmittingLateSlip = true;
       btn.disabled = true;
       btn.innerText = '⏳ กำลังอัปโหลดสลิปเข้าสู่ใบสมัครเดิม...';
 
@@ -2741,8 +2944,8 @@
       } catch (err) {
         showToast('เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้งครับ', '❌');
       } finally {
-        btn.disabled = false;
-        btn.innerText = origText;
+        isSubmittingLateSlip = false;
+        updateLookupSlipButtonState();
       }
     }
 
