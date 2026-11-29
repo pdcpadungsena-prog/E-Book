@@ -169,51 +169,68 @@
     }
   </style>
   <script>
-    // กำหนดภาพโลโก้และภาพหน้าปกสำรองล่วงหน้าใน <head> เพื่อป้องกัน ReferenceError จาก onerror ของ <img>
-    function createFallbackLogoPng() {
-      try {
-        const c = document.createElement('canvas');
-        c.width = 200; c.height = 200;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(100, 100, 94, 0, Math.PI * 2); ctx.fill();
-        ctx.lineWidth = 6; ctx.strokeStyle = '#4a7c9b'; ctx.stroke();
-        ctx.beginPath(); ctx.arc(100, 100, 66, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.stroke();
-        ctx.fillStyle = '#db2777';
-        ctx.font = 'bold 20px Sarabun, sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('ผดุงเสนา', 100, 100);
-        return c.toDataURL('image/png');
-      } catch (e) {
-        return "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="#fff" stroke="#4a7c9b" stroke-width="6"/><text x="100" y="108" text-anchor="middle" font-size="24" font-weight="bold" fill="#db2777">ผดุงเสนา</text></svg>');
+    // กำหนดภาพโลโก้และภาพหน้าปกสำรองล่วงหน้าใน <head> เพื่อป้องกัน ReferenceError และภาพเสีย
+    (function initIndexFallbackAssets() {
+      function createFallbackLogoPng() {
+        try {
+          var c = document.createElement('canvas');
+          c.width = 200; c.height = 200;
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(100, 100, 94, 0, Math.PI * 2); ctx.fill();
+          ctx.lineWidth = 6; ctx.strokeStyle = '#4a7c9b'; ctx.stroke();
+          ctx.beginPath(); ctx.arc(100, 100, 66, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.stroke();
+          ctx.fillStyle = '#db2777';
+          ctx.font = 'bold 20px Sarabun, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('ผดุงเสนา', 100, 100);
+          return c.toDataURL('image/png');
+        } catch (e) {
+          return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="#fff" stroke="#4a7c9b" stroke-width="6"/><text x="100" y="108" text-anchor="middle" font-size="24" font-weight="bold" fill="#db2777">ผดุงเสนา</text></svg>');
+        }
       }
-    }
-    var FALLBACK_LOGO_PNG = window.FALLBACK_LOGO_PNG = createFallbackLogoPng();
 
-    var FALLBACK_COVER_SVG = window.FALLBACK_COVER_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280">
-        <defs>
-          <linearGradient id="sky" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#e0f2fe"/><stop offset="50%" stop-color="#fce7f3"/><stop offset="100%" stop-color="#fef3c7"/>
-          </linearGradient>
-        </defs>
-        <rect width="480" height="280" rx="18" fill="url(#sky)"/>
-        <circle cx="75" cy="60" r="24" fill="#fde047" stroke="#1e293b" stroke-width="3"/>
-        <rect x="110" y="85" width="260" height="150" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
-        <polygon points="95,85 240,32 385,85" fill="#f472b6" stroke="#1e293b" stroke-width="3.5"/>
-        <rect x="210" y="165" width="60" height="70" rx="6" fill="#fde047" stroke="#1e293b" stroke-width="3"/>
-        <rect x="135" y="108" width="42" height="34" rx="5" fill="#bae6fd" stroke="#1e293b" stroke-width="2.5"/>
-        <rect x="195" y="108" width="42" height="34" rx="5" fill="#bae6fd" stroke="#1e293b" stroke-width="2.5"/>
-        <rect x="255" y="108" width="42" height="34" rx="5" fill="#bae6fd" stroke="#1e293b" stroke-width="2.5"/>
-        <rect x="308" y="108" width="42" height="34" rx="5" fill="#bae6fd" stroke="#1e293b" stroke-width="2.5"/>
-        <circle cx="70" cy="195" r="28" fill="#86efac" stroke="#1e293b" stroke-width="3"/>
-        <line x1="70" y1="223" x2="70" y2="250" stroke="#1e293b" stroke-width="4"/>
-        <circle cx="415" cy="195" r="28" fill="#86efac" stroke="#1e293b" stroke-width="3"/>
-        <line x1="415" y1="223" x2="415" y2="250" stroke="#1e293b" stroke-width="4"/>
-        <rect x="120" y="242" width="240" height="24" rx="12" fill="#1e293b"/>
-        <text x="240" y="258" text-anchor="middle" font-family="Prompt, sans-serif" font-size="11.5" font-weight="bold" fill="#fde047">วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</text>
-      </svg>
-    `);
+      window.FALLBACK_LOGO_PNG = createFallbackLogoPng();
+      window.FALLBACK_COVER_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280">' +
+        '<defs><linearGradient id="sky" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="50%" stop-color="#fce7f3"/><stop offset="100%" stop-color="#fef3c7"/></linearGradient></defs>' +
+        '<rect width="480" height="280" rx="18" fill="url(#sky)"/>' +
+        '<circle cx="75" cy="60" r="24" fill="#fde047" stroke="#1e293b" stroke-width="3"/>' +
+        '<rect x="110" y="85" width="260" height="150" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>' +
+        '<polygon points="95,85 240,32 385,85" fill="#f472b6" stroke="#1e293b" stroke-width="3.5"/>' +
+        '<rect x="210" y="165" width="60" height="70" rx="6" fill="#fde047" stroke="#1e293b" stroke-width="3"/>' +
+        '<rect x="135" y="108" width="42" height="34" rx="5" fill="#bae6fd" stroke="#1e293b" stroke-width="2.5"/>' +
+        '<rect x="195" y="108" width="42" height="34" rx="5" fill="#bae6fd" stroke="#1e293b" stroke-width="2.5"/>' +
+        '<rect x="255" y="108" width="42" height="34" rx="5" fill="#bae6fd" stroke="#1e293b" stroke-width="2.5"/>' +
+        '<rect x="308" y="108" width="42" height="34" rx="5" fill="#bae6fd" stroke="#1e293b" stroke-width="2.5"/>' +
+        '<circle cx="70" cy="195" r="28" fill="#86efac" stroke="#1e293b" stroke-width="3"/>' +
+        '<line x1="70" y1="223" x2="70" y2="250" stroke="#1e293b" stroke-width="4"/>' +
+        '<circle cx="415" cy="195" r="28" fill="#86efac" stroke="#1e293b" stroke-width="3"/>' +
+        '<line x1="415" y1="223" x2="415" y2="250" stroke="#1e293b" stroke-width="4"/>' +
+        '<rect x="120" y="242" width="240" height="24" rx="12" fill="#1e293b"/>' +
+        '<text x="240" y="258" text-anchor="middle" font-family="Prompt, sans-serif" font-size="11.5" font-weight="bold" fill="#fde047">วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</text>' +
+        '</svg>'
+      );
+
+      window.applyFallbackToImage = function(img) {
+        if (!img || img.tagName !== 'IMG' || img.dataset.fallbackApplied === '1') return;
+        var kind = img.dataset.fallback || (img.classList.contains('college-logo') ? 'logo' : '');
+        if (kind === 'logo') {
+          img.dataset.fallbackApplied = '1';
+          img.src = window.FALLBACK_LOGO_PNG;
+        } else if (kind === 'cover') {
+          img.dataset.fallbackApplied = '1';
+          img.src = window.FALLBACK_COVER_SVG;
+        }
+      };
+
+      document.addEventListener('error', function(evt) {
+        var target = evt && evt.target;
+        if (target && target.tagName === 'IMG') {
+          window.applyFallbackToImage(target);
+        }
+      }, true);
+    })();
   </script>
 </head>
 <body class="min-h-screen pb-16">
@@ -324,7 +341,7 @@
   <header class="no-print sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-2 border-slate-800 shadow-sm">
     <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 cursor-pointer" onclick="showEbookView()">
-        <img src="icon.png" alt="โลโก้วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ" class="college-logo w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-amber-50 p-1 border-2 border-slate-800 object-contain shrink-0" onerror="this.onerror=null;if(window.FALLBACK_LOGO_PNG)this.src=window.FALLBACK_LOGO_PNG;" />
+        <img src="icon.png" data-fallback="logo" alt="โลโก้วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ" class="college-logo w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-amber-50 p-1 border-2 border-slate-800 object-contain shrink-0" />
         <div>
           <div class="flex flex-wrap items-center gap-1">
             <span class="bg-amber-200 text-slate-900 border border-slate-800 text-[10px] font-bold px-2 py-0.5 rounded-full">ปีการศึกษา 2570</span>
@@ -341,13 +358,13 @@
           <strong id="headerQuotaText" class="text-rose-600 font-bold">เหลือ 30/30</strong>
         </div>
 
-        <button id="btnBackToEbook" onclick="showEbookView()" class="hidden cute-btn px-3 py-1.5 rounded-xl bg-white text-slate-800 text-xs font-bold">
+        <button type="button" id="btnBackToEbook" onclick="showEbookView()" class="hidden cute-btn px-3 py-1.5 rounded-xl bg-white text-slate-800 text-xs font-bold">
           📖 คู่มือ E-Book
         </button>
-        <button id="btnOpenLookup" onclick="showLookupView()" class="cute-btn px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-emerald-200 hover:bg-emerald-300 text-slate-900 text-xs font-bold flex items-center gap-1">
+        <button type="button" id="btnOpenLookup" onclick="showLookupView()" class="cute-btn px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-emerald-200 hover:bg-emerald-300 text-slate-900 text-xs font-bold flex items-center gap-1">
           <span>🔎 ตรวจสถานะ/แนบสลิป</span>
         </button>
-        <button id="btnOpenApply" onclick="showApplyView()" class="cute-btn px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-amber-300 hover:bg-amber-400 text-slate-900 text-xs sm:text-sm font-extrabold flex items-center gap-1">
+        <button type="button" id="btnOpenApply" onclick="showApplyView()" class="cute-btn px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-amber-300 hover:bg-amber-400 text-slate-900 text-xs sm:text-sm font-extrabold flex items-center gap-1">
           <span>📝 สมัครเรียน</span>
         </button>
       </div>
@@ -369,9 +386,9 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="ebookPageDots"></div>
         <div class="flex items-center justify-between sm:justify-end gap-1.5 bg-white px-3 py-1.5 rounded-full border-2 border-slate-800 shadow-sm shrink-0">
-          <button onclick="prevEbookPage()" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-amber-100 text-xs font-bold active:scale-95">◀ หน้าก่อน</button>
+          <button type="button" onclick="prevEbookPage()" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-amber-100 text-xs font-bold active:scale-95">◀ หน้าก่อน</button>
           <span id="ebookPageIndicator" class="text-xs font-extrabold text-slate-900 px-2">คู่หน้าที่ 1 / 8</span>
-          <button onclick="nextEbookPage()" class="px-3 py-1 rounded-full bg-amber-300 hover:bg-amber-400 text-slate-900 text-xs font-bold active:scale-95">หน้าถัดไป ▶</button>
+          <button type="button" onclick="nextEbookPage()" class="px-3 py-1 rounded-full bg-amber-300 hover:bg-amber-400 text-slate-900 text-xs font-bold active:scale-95">หน้าถัดไป ▶</button>
         </div>
       </div>
 
@@ -387,25 +404,25 @@
             </div>
 
             <div class="lg:hidden bg-amber-50 border-t border-stone-300 px-3 py-2.5 flex items-center justify-between gap-2">
-              <button onclick="prevEbookPage()" class="flex-1 py-2 rounded-xl bg-white border-2 border-slate-800 text-xs font-bold active:bg-slate-100">◀ พลิกหน้าก่อน</button>
-              <button onclick="nextEbookPage()" class="flex-1 py-2 rounded-xl bg-amber-300 border-2 border-slate-800 text-xs font-extrabold active:bg-amber-400">พลิกหน้าถัดไป ▶</button>
+              <button type="button" onclick="prevEbookPage()" class="flex-1 py-2 rounded-xl bg-white border-2 border-slate-800 text-xs font-bold active:bg-slate-100">◀ พลิกหน้าก่อน</button>
+              <button type="button" onclick="nextEbookPage()" class="flex-1 py-2 rounded-xl bg-amber-300 border-2 border-slate-800 text-xs font-extrabold active:bg-amber-400">พลิกหน้าถัดไป ▶</button>
             </div>
 
             <div class="bg-slate-900 text-white px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t-2 border-slate-800 rounded-b-[15px] relative z-30">
               <div class="flex items-center gap-3">
-                <img src="icon.png" alt="โลโก้วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ" class="college-logo w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white p-0.5 object-contain shrink-0 border border-amber-300" onerror="this.onerror=null;if(window.FALLBACK_LOGO_PNG)this.src=window.FALLBACK_LOGO_PNG;" />
+                <img src="icon.png" data-fallback="logo" alt="โลโก้วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ" class="college-logo w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white p-0.5 object-contain shrink-0 border border-amber-300" />
                 <div class="leading-snug">
                   <div class="font-bold text-xs sm:text-base text-amber-300">วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</div>
                   <div class="text-[11px] sm:text-xs text-slate-300 font-medium">Padung Business Administration Technology College of Sena</div>
                 </div>
               </div>
               <div class="flex items-center gap-2 w-full sm:w-auto flex-wrap">
-                <button onclick="prevEbookPage()" class="hidden sm:inline-block px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold">◀ พลิกกลับ</button>
-                <button onclick="nextEbookPage()" class="hidden sm:inline-block px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold">พลิกถัดไป ▶</button>
-                <button onclick="showLookupView()" class="flex-1 sm:flex-none py-2.5 px-3.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs text-center">
+                <button type="button" onclick="prevEbookPage()" class="hidden sm:inline-block px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold">◀ พลิกกลับ</button>
+                <button type="button" onclick="nextEbookPage()" class="hidden sm:inline-block px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold">พลิกถัดไป ▶</button>
+                <button type="button" onclick="showLookupView()" class="flex-1 sm:flex-none py-2.5 px-3.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs text-center">
                   🔎 ตรวจสถานะ/แนบสลิป
                 </button>
-                <button onclick="showApplyView()" class="flex-1 sm:flex-none py-2.5 px-5 rounded-xl bg-amber-300 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-md text-center">
+                <button type="button" onclick="showApplyView()" class="flex-1 sm:flex-none py-2.5 px-5 rounded-xl bg-amber-300 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-md text-center">
                   📝 สมัครเรียนออนไลน์
                 </button>
               </div>
@@ -428,8 +445,8 @@
           </div>
         </div>
         <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-          <button onclick="showEbookView()" class="cute-btn px-3 py-2 rounded-xl bg-white text-slate-800 text-xs font-bold">📖 กลับหน้าคู่มือ</button>
-          <button onclick="window.print()" class="cute-btn px-3.5 py-2 rounded-xl bg-sky-300 text-slate-900 text-xs font-bold">🖨️ พิมพ์ / บันทึก PDF</button>
+          <button type="button" onclick="showEbookView()" class="cute-btn px-3 py-2 rounded-xl bg-white text-slate-800 text-xs font-bold">📖 กลับหน้าคู่มือ</button>
+          <button type="button" onclick="window.print()" class="cute-btn px-3.5 py-2 rounded-xl bg-sky-300 text-slate-900 text-xs font-bold">🖨️ พิมพ์ / บันทึก PDF</button>
         </div>
       </div>
 
@@ -445,6 +462,8 @@
               <div class="text-[10px] font-bold text-rose-700">ลำดับใบสมัครถัดไป</div>
               <div id="formQueueBadge" class="font-extrabold text-base text-rose-600">คนที่ #1</div>
             </div>
+          </div>
+
           <!-- ล็อกสายอาจารย์แนะแนวตามลิงก์ 100% (รองรับแสดงอาจารย์ประจำสายมากกว่า 1 ท่าน) -->
           <div class="bg-sky-50 border-2 border-sky-400 rounded-2xl p-3.5 space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -611,6 +630,11 @@
             </div>
             <div class="flex flex-wrap gap-3 text-xs pt-1">
               <label class="flex items-center gap-1"><input type="checkbox" id="inp_docTranscript" checked onchange="syncFormToPaper()" /> ใบแสดงผลการศึกษา</label>
+              <label class="flex items-center gap-1"><input type="checkbox" id="inp_docHouse" checked onchange="syncFormToPaper()" /> ทะเบียนบ้าน/บัตร ปชช.</label>
+              <input type="text" id="inp_docOther" oninput="syncFormToPaper()" placeholder="อื่นๆ (ระบุ)" class="border rounded-xl px-2.5 py-1.5 text-xs flex-1" />
+            </div>
+          </div>
+
           <!-- กระดานเซ็นชื่อออนไลน์ & เลือกอาจารย์ผู้รับสมัคร (ผู้เซ็น) -->
           <div class="space-y-2.5 border-t pt-3">
             <div class="flex items-center justify-between">
@@ -640,7 +664,7 @@
                 <input type="radio" name="payMode" id="payModeNow" value="pay_now" checked onchange="togglePaymentMode()" class="mt-0.5 w-4 h-4 accent-emerald-600" />
                 <div class="text-xs">
                   <div class="font-extrabold text-emerald-950">✅ โอนเงินยืนยันสิทธิ์ทันที (1,000 บาท) + แนบสลิป</div>
-                  <div class="text-[11px] text-slate-600">เจ้าหน้าที่จะตรวจสอบและอนุมัติเพื่อรับสิทธิ์โควตา 30 คนแรก (ลดค่าเทอม 1,000 บาท)</div>
+                  <div class="text-[11px] text-slate-600">เจ้าหน้าที่จะตรวจสอบและอนุมัติเพื่อรับสิทธิ์โควตา 30 คนแรก (ลดค่าเทอม 1,000 บาท) พร้อมรับลิงก์/QR เข้ากลุ่ม LINE ของโรงเรียน</div>
                 </div>
               </label>
 
@@ -710,23 +734,23 @@
 
           <!-- ปุ่มกดยืนยันการสมัคร -->
           <div class="pt-2 border-t space-y-2.5">
-            <button id="submitBtn" onclick="submitApplication()" class="cute-btn w-full py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-500 text-slate-950 font-extrabold text-sm">
+            <button type="button" id="submitBtn" onclick="submitApplication()" class="cute-btn w-full py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-500 text-slate-950 font-extrabold text-sm">
               ✅ ยืนยันการสมัครเรียน & ส่งสลิปเข้าตรวจสอบ
             </button>
-            <button onclick="window.print()" class="cute-btn w-full py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-900 font-bold text-xs">
+            <button type="button" onclick="window.print()" class="cute-btn w-full py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-900 font-bold text-xs">
               🖨️ พิมพ์ใบสมัคร / บันทึกเป็น PDF ลงเครื่อง (1 หน้า A4)
             </button>
           </div>
         </div>
 
-        <!-- คอลัมน์ขวา: กระดาษใบสมัคร A4 (TH Sarabun PSK 1 หน้าสมดุล) -->
+        <!-- คอลัมน์ขวา: กระดาษใบสมัคร A4 (TH Sarabun PSK 1 หน้าสมดุล • ไม่มี QR Code บนกระดาษ) -->
         <div class="lg:col-span-7">
           <div class="no-print text-center text-xs text-slate-600 mb-2 lg:hidden">
             🔍 ตัวอย่างใบสมัครขนาด A4 (ย่อพอดีหน้าจอมือถืออัตโนมัติ)
           </div>
           <div id="a4PreviewShell" class="a4-responsive-shell">
             <div id="applicationPaper" class="a4-paper">
-              
+
               <div style="border: 1.5px solid #000; padding: 2.5px 8px; margin-bottom: 3px; background: #f8fafc; font-size: 11.5pt;">
                 <table style="width: 100%; border-collapse: collapse;">
                   <tr>
@@ -759,7 +783,7 @@
                     </div>
                   </td>
                   <td style="width: 22%; vertical-align: top; text-align: center; padding-top: 0px;">
-                    <img src="icon.png" alt="โลโก้วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ" class="college-logo" style="width: 68px; height: 68px; object-fit: contain;" onerror="this.onerror=null;if(window.FALLBACK_LOGO_PNG)this.src=window.FALLBACK_LOGO_PNG;" />
+                    <img src="icon.png" data-fallback="logo" alt="โลโก้วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ" class="college-logo" style="width: 68px; height: 68px; object-fit: contain;" />
                   </td>
                   <td style="width: 30%; vertical-align: top; text-align: right;">
                     <div style="font-size: 13.5pt; margin-bottom: 2px;">
@@ -937,7 +961,7 @@
             <p class="text-xs text-slate-600">สำหรับผู้ที่ส่งใบสมัครไว้แล้ว ต้องการตรวจสอบผลการอนุมัติโควตา 30 คนแรก หรือส่งสลิปโอนเงิน 1,000 บาท</p>
           </div>
         </div>
-        <button onclick="showEbookView()" class="cute-btn px-3.5 py-2 rounded-xl bg-white text-slate-800 text-xs font-bold">
+        <button type="button" onclick="showEbookView()" class="cute-btn px-3.5 py-2 rounded-xl bg-white text-slate-800 text-xs font-bold">
           📖 กลับหน้าคู่มือ
         </button>
       </div>
@@ -949,7 +973,7 @@
         </label>
         <div class="flex flex-col sm:flex-row gap-2">
           <input type="text" id="lookupQueryInput" onkeydown="if(event.key==='Enter') searchExistingApplication()" placeholder="เช่น 1149900123456 หรือ 0891234567 หรือ 70-001" class="flex-1 border-2 border-slate-300 focus:border-emerald-600 outline-none rounded-xl px-4 py-2.5 text-sm font-mono font-semibold" />
-          <button id="lookupSearchBtn" onclick="searchExistingApplication()" class="cute-btn px-6 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-500 text-slate-950 font-extrabold text-sm shrink-0">
+          <button type="button" id="lookupSearchBtn" onclick="searchExistingApplication()" class="cute-btn px-6 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-500 text-slate-950 font-extrabold text-sm shrink-0">
             🔍 ค้นหาใบสมัคร
           </button>
         </div>
@@ -1020,7 +1044,7 @@
             </div>
           </div>
 
-          <button id="lk_submitSlipBtn" onclick="submitLateSlip()" class="cute-btn w-full py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-500 text-slate-950 font-extrabold text-sm">
+          <button type="button" id="lk_submitSlipBtn" onclick="submitLateSlip()" class="cute-btn w-full py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-500 text-slate-950 font-extrabold text-sm">
             ✅ ส่งสลิปยืนยันสิทธิ์ 1,000 บาท เข้าตรวจสอบ
           </button>
         </div>
@@ -1028,7 +1052,7 @@
         <!-- ลิงก์ดูสลิปเดิมกรณีแนบไปแล้ว -->
         <div id="lk_existingSlipLinkWrap" class="hidden pt-2 border-t flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="text-slate-600 font-semibold">หลักฐานสลิปที่บันทึกไว้ในระบบ:</span>
-          <a id="lk_existingSlipLink" href="#" target="_blank" class="px-3.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold border border-sky-300">
+          <a id="lk_existingSlipLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold border border-sky-300">
             🧾 เปิดดูภาพสลิปที่ส่งไว้
           </a>
         </div>
@@ -1061,6 +1085,7 @@
       nextQueueNo: 1,
       approvedQuotaCount: 0,
       remainingQuota: MAX_EARLY_BIRD,
+      reserveCount: 0,
       pendingSlipCount: 0,
       unpaidCount: 0
     };
@@ -1086,6 +1111,42 @@
       urlTeachers: [],
       fromUrl: false
     };
+
+    // =========================================================================
+    // ระบบสลับหน้าจอหลัก 3 มุมมอง (E-Book / สมัครเรียน / ตรวจสถานะ & แนบสลิป)
+    // =========================================================================
+    function showEbookView() {
+      document.getElementById('view-ebook').classList.remove('hidden');
+      document.getElementById('view-apply').classList.add('hidden');
+      document.getElementById('view-lookup').classList.add('hidden');
+      document.getElementById('btnBackToEbook').classList.add('hidden');
+      renderEbook();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showApplyView() {
+      document.getElementById('view-ebook').classList.add('hidden');
+      document.getElementById('view-apply').classList.remove('hidden');
+      document.getElementById('view-lookup').classList.add('hidden');
+      document.getElementById('btnBackToEbook').classList.remove('hidden');
+      if (!document.getElementById('inp_transferDateTime').value.trim()) {
+        document.getElementById('inp_transferDateTime').value = getNowThaiDateTimeStr();
+      }
+      syncFormToPaper();
+      setTimeout(scaleA4ForMobile, 60);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showLookupView() {
+      document.getElementById('view-ebook').classList.add('hidden');
+      document.getElementById('view-apply').classList.add('hidden');
+      document.getElementById('view-lookup').classList.remove('hidden');
+      document.getElementById('btnBackToEbook').classList.remove('hidden');
+      if (!document.getElementById('lk_transferDateTime').value.trim()) {
+        document.getElementById('lk_transferDateTime').value = getNowThaiDateTimeStr();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
     // =========================================================================
     // ระบบ Toast และ Modal แจ้งเตือน (แทน alert() เพื่อให้ทำงานลื่นไหลทุกอุปกรณ์)
@@ -1233,9 +1294,7 @@
       activeTeamLineGroups = pool || [];
 
       let selected = matchedGroup || preferredLineGroup || null;
-      if (!selected && activeTeamLineGroups.length === 1) {
-        selected = activeTeamLineGroups[0];
-      } else if (!selected && activeTeamLineGroups.length > 1) {
+      if (!selected && activeTeamLineGroups.length >= 1) {
         selected = activeTeamLineGroups[0];
       }
 
@@ -1307,7 +1366,7 @@
       if (Array.isArray(cloudTeamTeachers) && cloudTeamTeachers.length > 0) {
         cloudTeamTeachers.forEach(t => addItem(t.name, t.phone, t.team));
       }
-      // 2) รวมรายชื่ออาจารย์ที่แนบมากับลิงก์ URL (รองรับหลายคนคั่นด้วย , หรือ /)
+      // 2) รวมรายชื่ออาจารย์ที่แนบมากับลิงก์ URL (รองรับหลายคนคั่นด้วย , หรือ ;)
       if (Array.isArray(activeGuidance.urlTeachers) && activeGuidance.urlTeachers.length > 0) {
         activeGuidance.urlTeachers.forEach(t => addItem(t.name, t.phone, activeGuidance.team));
       } else if (activeGuidance.teacher && activeGuidance.teacher !== 'ฝ่ายแนะแนวรับสมัคร') {
@@ -1553,6 +1612,7 @@
       if (lgParam) {
         activeGuidance.lineGroupId = lgParam.trim();
       }
+
       updateGuidanceBanners();
       populateReceiverTeacherDropdowns();
 
@@ -1579,36 +1639,8 @@
       if (lockedTel) lockedTel.innerHTML = buildTeachersContactHtml(false);
     }
 
-      if (teamParam || teacherParam) {
-        activeGuidance.team = teamParam || 'สายแนะแนวสัญจร';
-        activeGuidance.teacher = teacherParam || teamParam || 'อาจารย์แนะแนว';
-        activeGuidance.tel = telParam || 'ติดต่ออาจารย์ผู้แนะแนว';
-        activeGuidance.fromUrl = true;
-      }
-      updateGuidanceBanners();
-
-      // รองรับลิงก์แนบสลิปเฉพาะบุคคลที่อาจารย์ส่งจากหน้า teacher.html หรือ admin.html (?lookup=70-001 หรือ ?slip=70-001)
-      const directLookup = params.get('lookup') || params.get('slip');
-      if (directLookup) {
-        showLookupView();
-        document.getElementById('lookupQueryInput').value = directLookup;
-        setTimeout(() => searchExistingApplication(), 300);
-      }
-    }
-
-    function updateGuidanceBanners() {
-      const label = activeGuidance.teacher && activeGuidance.teacher !== 'ฝ่ายแนะแนวรับสมัคร'
-        ? `${activeGuidance.team} (${activeGuidance.teacher})`
-        : activeGuidance.team;
-      document.getElementById('headerTeamBadge').innerText = label;
-      document.getElementById('mobileTeamBanner').innerText = `📍 แนะแนวโดย: ${label}`;
-      const lockedDisp = document.getElementById('lockedGuidanceDisplay');
-      const lockedTel = document.getElementById('lockedGuidanceTel');
-      if (lockedDisp) lockedDisp.innerText = label;
-      if (lockedTel) lockedTel.innerText = `📞 เบอร์ติดต่อสายแนะแนว: ${activeGuidance.tel}`;
-    }
-
     function autoConvertLocalIcon() {
+      if (window.location.protocol === 'blob:') return;
       const img = new Image();
       img.crossOrigin = 'Anonymous';
       img.onload = function() {
@@ -1716,7 +1748,11 @@
     // =========================================================================
     let currentEbookPage = 0;
     let isFlipping = false;
-    const getLogoSrc = () => customLogoData || 'icon.png';
+    const getLogoSrc = () => {
+      if (customLogoData) return customLogoData;
+      return window.location.protocol === 'blob:' ? window.FALLBACK_LOGO_PNG : 'icon.png';
+    };
+    const getCoverSrc = () => window.location.protocol === 'blob:' ? window.FALLBACK_COVER_SVG : 'cover.jpg';
 
     function buildLeftPageHtml(leftChapterTag, leftHtml, spreadIndex) {
       const leftPageNum = spreadIndex * 2 + 1;
@@ -1767,7 +1803,7 @@
               <span>✨ คู่มือแนะแนวการศึกษาต่อ ปีการศึกษา 2570</span>
             </div>
             <div class="flex items-center justify-center gap-3">
-              <img src="${getLogoSrc()}" alt="โลโก้วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ" class="college-logo w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white border-2 border-slate-800 p-1 shadow object-contain shrink-0" onerror="this.onerror=null;if(window.FALLBACK_LOGO_PNG)this.src=window.FALLBACK_LOGO_PNG;" />
+              <img src="${getLogoSrc()}" data-fallback="logo" alt="โลโก้วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ" class="college-logo w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white border-2 border-slate-800 p-1 shadow object-contain shrink-0" />
               <div class="text-left">
                 <h2 class="text-sm sm:text-lg font-extrabold text-slate-900 leading-snug">วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</h2>
                 <p class="text-[10px] sm:text-[11px] font-semibold text-slate-500">Padung Business Administration Technology College of Sena</p>
@@ -1775,7 +1811,7 @@
               </div>
             </div>
             <div class="sketch-box bg-white p-2 overflow-hidden">
-              <img src="cover.jpg" alt="ภาพหน้าปกวิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ" class="w-full h-48 sm:h-56 object-cover rounded-xl border border-slate-200" onerror="this.onerror=null;if(window.FALLBACK_COVER_SVG)this.src=window.FALLBACK_COVER_SVG;" />
+              <img src="${getCoverSrc()}" data-fallback="cover" alt="ภาพหน้าปกวิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ" class="w-full h-48 sm:h-56 object-cover rounded-xl border border-slate-200" />
             </div>
             <div class="bg-sky-50 border-2 border-slate-800 rounded-2xl px-3.5 py-2.5 text-xs text-left space-y-1.5">
               <div class="font-extrabold text-slate-900">🧭 สายแนะแนว: <strong class="text-sky-800">${activeGuidance.team}</strong></div>
@@ -2039,22 +2075,25 @@
         `,
         getRight: () => {
           const remain = Math.max(0, MAX_EARLY_BIRD - (cloudStats.approvedQuotaCount || 0));
+          const reserveCount = cloudStats.reserveCount || 0;
           return `
             <div class="space-y-3 flex flex-col justify-center h-full">
               <div class="sketch-box bg-gradient-to-br from-amber-100 via-pink-100 to-sky-100 p-5 text-center space-y-3.5">
-                <img src="${getLogoSrc()}" alt="โลโก้วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ" class="college-logo w-20 h-20 mx-auto rounded-full bg-white p-1 border-2 border-slate-800 object-contain" onerror="this.onerror=null;if(window.FALLBACK_LOGO_PNG)this.src=window.FALLBACK_LOGO_PNG;" />
+                <img src="${getLogoSrc()}" data-fallback="logo" alt="โลโก้วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ" class="college-logo w-20 h-20 mx-auto rounded-full bg-white p-1 border-2 border-slate-800 object-contain" />
                 <div>
                   <span class="bg-rose-600 text-white text-[11px] font-extrabold px-3 py-0.5 rounded-full">ADMISSION 2570</span>
                   <h3 class="text-lg font-extrabold text-slate-900 mt-2">พร้อมสมัครเรียนปีการศึกษา 2570 แล้วหรือยัง?</h3>
                   <p class="text-xs text-slate-700 mt-1">
-                    โควตา 30 คนแรก (ลด 1,000 บาท) คงเหลือ <strong class="text-rose-600">${remain} สิทธิ์</strong><br/>
+                    ${remain > 0
+                      ? `โควตา 30 คนแรก (ลด 1,000 บาท) คงเหลือ <strong class="text-rose-600">${remain} สิทธิ์</strong>`
+                      : `โควตา 30 คนแรกครบแล้ว — เปิดรับ <strong class="text-amber-800">สิทธิ์สำรอง (${reserveCount} คน)</strong>`}<br/>
                     (อนุมัติสิทธิ์ตามลำดับการตรวจสลิปชำระเงิน 1,000 บาท)
                   </p>
                 </div>
-                <button onclick="showApplyView()" class="cute-btn w-full py-3.5 rounded-2xl bg-amber-300 hover:bg-amber-400 text-slate-950 font-extrabold text-sm">
+                <button type="button" onclick="showApplyView()" class="cute-btn w-full py-3.5 rounded-2xl bg-amber-300 hover:bg-amber-400 text-slate-950 font-extrabold text-sm">
                   📝 คลิกเปิดใบสมัครเรียนออนไลน์ทันที
                 </button>
-                <button onclick="showLookupView()" class="cute-btn w-full py-2.5 rounded-2xl bg-emerald-200 hover:bg-emerald-300 text-slate-950 font-bold text-xs">
+                <button type="button" onclick="showLookupView()" class="cute-btn w-full py-2.5 rounded-2xl bg-emerald-200 hover:bg-emerald-300 text-slate-950 font-bold text-xs">
                   🔎 สมัครไว้แล้ว? คลิกตรวจสถานะ / แนบสลิปย้อนหลัง
                 </button>
               </div>
@@ -2072,7 +2111,7 @@
     function updateBookNavigationUi() {
       document.getElementById('ebookPageIndicator').innerText = `คู่หน้าที่ ${currentEbookPage + 1} / ${ebookSpreads.length}`;
       document.getElementById('ebookPageDots').innerHTML = ebookSpreads.map((p, idx) => `
-        <button onclick="goToEbookPage(${idx})" class="shrink-0 px-3 py-1 rounded-xl border-2 border-slate-800 text-xs font-bold transition ${idx === currentEbookPage ? 'bg-amber-300 text-slate-950 shadow' : 'bg-white/80 text-slate-600 hover:bg-white'}">${p.title}</button>
+        <button type="button" onclick="goToEbookPage(${idx})" class="shrink-0 px-3 py-1 rounded-xl border-2 border-slate-800 text-xs font-bold transition ${idx === currentEbookPage ? 'bg-amber-300 text-slate-950 shadow' : 'bg-white/80 text-slate-600 hover:bg-white'}">${p.title}</button>
       `).join('');
     }
 
@@ -2153,13 +2192,14 @@
       document.getElementById('p1_queueNo').innerText = `#${nextQueue}`;
       document.getElementById('p1_studentCode').innerText = code;
 
-      const guidanceDisplay = activeGuidance.teacher && activeGuidance.teacher !== 'ฝ่ายแนะแนวรับสมัคร'
-        ? `${activeGuidance.team} (${activeGuidance.teacher})`
-        : activeGuidance.team;
-      document.getElementById('p1_guidanceLabel').innerText = guidanceDisplay;
-
       // แสดงชื่ออาจารย์ผู้รับสมัคร (ผู้เซ็น) จาก Dropdown ตรงช่องลายเซ็น
       const chosenReceiver = document.getElementById('inp_receiverTeacher')?.value || document.getElementById('paper_receiverTeacher')?.value || '';
+      const guidanceDisplay = chosenReceiver
+        ? `${activeGuidance.team} (${chosenReceiver})`
+        : (activeGuidance.teacher && activeGuidance.teacher !== 'ฝ่ายแนะแนวรับสมัคร'
+            ? `${activeGuidance.team} (${activeGuidance.teacher})`
+            : activeGuidance.team);
+      document.getElementById('p1_guidanceLabel').innerText = guidanceDisplay;
       document.getElementById('p1_officerSigName').innerText = chosenReceiver;
 
       // สถานะชำระเงินบนหัวกระดาษใบสมัคร
@@ -2288,14 +2328,14 @@
       document.getElementById('p1_year').innerText = now.getFullYear() + 543;
     }
 
-    // สร้างไฟล์ HTML สะอาดสำหรับให้ Google Drive แปลงเป็น PDF 1 หน้า A4
+    // สร้างไฟล์ HTML สะอาดสำหรับให้ Google Drive แปลงเป็น PDF 1 หน้า A4 (ไม่มี Dropdown และไม่มี QR)
     function buildCleanPdfHtmlSnapshot() {
       const clone = document.getElementById('applicationPaper').cloneNode(true);
       clone.style.transform = 'none';
       clone.querySelectorAll('.no-print').forEach(el => el.remove());
 
       const logoImg = clone.querySelector('.college-logo');
-      if (logoImg) { logoImg.src = customLogoData || FALLBACK_LOGO_PNG; }
+      if (logoImg) { logoImg.src = customLogoData || window.FALLBACK_LOGO_PNG || ''; }
 
       const sigAppCanvas = document.getElementById('sigApplicant');
       const sigOffCanvas = document.getElementById('sigOfficer');
@@ -2432,9 +2472,11 @@
           document.getElementById('p1_studentCode').innerText = result.studentCode;
 
           // บันทึกสำรองลง localStorage
-          const localList = JSON.parse(localStorage.getItem('pdc_applicants') || '[]');
-          localList.push(result.applicant || newApp);
-          localStorage.setItem('pdc_applicants', JSON.stringify(localList));
+          try {
+            const localList = JSON.parse(localStorage.getItem('pdc_applicants') || '[]');
+            localList.push(result.applicant || newApp);
+            localStorage.setItem('pdc_applicants', JSON.stringify(localList));
+          } catch (e) {}
 
           await syncQuotaFromCloud();
 
@@ -2757,14 +2799,9 @@
     }
 
     function applyBrokenImageFallbacks() {
-      document.querySelectorAll('img.college-logo').forEach(img => {
-        if (img.complete && img.naturalWidth === 0 && window.FALLBACK_LOGO_PNG) {
-          img.src = window.FALLBACK_LOGO_PNG;
-        }
-      });
-      document.querySelectorAll('img[src="cover.jpg"]').forEach(img => {
-        if (img.complete && img.naturalWidth === 0 && window.FALLBACK_COVER_SVG) {
-          img.src = window.FALLBACK_COVER_SVG;
+      document.querySelectorAll('img[data-fallback]').forEach(img => {
+        if (window.location.protocol === 'blob:' || (img.complete && img.naturalWidth === 0)) {
+          window.applyFallbackToImage(img);
         }
       });
     }
