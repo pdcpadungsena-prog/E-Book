@@ -2574,6 +2574,23 @@
       }
     }
 
+    // แปลงลายเซ็นเป็นภาพ JPEG พื้นหลังขาว (รองรับตัวแปลง PDF ของ Google Drive คมชัด 100% และขนาดไฟล์เล็ก)
+    function exportSignatureDataUrl(canvas) {
+      if (!canvas || isCanvasBlank(canvas)) return '';
+      try {
+        const out = document.createElement('canvas');
+        out.width = 260;
+        out.height = 64;
+        const ctx = out.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, out.width, out.height);
+        ctx.drawImage(canvas, 0, 0, out.width, out.height);
+        return out.toDataURL('image/jpeg', 0.85);
+      } catch (e) {
+        return '';
+      }
+    }
+
     function buildCleanPdfHtmlSnapshot() {
       const nextQueue = cloudStats.nextQueueNo || 1;
       const code = `70-${String(nextQueue).padStart(3, '0')}`;
@@ -2593,14 +2610,14 @@
       const gradFrom = document.getElementById('inp_gradFrom').value;
 
       const logoSrc = customLogoData || window.FALLBACK_LOGO_PNG || '';
-      const sigAppCanvas = document.getElementById('sigApplicant');
-      const sigOffCanvas = document.getElementById('sigOfficer');
-      const sigAppHtml = !isCanvasBlank(sigAppCanvas)
-        ? `<img src="${sigAppCanvas.toDataURL('image/png')}" style="width:125pt;height:28pt;object-fit:contain;vertical-align:bottom;" />`
-        : `<span style="display:inline-block;border-bottom:0.75pt dotted #000;width:125pt;">&nbsp;</span>`;
-      const sigOffHtml = !isCanvasBlank(sigOffCanvas)
-        ? `<img src="${sigOffCanvas.toDataURL('image/png')}" style="width:125pt;height:28pt;object-fit:contain;vertical-align:bottom;" />`
-        : `<span style="display:inline-block;border-bottom:0.75pt dotted #000;width:125pt;">&nbsp;</span>`;
+      const sigAppDataUrl = exportSignatureDataUrl(document.getElementById('sigApplicant')) || exportSignatureDataUrl(document.getElementById('sigMobilePad'));
+      const sigOffDataUrl = exportSignatureDataUrl(document.getElementById('sigOfficer'));
+      const sigAppHtml = sigAppDataUrl
+        ? `<div style="height:34px;margin-bottom:2px;"><img src="${sigAppDataUrl}" width="130" height="32" style="width:130px;height:32px;display:inline-block;border-bottom:0.75pt dotted #000;" /></div>`
+        : `<div style="height:34px;line-height:34px;margin-bottom:2px;">(ลงชื่อผู้สมัคร) <span style="display:inline-block;border-bottom:0.75pt dotted #000;width:120pt;">&nbsp;</span></div>`;
+      const sigOffHtml = sigOffDataUrl
+        ? `<div style="height:34px;margin-bottom:2px;"><img src="${sigOffDataUrl}" width="130" height="32" style="width:130px;height:32px;display:inline-block;border-bottom:0.75pt dotted #000;" /></div>`
+        : `<div style="height:34px;line-height:34px;margin-bottom:2px;">(ลงชื่อผู้รับสมัคร) <span style="display:inline-block;border-bottom:0.75pt dotted #000;width:120pt;">&nbsp;</span></div>`;
 
       const chk = (cond) => cond ? '<b>[&nbsp;/&nbsp;]</b>' : '[&nbsp;&nbsp;&nbsp;]';
       const paren = (cond) => cond ? '<b>(&nbsp;/&nbsp;)</b>' : '(&nbsp;&nbsp;&nbsp;)';
@@ -2806,13 +2823,13 @@
   <table style="width:100%;border-collapse:collapse;margin-top:12pt;font-size:11.5pt;">
     <tr>
       <td style="width:50%;text-align:center;vertical-align:bottom;padding:0 8pt;">
-        <div>(ลงชื่อผู้สมัคร) ${sigAppHtml}</div>
-        <div style="margin-top:3pt;">( <span style="border-bottom:0.75pt dotted #000;padding:0 14pt;font-weight:bold;">${val(fullName)}</span> )</div>
+        ${sigAppHtml}
+        <div style="margin-top:2pt;">( <span style="border-bottom:0.75pt dotted #000;padding:0 14pt;font-weight:bold;">${val(fullName)}</span> )</div>
         <div style="font-size:10.5pt;color:#475569;margin-top:1pt;">ผู้สมัครเข้าศึกษาต่อ</div>
       </td>
       <td style="width:50%;text-align:center;vertical-align:bottom;padding:0 8pt;">
-        <div>(ลงชื่อผู้รับสมัคร) ${sigOffHtml}</div>
-        <div style="margin-top:3pt;">( <span style="border-bottom:0.75pt dotted #000;padding:0 14pt;font-weight:bold;">${val(chosenReceiver)}</span> )</div>
+        ${sigOffHtml}
+        <div style="margin-top:2pt;">( <span style="border-bottom:0.75pt dotted #000;padding:0 14pt;font-weight:bold;">${val(chosenReceiver)}</span> )</div>
         <div style="font-size:10.5pt;color:#475569;margin-top:1pt;">อาจารย์ประจำสายแนะแนว / ผู้รับสมัคร</div>
       </td>
     </tr>
@@ -2910,7 +2927,9 @@
         guidanceTel: effectiveTel,
         guidanceLabel: guidanceFullLabel,
         receiverTeacher: chosenReceiver,
-        lineGroupId: activeGuidance.lineGroupId || ''
+        lineGroupId: activeGuidance.lineGroupId || '',
+        sigApplicantDataUrl: exportSignatureDataUrl(document.getElementById('sigApplicant')) || exportSignatureDataUrl(document.getElementById('sigMobilePad')),
+        sigOfficerDataUrl: exportSignatureDataUrl(document.getElementById('sigOfficer'))
       };
 
       const payload = {
@@ -3248,7 +3267,7 @@
       const move = (e) => {
         if (!drawing) return;
         const p = getPos(e);
-        ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#000000';
         ctx.lineTo(p.x, p.y); ctx.stroke();
         syncMirror();
         e.preventDefault();
