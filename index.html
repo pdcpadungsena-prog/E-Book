@@ -2532,28 +2532,299 @@
       updateSubmitButtonState();
     }
 
-    // สร้างไฟล์ HTML สะอาดสำหรับให้ Google Drive แปลงเป็น PDF 1 หน้า A4 (ไม่มี Dropdown และไม่มี QR)
+    // สร้างไฟล์ HTML ใบสมัครแบบตารางมาตรฐานเอกสารราชการ (คมชัด ไม่แตกบรรทัดบน Google Drive PDF)
+    function escapePdfHtml(val) {
+      return String(val == null ? '' : val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildOfficial13IdRowHtml(labelText, idStr) {
+      const clean = String(idStr || '').replace(/\D/g, '').padEnd(13, ' ');
+      const gaps = [0, 4, 9, 11];
+      let boxes = '';
+      for (let i = 0; i < 13; i++) {
+        const ch = clean[i] === ' ' ? '&nbsp;' : clean[i];
+        boxes += `<td style="width:15pt;height:16pt;border:0.75pt solid #1e293b;text-align:center;vertical-align:middle;font-weight:bold;font-size:11.5pt;background:#ffffff;padding:0;">${ch}</td>`;
+        if (gaps.includes(i)) {
+          boxes += `<td style="width:6pt;border:none;text-align:center;vertical-align:middle;font-size:10pt;color:#64748b;padding:0;">-</td>`;
+        }
+      }
+      return `
+        <table style="border-collapse:collapse;margin:2pt 0 3pt 0;">
+          <tr>
+            <td style="border:none;padding:0 6pt 0 0;white-space:nowrap;vertical-align:middle;font-size:11.5pt;">${labelText}</td>
+            ${boxes}
+          </tr>
+        </table>
+      `;
+    }
+
+    function isCanvasBlank(canvas) {
+      if (!canvas) return true;
+      try {
+        const blank = document.createElement('canvas');
+        blank.width = canvas.width;
+        blank.height = canvas.height;
+        return canvas.toDataURL() === blank.toDataURL();
+      } catch (e) {
+        return true;
+      }
+    }
+
     function buildCleanPdfHtmlSnapshot() {
-      const clone = document.getElementById('applicationPaper').cloneNode(true);
-      clone.style.transform = 'none';
-      clone.querySelectorAll('.no-print').forEach(el => el.remove());
+      const nextQueue = cloudStats.nextQueueNo || 1;
+      const code = `70-${String(nextQueue).padStart(3, '0')}`;
+      const isPayNow = document.getElementById('payModeNow').checked;
+      const payStatus = isPayNow ? (applySlipBase64 ? 'แนบสลิปแล้ว (รอตรวจสอบ)' : 'รอแนบสลิป 1,000.-') : 'ยังไม่ชำระเงิน';
+      const chosenReceiver = document.getElementById('inp_receiverTeacher')?.value || document.getElementById('paper_receiverTeacher')?.value || '';
+      const guidanceStr = chosenReceiver
+        ? `${activeGuidance.team} (${chosenReceiver})`
+        : (activeGuidance.teacher && activeGuidance.teacher !== 'ฝ่ายแนะแนวรับสมัคร' ? `${activeGuidance.team} (${activeGuidance.teacher})` : activeGuidance.team);
 
-      const logoImg = clone.querySelector('.college-logo');
-      if (logoImg) { logoImg.src = customLogoData || window.FALLBACK_LOGO_PNG || ''; }
+      const level = document.getElementById('inp_level').value;
+      const major = document.getElementById('inp_major').value;
+      const gpaRaw = document.getElementById('inp_gpa').value.trim();
+      const gpaVal = parseFloat(gpaRaw);
+      const isGoodGrade = level === 'ปวช.' && !isNaN(gpaVal) && gpaVal >= 3.00 && gpaVal <= 4.00;
+      const fullName = `${document.getElementById('inp_prefix').value}${document.getElementById('inp_fullName').value}`.trim();
+      const gradFrom = document.getElementById('inp_gradFrom').value;
 
+      const logoSrc = customLogoData || window.FALLBACK_LOGO_PNG || '';
       const sigAppCanvas = document.getElementById('sigApplicant');
       const sigOffCanvas = document.getElementById('sigOfficer');
-      const cloneAppWrap = clone.querySelector('#sigApplicantWrap');
-      const cloneOffWrap = clone.querySelector('#sigOfficerWrap');
+      const sigAppHtml = !isCanvasBlank(sigAppCanvas)
+        ? `<img src="${sigAppCanvas.toDataURL('image/png')}" style="width:125pt;height:28pt;object-fit:contain;vertical-align:bottom;" />`
+        : `<span style="display:inline-block;border-bottom:0.75pt dotted #000;width:125pt;">&nbsp;</span>`;
+      const sigOffHtml = !isCanvasBlank(sigOffCanvas)
+        ? `<img src="${sigOffCanvas.toDataURL('image/png')}" style="width:125pt;height:28pt;object-fit:contain;vertical-align:bottom;" />`
+        : `<span style="display:inline-block;border-bottom:0.75pt dotted #000;width:125pt;">&nbsp;</span>`;
 
-      if (sigAppCanvas && cloneAppWrap) {
-        cloneAppWrap.innerHTML = `<img src="${sigAppCanvas.toDataURL('image/png')}" style="width:140px;height:28px;vertical-align:middle;border-bottom:1px dotted #000;" />`;
-      }
-      if (sigOffCanvas && cloneOffWrap) {
-        cloneOffWrap.innerHTML = `<img src="${sigOffCanvas.toDataURL('image/png')}" style="width:140px;height:28px;vertical-align:middle;border-bottom:1px dotted #000;" />`;
-      }
+      const chk = (cond) => cond ? '<b>[&nbsp;/&nbsp;]</b>' : '[&nbsp;&nbsp;&nbsp;]';
+      const paren = (cond) => cond ? '<b>(&nbsp;/&nbsp;)</b>' : '(&nbsp;&nbsp;&nbsp;)';
+      const val = (v) => { const s = String(v == null ? '' : v).trim(); return s ? escapePdfHtml(s) : '&nbsp;'; };
+      const getV = (id) => val(document.getElementById(id)?.value || '');
 
-      return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:A4 portrait;margin:3mm 12mm 18mm 12mm;}body{font-family:'Sarabun','TH SarabunPSK',sans-serif;font-size:13pt;line-height:1.12;color:#000;margin:0;padding:0;}.dot-fill{display:inline-block;border-bottom:1px dotted #000;padding:0 4px;font-weight:bold;text-align:center;}.dot-fill-left{display:inline-block;border-bottom:1px dotted #000;padding:0 5px;font-weight:bold;text-align:left;}.id-table{display:inline-table;border-collapse:collapse;vertical-align:middle;}.id-table td.box{width:17px;height:19px;border:1px solid #000;text-align:center;font-weight:bold;font-size:12pt;}.id-table td.gap{width:5px;border:none;}.chk-box{display:inline-block;width:12px;height:12px;border:1px solid #000;text-align:center;line-height:11px;font-weight:bold;}</style></head><body>${clone.innerHTML}</body></html>`;
+      const isVoc = level === 'ปวช.';
+      const isHvoc = level === 'ปวส.';
+      const isAcc = major === 'สาขาการบัญชี';
+      const docOther = (document.getElementById('inp_docOther')?.value || '').trim();
+      const now = new Date();
+      const thMonths = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+
+      const rowStyle = 'width:100%;border-collapse:collapse;margin-bottom:2.5pt;';
+      const lblStyle = 'white-space:nowrap;padding:1pt 4pt 1pt 0;vertical-align:bottom;font-size:11.5pt;color:#0f172a;';
+      const valStyle = 'border-bottom:0.75pt dotted #334155;padding:1pt 4pt;vertical-align:bottom;font-weight:bold;font-size:11.5pt;color:#000000;';
+      const secStyle = 'background:#f1f5f9;border-left:3pt solid #0f172a;padding:2pt 7pt;font-weight:bold;font-size:12pt;margin:5pt 0 3pt 0;color:#0f172a;';
+
+      return `<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    @page { size: A4 portrait; margin: 10mm 12mm 10mm 12mm; }
+    body { font-family: 'Sarabun', 'TH SarabunPSK', 'TH Sarabun New', 'Garuda', sans-serif; font-size: 11.5pt; line-height: 1.28; color: #000000; margin: 0; padding: 0; }
+    table { border-collapse: collapse; }
+  </style>
+</head>
+<body>
+  <table style="width:100%;border-collapse:collapse;border:1pt solid #334155;background:#f8fafc;margin-bottom:6pt;font-size:10.5pt;">
+    <tr>
+      <td style="padding:3pt 7pt;border-bottom:0.5pt solid #cbd5e1;">
+        <strong>ใบสมัครที่:</strong> <span style="color:#b91c1c;font-weight:bold;">#${nextQueue}</span>
+        &nbsp;|&nbsp; <strong>สถานะ:</strong> <span style="color:#047857;font-weight:bold;">${escapePdfHtml(payStatus)}</span>
+        &nbsp;|&nbsp; <strong>สายแนะแนว:</strong> <span style="color:#0369a1;font-weight:bold;">${escapePdfHtml(guidanceStr)}</span>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:3pt 7pt;">
+        <strong>สิทธิ์ที่เลือก:</strong>
+        &nbsp;${chk(document.getElementById('inp_promoEarly').checked)} 30 คนแรก
+        &nbsp;&nbsp;${chk(document.getElementById('inp_promoSibling').checked)} พี่-น้อง (-2,500)
+        &nbsp;&nbsp;${chk(isGoodGrade)} ทุนเรียนดี ปวช.1
+        &nbsp;&nbsp;${chk(document.getElementById('inp_promoLoan').checked)} กยศ.
+        &nbsp;&nbsp;${chk(document.getElementById('inp_promoRorDor').checked)} นศท.
+      </td>
+    </tr>
+  </table>
+
+  <table style="width:100%;border-collapse:collapse;border-bottom:1.5pt solid #0f172a;margin-bottom:5pt;">
+    <tr>
+      <td style="width:16%;vertical-align:middle;text-align:left;padding-bottom:4pt;">
+        <img src="${logoSrc}" alt="โลโก้วิทยาลัย" style="width:64px;height:64px;object-fit:contain;" />
+      </td>
+      <td style="width:62%;vertical-align:middle;text-align:center;line-height:1.22;padding-bottom:4pt;">
+        <div style="font-size:15.5pt;font-weight:bold;">ใบสมัครเข้าศึกษาต่อ ประจำปีการศึกษา 2570</div>
+        <div style="font-size:14pt;font-weight:bold;">วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</div>
+        <div style="font-size:9.5pt;font-weight:bold;color:#334155;">Padung Business Administration Technology College of Sena</div>
+        <div style="font-size:11pt;">อำเภอเสนา จังหวัดพระนครศรีอยุธยา</div>
+        <div style="margin-top:3pt;font-size:11.5pt;">${chk(isVoc)} ระดับ ปวช. &nbsp;&nbsp;&nbsp;&nbsp; ${chk(isHvoc)} ระดับ ปวส.</div>
+      </td>
+      <td style="width:22%;vertical-align:top;text-align:right;padding-bottom:4pt;">
+        <div style="font-size:11pt;margin-bottom:3pt;text-align:right;">เลขประจำตัว <span style="border-bottom:0.75pt dotted #000;font-weight:bold;padding:0 6pt;">${escapePdfHtml(code)}</span></div>
+        <table style="width:62pt;height:74pt;border:1pt solid #000;border-collapse:collapse;margin-left:auto;">
+          <tr><td style="text-align:center;vertical-align:middle;font-size:10pt;color:#475569;line-height:1.2;">รูปถ่าย<br/>1 นิ้ว</td></tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+
+  <div style="${secStyle}">ส่วนที่ 1 : ข้อมูลส่วนตัวผู้สมัคร (ข้อ 1 - 3)</div>
+  <table style="${rowStyle}">
+    <tr>
+      <td style="${lblStyle}width:24%;">1. ชื่อ - นามสกุล</td>
+      <td style="${valStyle}width:38%;">${val(fullName)}</td>
+      <td style="${lblStyle}width:6%;padding-left:6pt;">อายุ</td>
+      <td style="${valStyle}width:7%;text-align:center;">${getV('inp_age')}</td>
+      <td style="${lblStyle}width:10%;padding-left:4pt;">ปี เกิดวันที่</td>
+      <td style="${valStyle}width:15%;text-align:center;">${getV('inp_dob')}</td>
+    </tr>
+  </table>
+  ${buildOfficial13IdRowHtml('2. เลขประจำตัวประชาชน', document.getElementById('inp_citizenId').value)}
+  <table style="${rowStyle}">
+    <tr>
+      <td style="${lblStyle}width:18%;">3. ที่อยู่บ้านเลขที่</td>
+      <td style="${valStyle}width:12%;text-align:center;">${getV('inp_addrNo')}</td>
+      <td style="${lblStyle}width:7%;padding-left:6pt;">หมู่ที่</td>
+      <td style="${valStyle}width:8%;text-align:center;">${getV('inp_addrMoo')}</td>
+      <td style="${lblStyle}width:7%;padding-left:6pt;">ถนน</td>
+      <td style="${valStyle}width:20%;">${getV('inp_addrRoad')}</td>
+      <td style="${lblStyle}width:7%;padding-left:6pt;">ตำบล</td>
+      <td style="${valStyle}width:21%;">${getV('inp_addrTambon')}</td>
+    </tr>
+  </table>
+  <table style="${rowStyle}">
+    <tr>
+      <td style="${lblStyle}width:9%;padding-left:14pt;">อำเภอ</td>
+      <td style="${valStyle}width:25%;">${getV('inp_addrAmphoe')}</td>
+      <td style="${lblStyle}width:9%;padding-left:6pt;">จังหวัด</td>
+      <td style="${valStyle}width:31%;">${getV('inp_addrProvince')}</td>
+      <td style="${lblStyle}width:13%;padding-left:6pt;">รหัสไปรษณีย์</td>
+      <td style="${valStyle}width:13%;text-align:center;">${getV('inp_addrZip')}</td>
+    </tr>
+  </table>
+  <table style="${rowStyle}">
+    <tr>
+      <td style="${lblStyle}width:18%;padding-left:14pt;">โทรศัพท์บ้าน</td>
+      <td style="${valStyle}width:30%;">${getV('inp_telHome')}</td>
+      <td style="${lblStyle}width:18%;padding-left:8pt;">โทรศัพท์มือถือผู้สมัคร</td>
+      <td style="${valStyle}width:34%;">${getV('inp_mobile')}</td>
+    </tr>
+  </table>
+
+  <div style="${secStyle}">ส่วนที่ 2 : ข้อมูลบิดา มารดา และบุคคลใกล้เคียงที่ติดต่อได้ (ข้อ 4 - 5)</div>
+  <table style="${rowStyle}">
+    <tr>
+      <td style="${lblStyle}width:17%;">4. ชื่อ-สกุล บิดา</td>
+      <td style="${valStyle}width:35%;">${getV('inp_fatherName')}</td>
+      <td style="${lblStyle}width:7%;padding-left:6pt;">อาชีพ</td>
+      <td style="${valStyle}width:17%;">${getV('inp_fatherJob')}</td>
+      <td style="${lblStyle}width:8%;padding-left:6pt;">โทร.</td>
+      <td style="${valStyle}width:16%;">${getV('inp_fatherTel')}</td>
+    </tr>
+  </table>
+  ${buildOfficial13IdRowHtml('&nbsp;&nbsp;&nbsp;&nbsp;เลขประจำตัวประชาชนบิดา', document.getElementById('inp_fatherId').value)}
+  <table style="${rowStyle}">
+    <tr>
+      <td style="${lblStyle}width:17%;">&nbsp;&nbsp;&nbsp;&nbsp;ชื่อ-สกุล มารดา</td>
+      <td style="${valStyle}width:35%;">${getV('inp_motherName')}</td>
+      <td style="${lblStyle}width:7%;padding-left:6pt;">อาชีพ</td>
+      <td style="${valStyle}width:17%;">${getV('inp_motherJob')}</td>
+      <td style="${lblStyle}width:8%;padding-left:6pt;">โทร.</td>
+      <td style="${valStyle}width:16%;">${getV('inp_motherTel')}</td>
+    </tr>
+  </table>
+  ${buildOfficial13IdRowHtml('&nbsp;&nbsp;&nbsp;&nbsp;เลขประจำตัวประชาชนมารดา', document.getElementById('inp_motherId').value)}
+  <table style="${rowStyle}">
+    <tr>
+      <td style="${lblStyle}width:26%;">5. บุคคลใกล้เคียงที่ติดต่อได้</td>
+      <td style="${valStyle}width:42%;">${getV('inp_contactName')}</td>
+      <td style="${lblStyle}width:13%;padding-left:6pt;">เกี่ยวข้องเป็น</td>
+      <td style="${valStyle}width:19%;text-align:center;">${getV('inp_contactRel')}</td>
+    </tr>
+  </table>
+  <table style="${rowStyle}">
+    <tr>
+      <td style="${lblStyle}width:18%;padding-left:14pt;">โทรศัพท์บ้าน</td>
+      <td style="${valStyle}width:30%;">${getV('inp_contactTel')}</td>
+      <td style="${lblStyle}width:20%;padding-left:8pt;">มือถือผู้ปกครอง/ผู้ติดต่อ</td>
+      <td style="${valStyle}width:32%;">${getV('inp_contactMobile')}</td>
+    </tr>
+  </table>
+
+  <div style="${secStyle}">ส่วนที่ 3 : สถานภาพการศึกษาเดิม (ข้อ 6)</div>
+  <table style="${rowStyle}">
+    <tr><td style="${lblStyle}">6. สำเร็จการศึกษา &nbsp;&nbsp; ${paren(gradFrom === 'ม.3')} มัธยมศึกษาปีที่ 3 &nbsp;&nbsp;&nbsp; ${paren(gradFrom === 'ม.6')} มัธยมศึกษาปีที่ 6 &nbsp;&nbsp;&nbsp; ${paren(gradFrom === 'ปวช.3')} ปวช. ปีที่ 3</td></tr>
+  </table>
+  <table style="${rowStyle}">
+    <tr>
+      <td style="${lblStyle}width:14%;padding-left:14pt;">จากโรงเรียน</td>
+      <td style="${valStyle}width:36%;">${getV('inp_gradSchool')}</td>
+      <td style="${lblStyle}width:8%;padding-left:6pt;">อำเภอ</td>
+      <td style="${valStyle}width:18%;">${getV('inp_gradAmphoe')}</td>
+      <td style="${lblStyle}width:9%;padding-left:6pt;">จังหวัด</td>
+      <td style="${valStyle}width:15%;">${getV('inp_gradProvince')}</td>
+    </tr>
+  </table>
+  <table style="${rowStyle}">
+    <tr>
+      <td style="${lblStyle}width:18%;padding-left:14pt;">วัน/เดือน/ปี ที่จบ</td>
+      <td style="${valStyle}width:30%;text-align:center;">${getV('inp_gradDate')}</td>
+      <td style="${lblStyle}width:24%;padding-left:8pt;">ผลการเรียนเฉลี่ย (GPA)</td>
+      <td style="${valStyle}width:28%;text-align:center;">${val(gpaRaw)}</td>
+    </tr>
+  </table>
+
+  <div style="${secStyle}">ส่วนที่ 4 : วิชาเอกที่สมัคร และหลักฐานประกอบการสมัคร (ข้อ 7 - 8)</div>
+  <table style="width:100%;border-collapse:collapse;margin-bottom:3pt;font-size:11.5pt;">
+    <tr>
+      <td style="width:34%;padding:1.5pt 4pt 1.5pt 14pt;white-space:nowrap;"><strong>7. ระดับ ปวช.</strong></td>
+      <td style="width:24%;padding:1.5pt 4pt;white-space:nowrap;">${paren(isVoc && isAcc)} สาขาการบัญชี</td>
+      <td style="width:42%;padding:1.5pt 4pt;white-space:nowrap;">${paren(isVoc && !isAcc)} สาขาเทคโนโลยีธุรกิจดิจิทัล / คอมพิวเตอร์ธุรกิจ</td>
+    </tr>
+    <tr>
+      <td style="padding:1.5pt 4pt 1.5pt 14pt;white-space:nowrap;"><strong>&nbsp;&nbsp;&nbsp;ระดับ ปวส.</strong></td>
+      <td style="padding:1.5pt 4pt;white-space:nowrap;">${paren(isHvoc && isAcc)} สาขาการบัญชี</td>
+      <td style="padding:1.5pt 4pt;white-space:nowrap;">${paren(isHvoc && !isAcc)} สาขาเทคโนโลยีธุรกิจดิจิทัล / คอมพิวเตอร์ธุรกิจ</td>
+    </tr>
+  </table>
+  <table style="width:100%;border-collapse:collapse;margin-bottom:2pt;font-size:11.5pt;">
+    <tr>
+      <td style="padding:1.5pt 4pt 1.5pt 0;">
+        <strong>8. เอกสารแนบ:</strong>
+        &nbsp;${chk(document.getElementById('inp_docTranscript').checked)} สำเนาใบแสดงผลการศึกษา
+        &nbsp;&nbsp;${chk(document.getElementById('inp_docHouse').checked)} สำเนาทะเบียนบ้านและบัตรประชาชน นศ. และบิดา-มารดา
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:1.5pt 4pt 1.5pt 14pt;">${chk(Boolean(docOther))} อื่นๆ <span style="border-bottom:0.75pt dotted #334155;padding:0 12pt;font-weight:bold;">${val(docOther)}</span></td>
+    </tr>
+  </table>
+
+  <table style="width:100%;border-collapse:collapse;margin-top:12pt;font-size:11.5pt;">
+    <tr>
+      <td style="width:50%;text-align:center;vertical-align:bottom;padding:0 8pt;">
+        <div>(ลงชื่อผู้สมัคร) ${sigAppHtml}</div>
+        <div style="margin-top:3pt;">( <span style="border-bottom:0.75pt dotted #000;padding:0 14pt;font-weight:bold;">${val(fullName)}</span> )</div>
+        <div style="font-size:10.5pt;color:#475569;margin-top:1pt;">ผู้สมัครเข้าศึกษาต่อ</div>
+      </td>
+      <td style="width:50%;text-align:center;vertical-align:bottom;padding:0 8pt;">
+        <div>(ลงชื่อผู้รับสมัคร) ${sigOffHtml}</div>
+        <div style="margin-top:3pt;">( <span style="border-bottom:0.75pt dotted #000;padding:0 14pt;font-weight:bold;">${val(chosenReceiver)}</span> )</div>
+        <div style="font-size:10.5pt;color:#475569;margin-top:1pt;">อาจารย์ประจำสายแนะแนว / ผู้รับสมัคร</div>
+      </td>
+    </tr>
+  </table>
+
+  <div style="text-align:center;margin-top:10pt;font-size:11.5pt;">
+    วันที่ <span style="border-bottom:0.75pt dotted #000;padding:0 12pt;font-weight:bold;">${now.getDate()}</span>
+    เดือน <span style="border-bottom:0.75pt dotted #000;padding:0 16pt;font-weight:bold;">${thMonths[now.getMonth()]}</span>
+    พ.ศ. <span style="border-bottom:0.75pt dotted #000;padding:0 12pt;font-weight:bold;">${now.getFullYear() + 543}</span>
+  </div>
+</body>
+</html>`;
     }
 
     // =========================================================================
