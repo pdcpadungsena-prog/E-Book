@@ -686,18 +686,18 @@
                 <input type="text" id="inp_docOther" oninput="syncFormToPaper()" placeholder="อื่นๆ (ระบุ)" class="border rounded-xl px-2.5 py-1.5 text-xs flex-1" />
               </div>
             </div>
-
-            <!-- กระดานเซ็นชื่อผู้สมัคร & เลือกอาจารย์ผู้รับสมัคร (ผู้เซ็น) & ผูกกลุ่ม LINE โรงเรียน -->
-            <div class="space-y-2.5 border-t pt-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-800">✍️ ให้นักเรียนเซ็นชื่อบนหน้าจอได้เลย</span>
-                <button type="button" onclick="clearMobileAndPaperSig()" class="text-xs text-rose-600 font-bold underline">ล้างลายเซ็น</button>
-              </div>
-              <canvas id="sigMobilePad" width="320" height="75" class="w-full h-20 border-2 border-dashed border-slate-400 rounded-xl bg-slate-50 touch-none"></canvas>
-
-              <div class="bg-sky-50/80 border border-sky-300 rounded-xl p-2.5 space-y-1">
-                <label for="inp_receiverTeacher" class="block text-xs font-extrabold text-sky-950">👨‍🏫 เลือกอาจารย์ประจำสายผู้เซ็นรับสมัคร (แสดงตรงช่องลายเซ็นในใบสมัคร):</label>
-                <select id="inp_receiverTeacher" onchange="onReceiverTeacherChange('inp_receiverTeacher')" class="w-full border-2 border-sky-300 focus:border-sky-600 outline-none rounded-xl px-3 py-2 text-xs font-bold bg-white text-slate-900"></select>
+              <div class="bg-sky-50/80 border border-sky-300 rounded-xl p-2.5 space-y-2">
+                <div>
+                  <label for="inp_receiverTeacher" class="block text-xs font-extrabold text-sky-950 mb-1">👨‍🏫 เลือกอาจารย์ประจำสายผู้เซ็นรับสมัคร (แสดงตรงช่องลายเซ็นในใบสมัคร):</label>
+                  <select id="inp_receiverTeacher" onchange="onReceiverTeacherChange('inp_receiverTeacher')" class="w-full border-2 border-sky-300 focus:border-sky-600 outline-none rounded-xl px-3 py-2 text-xs font-bold bg-white text-slate-900"></select>
+                </div>
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-sky-900">✍️ ลายเซ็นอาจารย์ผู้รับสมัคร (เซ็นตรงนี้ได้เลย)</span>
+                    <button type="button" onclick="clearOfficerSig()" class="text-[11px] text-rose-600 font-bold underline">ล้างลายเซ็นอาจารย์</button>
+                  </div>
+                  <canvas id="sigOfficerMobilePad" width="320" height="75" class="w-full h-18 border-2 border-dashed border-sky-400 rounded-xl bg-white touch-none"></canvas>
+                </div>
               </div>
 
               <div class="bg-emerald-50/70 border border-emerald-300 rounded-xl p-2.5 space-y-1">
@@ -801,7 +801,7 @@
             </div>
           </div>
 <!-- ==================== จบท่อนที่ 1/3 (วางท่อนที่ 2/3 ต่อจากบรรทัดนี้ทันที) ==================== -->
-          <!-- ตัวอย่างกระดาษใบสมัคร A4 ด้านขวา (ไม่มี QR Code บนใบสมัคร) -->
+        <!-- ตัวอย่างกระดาษใบสมัคร A4 ด้านขวา (ไม่มี QR Code บนใบสมัคร) -->
           <div class="lg:col-span-7">
             <div class="no-print text-center text-xs text-slate-600 mb-2 lg:hidden">🔍 ตัวอย่างใบสมัคร A4 (ย่ออัตโนมัติตามหน้าจอ)</div>
             <div id="a4PreviewShell" class="a4-responsive-shell">
@@ -984,7 +984,7 @@
                       <div style="margin-top: 1px;">(<span id="p1_officerSigName" class="dot-fill" style="width: 170px;"></span>)</div>
                       <div class="no-print" style="margin-top: 2px; display: flex; flex-direction: column; align-items: center; gap: 2px;">
                         <select id="paper_receiverTeacher" onchange="onReceiverTeacherChange('paper_receiverTeacher')" style="font-family: 'Prompt', sans-serif; font-size: 10px; border: 1px solid #0284c7; border-radius: 6px; padding: 2px 6px; background: #f0f9ff; color: #0c4a6e; max-width: 210px;"></select>
-                        <button type="button" onclick="clearCanvas('sigOfficer')" style="font-size: 10pt; color: #dc2626; text-decoration: underline;">ล้างลายเซ็นผู้รับสมัคร</button>
+                        <button type="button" onclick="clearOfficerSig()" style="font-size: 10pt; color: #dc2626; text-decoration: underline;">ล้างลายเซ็นผู้รับสมัคร</button>
                       </div>
                     </td>
                   </tr>
@@ -1483,6 +1483,27 @@
           <button type="button" id="va_regenPdfBtn" onclick="regenerateViewedDrivePdf()" class="px-3 py-2 rounded-xl bg-amber-300 hover:bg-amber-400 text-slate-950 font-extrabold text-xs border border-amber-500 transition" title="สร้างไฟล์ PDF ฉบับจัดหน้าสวยใหม่ทับลง Google Drive">
             🔄 สร้าง PDF ฉบับสวยลง Drive
           </button>
+        </div>
+      </div>
+
+      <!-- แถบเซ็นชื่อเพิ่มเติมในหน้าต่างดูใบสมัคร (ใช้กรณีใบสมัครเดิมยังไม่มีลายเซ็นหรือต้องการเซ็นใหม่ก่อนพิมพ์/สร้าง PDF) -->
+      <div class="modal-chrome bg-amber-50/80 border-b border-amber-200 px-4 sm:px-5 py-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-extrabold text-amber-950">✍️ เซ็นชื่อเพิ่มเติม / แก้ไขลายเซ็นก่อนพิมพ์หรือสร้าง PDF ใหม่ (ถ้ามีลายเซ็นเดิมแล้วไม่ต้องเซ็นซ้ำ):</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="applyModalSignaturesToPreview()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]">✓ วางลายเซ็นลงใบสมัคร</button>
+            <button type="button" onclick="clearViewModalSigs()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[11px]">ล้างช่องเซ็น</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-white border border-amber-300 rounded-xl p-2 space-y-1">
+            <div class="text-[11px] font-bold text-slate-700">ลายเซ็นผู้สมัคร:</div>
+            <canvas id="vaSigStudent" width="260" height="60" class="w-full h-14 border border-dashed border-slate-400 rounded-lg bg-slate-50 touch-none"></canvas>
+          </div>
+          <div class="bg-white border border-sky-300 rounded-xl p-2 space-y-1">
+            <div class="text-[11px] font-bold text-sky-900">ลายเซ็นอาจารย์ผู้รับสมัคร:</div>
+            <canvas id="vaSigOfficer" width="260" height="60" class="w-full h-14 border border-dashed border-sky-400 rounded-lg bg-sky-50/40 touch-none"></canvas>
+          </div>
         </div>
       </div>
 
@@ -3102,12 +3123,15 @@
       const docHouse = d.docHouse !== false;
       const docOther = String(d.docOther || '').trim();
 
-      const sigAppHtml = opts.sigAppDataUrl
-        ? `<img src="${opts.sigAppDataUrl}" style="width:125pt;height:28pt;object-fit:contain;vertical-align:bottom;" />`
-        : `<span style="display:inline-block;border-bottom:0.75pt dotted #000;width:125pt;">&nbsp;</span>`;
-      const sigOffHtml = opts.sigOffDataUrl
-        ? `<img src="${opts.sigOffDataUrl}" style="width:125pt;height:28pt;object-fit:contain;vertical-align:bottom;" />`
-        : `<span style="display:inline-block;border-bottom:0.75pt dotted #000;width:125pt;">&nbsp;</span>`;
+      const finalSigApp = opts.sigAppDataUrl || d.sigApplicantDataUrl || '';
+      const finalSigOff = opts.sigOffDataUrl || d.sigOfficerDataUrl || '';
+
+      const sigAppHtml = finalSigApp
+        ? `<div style="height:34px;margin-bottom:2px;"><img src="${finalSigApp}" width="130" height="32" style="width:130px;height:32px;display:inline-block;border-bottom:0.75pt dotted #000;" /></div>`
+        : `<div style="height:34px;line-height:34px;margin-bottom:2px;">(ลงชื่อผู้สมัคร) <span style="display:inline-block;border-bottom:0.75pt dotted #000;width:120pt;">&nbsp;</span></div>`;
+      const sigOffHtml = finalSigOff
+        ? `<div style="height:34px;margin-bottom:2px;"><img src="${finalSigOff}" width="130" height="32" style="width:130px;height:32px;display:inline-block;border-bottom:0.75pt dotted #000;" /></div>`
+        : `<div style="height:34px;line-height:34px;margin-bottom:2px;">(ลงชื่อผู้รับสมัคร) <span style="display:inline-block;border-bottom:0.75pt dotted #000;width:120pt;">&nbsp;</span></div>`;
 
       const rowStyle = 'width:100%;border-collapse:collapse;margin-bottom:2.5pt;';
       const lblStyle = 'white-space:nowrap;padding:1pt 4pt 1pt 0;vertical-align:bottom;font-size:11.5pt;color:#0f172a;';
@@ -3317,13 +3341,13 @@
         <table style="width:100%;border-collapse:collapse;margin-top:12pt;font-size:11.5pt;">
           <tr>
             <td style="width:50%;text-align:center;vertical-align:bottom;padding:0 8pt;">
-              <div>(ลงชื่อผู้สมัคร) ${sigAppHtml}</div>
-              <div style="margin-top:3pt;">( <span style="border-bottom:0.75pt dotted #000;padding:0 14pt;font-weight:bold;">${val(fullName)}</span> )</div>
+              ${sigAppHtml}
+              <div style="margin-top:2pt;">( <span style="border-bottom:0.75pt dotted #000;padding:0 14pt;font-weight:bold;">${val(fullName)}</span> )</div>
               <div style="font-size:10.5pt;color:#475569;margin-top:1pt;">ผู้สมัครเข้าศึกษาต่อ</div>
             </td>
             <td style="width:50%;text-align:center;vertical-align:bottom;padding:0 8pt;">
-              <div>(ลงชื่อผู้รับสมัคร) ${sigOffHtml}</div>
-              <div style="margin-top:3pt;">( <span style="border-bottom:0.75pt dotted #000;padding:0 14pt;font-weight:bold;">${val(receiverName)}</span> )</div>
+              ${sigOffHtml}
+              <div style="margin-top:2pt;">( <span style="border-bottom:0.75pt dotted #000;padding:0 14pt;font-weight:bold;">${val(receiverName)}</span> )</div>
               <div style="font-size:10.5pt;color:#475569;margin-top:1pt;">อาจารย์ประจำสายแนะแนว / ผู้รับสมัคร</div>
             </td>
           </tr>
@@ -3369,6 +3393,23 @@
         return canvas.toDataURL() === blank.toDataURL();
       } catch (e) {
         return true;
+      }
+    }
+
+    // แปลงลายเซ็นเป็นภาพ JPEG พื้นหลังขาว (คมชัดทั้งบนเว็บ พิมพ์ A4 และตัวแปลง PDF ของ Google Drive)
+    function exportSignatureDataUrl(canvas) {
+      if (!canvas || isCanvasBlank(canvas)) return '';
+      try {
+        const out = document.createElement('canvas');
+        out.width = 260;
+        out.height = 64;
+        const ctx = out.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, out.width, out.height);
+        ctx.drawImage(canvas, 0, 0, out.width, out.height);
+        return out.toDataURL('image/jpeg', 0.85);
+      } catch (e) {
+        return '';
       }
     }
 
@@ -3434,9 +3475,8 @@
       };
 
       const sigAppCanvas = document.getElementById('sigApplicant');
-      const sigOffCanvas = document.getElementById('sigOfficer');
-      const sigAppDataUrl = (!isCanvasBlank(sigAppCanvas)) ? sigAppCanvas.toDataURL('image/png') : '';
-      const sigOffDataUrl = (!isCanvasBlank(sigOffCanvas)) ? sigOffCanvas.toDataURL('image/png') : '';
+      const sigAppDataUrl = exportSignatureDataUrl(document.getElementById('sigApplicant')) || exportSignatureDataUrl(document.getElementById('sigMobilePad'));
+      const sigOffDataUrl = exportSignatureDataUrl(document.getElementById('sigOfficer')) || exportSignatureDataUrl(document.getElementById('sigOfficerMobilePad'));
 
       return buildOfficialPdfDocumentHtml(liveData, {
         logoSrc: customLogoData || window.FALLBACK_LOGO_PNG || '',
@@ -3457,6 +3497,7 @@
       if (lgSel) lgSel.value = '';
       clearSlipUpload('apply');
       clearMobileAndPaperSig();
+      clearOfficerSig();
       toggleTeacherPayMode();
       showToast('ล้างฟอร์มสำหรับกรอกผู้สมัครคนถัดไปแล้ว', '🔄');
     }
@@ -3542,7 +3583,9 @@
         guidanceTel: matchedTeacherObj ? matchedTeacherObj.phone : currentUser.phone,
         guidanceLabel: `${teamName} (${chosenReceiver})`,
         receiverTeacher: chosenReceiver,
-        lineGroupId: selectedLineGroupId
+        lineGroupId: selectedLineGroupId,
+        sigApplicantDataUrl: exportSignatureDataUrl(document.getElementById('sigApplicant')) || exportSignatureDataUrl(document.getElementById('sigMobilePad')),
+        sigOfficerDataUrl: exportSignatureDataUrl(document.getElementById('sigOfficer')) || exportSignatureDataUrl(document.getElementById('sigOfficerMobilePad'))
       };
 
       const payload = {
@@ -3773,6 +3816,7 @@
       const found = teamApplicants.find(a => a && a.queueNo === queueNo);
       if (!found) return;
       viewingAppApplicant = found;
+      clearViewModalSigs(false);
 
       const fullName = `${found.prefix || ''}${found.fullName || ''}`;
       document.getElementById('va_modalTitle').innerText = `📄 ใบสมัครของ ${fullName} (${found.studentCode || ''})`;
@@ -3797,6 +3841,30 @@
 
       document.getElementById('viewApplicationModal').classList.remove('hidden');
       setTimeout(scaleViewAppA4, 50);
+    }
+
+    function applyModalSignaturesToPreview() {
+      if (!viewingAppApplicant) return;
+      const newAppSig = exportSignatureDataUrl(document.getElementById('vaSigStudent'));
+      const newOffSig = exportSignatureDataUrl(document.getElementById('vaSigOfficer'));
+      if (!newAppSig && !newOffSig) {
+        showToast('กรุณาเซ็นชื่อในช่องผู้สมัครหรือช่องอาจารย์ก่อนครับ', '⚠️');
+        return;
+      }
+      if (newAppSig) viewingAppApplicant.sigApplicantDataUrl = newAppSig;
+      if (newOffSig) viewingAppApplicant.sigOfficerDataUrl = newOffSig;
+
+      document.getElementById('viewAppPaperBox').innerHTML = buildOfficialA4BodyHtml(viewingAppApplicant, {
+        logoSrc: customLogoData || (window.location.protocol === 'blob:' ? window.FALLBACK_LOGO_PNG : 'icon.png')
+      });
+      setTimeout(scaleViewAppA4, 40);
+      showToast('วางลายเซ็นลงใบสมัครเรียบร้อยแล้ว (กดพิมพ์ หรือกด "สร้าง PDF ฉบับสวยลง Drive" เพื่อบันทึก)', '✍️');
+    }
+
+    function clearViewModalSigs(showMsg = true) {
+      clearCanvas('vaSigStudent');
+      clearCanvas('vaSigOfficer');
+      if (showMsg) showToast('ล้างช่องเซ็นชื่อแล้ว', '🧹');
     }
 
     function closeViewApplicationModal() {
@@ -3855,6 +3923,11 @@
       btn.innerText = '⏳ กำลังสร้าง PDF ฉบับสวยลง Drive...';
 
       try {
+        const newAppSig = exportSignatureDataUrl(document.getElementById('vaSigStudent'));
+        const newOffSig = exportSignatureDataUrl(document.getElementById('vaSigOfficer'));
+        if (newAppSig) viewingAppApplicant.sigApplicantDataUrl = newAppSig;
+        if (newOffSig) viewingAppApplicant.sigOfficerDataUrl = newOffSig;
+
         const htmlSnapshot = buildOfficialPdfDocumentHtml(viewingAppApplicant, {
           logoSrc: customLogoData || window.FALLBACK_LOGO_PNG || ''
         });
@@ -3867,6 +3940,8 @@
             studentCode: viewingAppApplicant.studentCode,
             queueNo: viewingAppApplicant.queueNo,
             folderId: FOLDER_ID,
+            sigApplicantDataUrl: viewingAppApplicant.sigApplicantDataUrl || '',
+            sigOfficerDataUrl: viewingAppApplicant.sigOfficerDataUrl || '',
             htmlSnapshot
           })
         });
@@ -3874,12 +3949,15 @@
 
         if (json.status === 'success' && json.pdfUrl) {
           viewingAppApplicant.pdfUrl = json.pdfUrl;
+          document.getElementById('viewAppPaperBox').innerHTML = buildOfficialA4BodyHtml(viewingAppApplicant, {
+            logoSrc: customLogoData || (window.location.protocol === 'blob:' ? window.FALLBACK_LOGO_PNG : 'icon.png')
+          });
           document.getElementById('va_downloadDriveBtn').classList.remove('hidden');
           const openLink = document.getElementById('va_openDriveLink');
           openLink.href = json.pdfUrl;
           openLink.classList.remove('hidden');
           await refreshTeacherDashboard(false);
-          showToast('สร้างไฟล์ใบสมัคร PDF ฉบับจัดหน้าสวยลง Google Drive เรียบร้อยแล้ว!', '✅');
+          showToast('สร้างไฟล์ใบสมัคร PDF พร้อมลายเซ็นลง Google Drive เรียบร้อยแล้ว!', '✅');
         } else {
           showToast(json.message || 'ไม่สามารถสร้าง PDF ใหม่ได้ (กรุณา Deploy Code.gs เวอร์ชันล่าสุด)', '⚠️');
         }
@@ -4334,7 +4412,7 @@
       const move = (e) => {
         if (!drawing) return;
         const p = getPos(e);
-        ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#000000';
         ctx.lineTo(p.x, p.y); ctx.stroke();
         syncMirror();
         e.preventDefault();
@@ -4356,6 +4434,10 @@
       clearCanvas('sigMobilePad');
       clearCanvas('sigApplicant');
     }
+    function clearOfficerSig() {
+      clearCanvas('sigOfficerMobilePad');
+      clearCanvas('sigOfficer');
+    }
 
     // เริ่มต้นระบบและตรวจสอบการล็อกอินที่บันทึกไว้ในอุปกรณ์
     function applyBrokenImageFallbacks() {
@@ -4372,7 +4454,10 @@
       initBookTouchSwipe();
       initSignaturePad('sigMobilePad', 'sigApplicant');
       initSignaturePad('sigApplicant');
+      initSignaturePad('sigOfficerMobilePad', 'sigOfficer');
       initSignaturePad('sigOfficer');
+      initSignaturePad('vaSigStudent');
+      initSignaturePad('vaSigOfficer');
 
       try {
         const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
