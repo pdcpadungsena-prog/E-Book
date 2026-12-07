@@ -686,6 +686,15 @@
                 <input type="text" id="inp_docOther" oninput="syncFormToPaper()" placeholder="อื่นๆ (ระบุ)" class="border rounded-xl px-2.5 py-1.5 text-xs flex-1" />
               </div>
             </div>
+
+            <!-- กระดานเซ็นชื่อผู้สมัคร & อาจารย์ผู้รับสมัคร (ผู้เซ็น) -->
+            <div class="space-y-2.5 border-t pt-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800">✍️ ให้นักเรียนเซ็นชื่อบนหน้าจอได้เลย</span>
+                <button type="button" onclick="clearMobileAndPaperSig()" class="text-xs text-rose-600 font-bold underline">ล้างลายเซ็น</button>
+              </div>
+              <canvas id="sigMobilePad" width="320" height="75" class="w-full h-20 border-2 border-dashed border-slate-400 rounded-xl bg-slate-50 touch-none"></canvas>
+
               <div class="bg-sky-50/80 border border-sky-300 rounded-xl p-2.5 space-y-2">
                 <div>
                   <label for="inp_receiverTeacher" class="block text-xs font-extrabold text-sky-950 mb-1">👨‍🏫 เลือกอาจารย์ประจำสายผู้เซ็นรับสมัคร (แสดงตรงช่องลายเซ็นในใบสมัคร):</label>
@@ -696,7 +705,7 @@
                     <span class="text-[11px] font-bold text-sky-900">✍️ ลายเซ็นอาจารย์ผู้รับสมัคร (เซ็นตรงนี้ได้เลย)</span>
                     <button type="button" onclick="clearOfficerSig()" class="text-[11px] text-rose-600 font-bold underline">ล้างลายเซ็นอาจารย์</button>
                   </div>
-                  <canvas id="sigOfficerMobilePad" width="320" height="75" class="w-full h-18 border-2 border-dashed border-sky-400 rounded-xl bg-white touch-none"></canvas>
+                  <canvas id="sigOfficerMobilePad" width="320" height="75" class="w-full h-20 border-2 border-dashed border-sky-400 rounded-xl bg-white touch-none"></canvas>
                 </div>
               </div>
 
