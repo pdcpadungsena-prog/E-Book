@@ -701,15 +701,19 @@
                 </div>
                 <div class="text-[11px] leading-snug">
                   <div><strong>ชื่อบัญชี:</strong> วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</div>
-                  <div class="text-emerald-100 text-[10px] mt-0.5">* กรุณาตรวจสอบชื่อบัญชีก่อนกดโอนเงินทุกครั้ง และเก็บหลักฐานสลิปไว้แนบด้านล่าง</div>
+                  <div class="text-emerald-100 text-[10px] mt-0.5">* เฉพาะค่ายืนยันสิทธิ์ 1,000 บาท (ไม่รวมค่าเทอม) สามารถโอนเต็ม 1,000 บ. หรือทยอยแบ่งโอนหลายงวดได้ โดยจะตัดยอดรันโควตาเมื่อยอดอนุมัติสะสมครบ 1,000 บาทครับ</div>
                 </div>
               </div>
 
-              <!-- กรอกวันเวลาโอน & แนบสลิป -->
+              <!-- กรอกยอดโอนจริง (ไม่เกิน 1,000 บ.) & วันเวลาโอน -->
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="block text-[11px] font-bold text-slate-700 mb-1">ยอดเงินที่โอน (บาท)</label>
-                  <input type="number" id="inp_transferAmount" value="1000" readonly class="w-full border rounded-xl px-3 py-2 text-xs font-extrabold bg-slate-100 text-emerald-800" />
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">ยอดโอนงวดนี้ (1 - 1,000 บ.) *</label>
+                  <input type="number" id="inp_transferAmount" min="1" max="1000" step="1" value="1000" oninput="syncFormToPaper()" class="w-full border-2 border-emerald-400 focus:border-emerald-700 outline-none rounded-xl px-3 py-2 text-xs font-extrabold bg-white text-emerald-900" />
+                  <div class="flex gap-1 mt-1">
+                    <button type="button" onclick="setApplyTransferAmount(500)" class="flex-1 py-0.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[10px] font-bold">500.-</button>
+                    <button type="button" onclick="setApplyTransferAmount(1000)" class="flex-1 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold">1,000.- (ครบ)</button>
+                  </div>
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-slate-700 mb-1">วัน-เวลาที่โอน (ตามสลิป) *</label>
@@ -718,10 +722,10 @@
               </div>
 
               <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">📎 แนบภาพสลิปการโอนเงิน 1,000 บาท *</label>
-                <label class="flex flex-col items-center justify-center w-full p-3 border-2 border-dashed border-emerald-500 rounded-xl bg-white hover:bg-emerald-50/50 cursor-pointer transition">
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">📎 แนบภาพสลิปการโอนเงินงวดนี้ (เฉพาะค่ายืนยันสิทธิ์) *</label>
+                <label class="flex flex-col items-center justify-center w-full p-3.5 border-2 border-dashed border-emerald-500 rounded-xl bg-white hover:bg-emerald-50/50 cursor-pointer transition text-center">
                   <span id="applySlipUploadLabel" class="text-xs font-bold text-emerald-800">📷 คลิกเลือกรูปสลิปการโอนเงินจากมือถือ/คอมพิวเตอร์</span>
-                  <span class="text-[10px] text-slate-500 mt-0.5">ระบบจะย่อขนาดภาพอัตโนมัติให้อ่านชัดและส่งไว</span>
+                  <span class="text-[10px] text-slate-500 mt-0.5">รองรับไฟล์ .jpg, .png (ระบบย่อขนาดภาพอัตโนมัติ)</span>
                   <input type="file" id="inp_applySlipFile" accept="image/*" onchange="handleSlipFileSelect(event, 'apply')" class="hidden" />
                 </label>
                 <!-- ตัวอย่างภาพสลิปที่อัปโหลด -->
@@ -1004,12 +1008,41 @@
         <!-- กล่องแจ้งผลโควตา / หมายเหตุจากเจ้าหน้าที่ -->
         <div id="lk_statusMessageBox" class="p-3.5 rounded-2xl text-xs leading-relaxed border-2"></div>
 
-        <!-- ส่วนแนบสลิปย้อนหลัง (แสดงเฉพาะเมื่อสถานะเป็น "ยังไม่ชำระเงิน" หรือ "สลิปไม่ผ่าน") -->
+        <!-- กล่องแสดงความคืบหน้าค่ายืนยันสิทธิ์ (ครบ 1,000 บาทตัดยอด) และประวัติสลิปรายงวด -->
+        <div id="lk_paymentProgressWrap" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-slate-900">💳 ความคืบหน้าค่ายืนยันสิทธิ์ (เป้าหมาย 1,000 บาท • ไม่รวมค่าเทอม)</span>
+            <span id="lk_progressRatioText" class="font-extrabold text-emerald-700">0 / 1,000 บาท</span>
+          </div>
+          <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
+            <div id="lk_progressBarFill" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+              <div class="text-[10px] text-emerald-700 font-bold">✅ อนุมัติแล้ว</div>
+              <div id="lk_paidSumText" class="font-extrabold text-sm text-emerald-800">0 บ.</div>
+            </div>
+            <div class="bg-sky-50 border border-sky-200 rounded-xl p-2">
+              <div class="text-[10px] text-sky-700 font-bold">⏳ รอตรวจสอบ</div>
+              <div id="lk_pendingSumText" class="font-extrabold text-sm text-sky-800">0 บ.</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">
+              <div class="text-[10px] text-amber-800 font-bold">📌 คงเหลือ</div>
+              <div id="lk_remainSumText" class="font-extrabold text-sm text-rose-700">1,000 บ.</div>
+            </div>
+          </div>
+          <div id="lk_installmentListWrap" class="hidden space-y-1.5 pt-2 border-t border-slate-200">
+            <div class="font-extrabold text-[11px] text-slate-700">🧾 ประวัติการส่งสลิปค่ายืนยันสิทธิ์รายงวด:</div>
+            <div id="lk_installmentList" class="space-y-1.5"></div>
+          </div>
+        </div>
+
+        <!-- ส่วนแนบสลิปย้อนหลัง / แนบสลิปงวดถัดไป (แสดงอัตโนมัติจนกว่ายอดอนุมัติ+รอตรวจจะครบ 1,000 บาท) -->
         <div id="lk_lateSlipSection" class="hidden space-y-3 pt-2 border-t">
           <div class="bg-[#00a950] text-white rounded-2xl p-4 shadow-md space-y-2">
             <div class="flex items-center justify-between text-xs">
               <span class="font-bold">🏦 ธนาคารกสิกรไทย (KBANK)</span>
-              <span class="bg-white/20 px-2.5 py-0.5 rounded-full font-extrabold">ยอดชำระยืนยันสิทธิ์ 1,000 บาท</span>
+              <span id="lk_bankRemainBadge" class="bg-white/20 px-2.5 py-0.5 rounded-full font-extrabold">ค่ายืนยันสิทธิ์คงเหลือ 1,000 บาท</span>
             </div>
             <div class="bg-white text-slate-900 rounded-xl p-3 flex items-center justify-between gap-2">
               <div>
@@ -1020,13 +1053,14 @@
                 📋 คัดลอกเลขบัญชี
               </button>
             </div>
-            <div class="text-xs"><strong>ชื่อบัญชี:</strong> วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</div>
+            <div class="text-xs"><strong>ชื่อบัญชี:</strong> วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ <span class="opacity-90">(เฉพาะค่ายืนยันสิทธิ์ครบ 1,000 บ. ไม่รวมค่าเทอม)</span></div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">ยอดเงินที่โอน (บาท)</label>
-              <input type="number" id="lk_transferAmount" value="1000" readonly class="w-full border rounded-xl px-3 py-2 text-xs font-extrabold bg-slate-100 text-emerald-800" />
+              <label class="block text-xs font-bold text-slate-700 mb-1">ยอดเงินโอนงวดนี้ (บาท) *</label>
+              <input type="number" id="lk_transferAmount" min="1" max="1000" step="1" value="1000" oninput="updateLookupSlipButtonState()" class="w-full border-2 border-emerald-400 focus:border-emerald-700 outline-none rounded-xl px-3 py-2 text-xs font-extrabold bg-white text-emerald-900" />
+              <div id="lk_quickAmountRow" class="flex gap-1 mt-1"></div>
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">วัน-เวลาที่โอนเงิน (ตามสลิป) *</label>
@@ -1035,36 +1069,36 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">📎 แนบภาพสลิปการโอนเงิน 1,000 บาท *</label>
-            <label class="flex flex-col items-center justify-center w-full p-4 border-2 border-dashed border-emerald-500 rounded-xl bg-emerald-50/30 hover:bg-emerald-50 cursor-pointer transition">
+            <label class="block text-xs font-bold text-slate-700 mb-1">📎 แนบภาพสลิปการโอนเงินงวดนี้ *</label>
+            <label class="flex flex-col items-center justify-center w-full p-4 border-2 border-dashed border-emerald-500 rounded-xl bg-emerald-50/40 hover:bg-emerald-50 cursor-pointer transition text-center">
               <span id="lookupSlipUploadLabel" class="text-xs font-bold text-emerald-800">📷 คลิกเลือกรูปสลิปการโอนเงิน</span>
-              <span class="text-[10px] text-slate-500 mt-0.5">ระบบจะอัปเดตเข้าใบสมัครเดิมโดยไม่ต้องกรอกข้อมูลใหม่</span>
+              <span class="text-[10px] text-slate-500 mt-0.5">รองรับไฟล์ .jpg, .png (ระบบย่อขนาดภาพอัตโนมัติ)</span>
               <input type="file" id="inp_lookupSlipFile" accept="image/*" onchange="handleSlipFileSelect(event, 'lookup')" class="hidden" />
             </label>
             <div id="lookupSlipPreviewWrap" class="hidden mt-2 p-2.5 bg-slate-50 border border-emerald-200 rounded-xl flex items-center gap-3">
               <img id="lookupSlipPreviewImg" src="" alt="ตัวอย่างสลิปย้อนหลัง" class="w-16 h-20 object-cover rounded-lg border" />
               <div class="flex-1 text-xs">
-                <div class="font-bold text-emerald-800">✓ เลือกภาพสลิปเรียบร้อยแล้ว</div>
-                <div id="lookupSlipFileInfo" class="text-[11px] text-slate-500">พร้อมส่งตรวจสอบ</div>
-                <button type="button" onclick="clearSlipSelection('lookup')" class="text-rose-600 font-bold text-[11px] underline mt-1">เปลี่ยนรูปสลิป</button>
+                <div class="font-bold text-emerald-800">✓ แนบภาพสลิปพร้อมส่งแล้ว</div>
+                <div id="lookupSlipFileInfo" class="text-[11px] text-slate-500">-</div>
+                <button type="button" onclick="clearSlipSelection('lookup')" class="text-rose-600 font-bold text-[11px] underline mt-1">ลบและเลือกภาพใหม่</button>
               </div>
             </div>
           </div>
 
           <div id="lookupValidationBox" class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-900">
-            🔒 กรุณาแนบภาพสลิปการโอนเงิน 1,000 บาท และระบุวัน-เวลาที่โอนก่อนจึงจะกดส่งได้
+            🔒 กรุณาแนบภาพสลิปการโอนเงินงวดนี้ก่อน จึงจะสามารถกดส่งตรวจสอบได้
           </div>
 
           <button type="button" id="lk_submitSlipBtn" disabled onclick="submitLateSlip()" class="w-full py-3.5 rounded-2xl border-2 border-slate-300 bg-slate-200 text-slate-500 font-extrabold text-sm cursor-not-allowed transition">
-            🔒 กรุณาแนบภาพสลิป 1,000 บาทก่อนกดส่ง
+            🔒 กรุณาแนบภาพสลิปโอนเงินก่อนกดส่ง
           </button>
         </div>
 
-        <!-- ลิงก์ดูสลิปเดิมกรณีแนบไปแล้ว -->
-        <div id="lk_existingSlipLinkWrap" class="hidden pt-2 border-t flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="text-slate-600 font-semibold">หลักฐานสลิปที่บันทึกไว้ในระบบ:</span>
-          <a id="lk_existingSlipLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold border border-sky-300">
-            🧾 เปิดดูภาพสลิปที่ส่งไว้
+        <!-- ลิงก์ดูภาพสลิปล่าสุดที่ส่งไว้ใน Drive -->
+        <div id="lk_existingSlipLinkWrap" class="hidden pt-2 border-t flex items-center justify-between gap-2 text-xs">
+          <span class="text-slate-600 font-semibold">📎 หลักฐานสลิปล่าสุดในระบบ:</span>
+          <a id="lk_existingSlipLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold">
+            เปิดดูภาพสลิป ↗
           </a>
         </div>
 
@@ -1203,6 +1237,15 @@
       const missingFields = [];
       const isPayNow = document.getElementById('payModeNow')?.checked;
 
+      // ตรวจสอบช่องกรอกข้อมูลจำเป็นครบทุกส่วน (ข้อ 1-6) ช่องใดไม่มีข้อมูลให้ใส่ -
+      REQUIRED_APPLY_FIELDS.forEach(field => {
+        const el = document.getElementById(field.id);
+        const val = (el ? el.value : '').trim();
+        if (!val) {
+          missingFields.push(field);
+        }
+      });
+
       // หากติ๊กเลือกสิทธิ์พี่-น้อง ต้องระบุชื่อพี่/น้องด้วย
       if (document.getElementById('inp_promoSibling')?.checked) {
         const sibVal = (document.getElementById('inp_siblingName')?.value || '').trim();
@@ -1211,33 +1254,35 @@
         }
       }
 
-      // ตรวจสอบความครบถ้วนของข้อมูลทุกส่วนในข้อ 1–6 (ใส่ "-" ได้กรณีไม่มีข้อมูล)
-      REQUIRED_APPLY_FIELDS.forEach(item => {
-        const el = document.getElementById(item.id);
-        if (!el) return;
-        const val = String(el.value || '').trim();
-        if (!val) {
-          missingFields.push(item);
-        }
-      });
-
-      // กรณีเลือกจ่ายเงินทันที ต้องระบุวัน-เวลาโอน และแนบภาพสลิปก่อนกดบันทึก
+      // กรณีเลือกจ่ายเงินทันที ต้องระบุยอดโอน (1 - 1,000 บ.), วัน-เวลาโอน และแนบภาพสลิปก่อนกดบันทึก
       let missingTransferTime = false;
       let missingSlip = false;
+      let invalidTransferAmount = false;
       if (isPayNow) {
+        const amtVal = parseFloat(document.getElementById('inp_transferAmount')?.value || '0');
+        if (isNaN(amtVal) || amtVal < 1 || amtVal > CONFIRM_FEE) invalidTransferAmount = true;
         const dtVal = (document.getElementById('inp_transferDateTime')?.value || '').trim();
         if (!dtVal) missingTransferTime = true;
         if (!applySlipBase64) missingSlip = true;
       }
 
-      const isValid = missingFields.length === 0 && !missingTransferTime && !missingSlip;
+      const isValid = missingFields.length === 0 && !missingTransferTime && !missingSlip && !invalidTransferAmount;
       return {
         isValid,
         isPayNow,
         missingFields,
         missingTransferTime,
-        missingSlip
+        missingSlip,
+        invalidTransferAmount
       };
+    }
+
+    function setApplyTransferAmount(val) {
+      const el = document.getElementById('inp_transferAmount');
+      if (el) {
+        el.value = val;
+        syncFormToPaper();
+      }
     }
 
     function updateSubmitButtonState() {
@@ -1250,15 +1295,20 @@
       if (v.isValid) {
         btn.disabled = false;
         if (v.isPayNow) {
+          const amtVal = Math.round(parseFloat(document.getElementById('inp_transferAmount')?.value || '1000'));
           btn.className = 'cute-btn w-full py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-500 text-slate-950 font-extrabold text-sm';
-          btn.innerText = '✅ ยืนยันการสมัครเรียน & ส่งสลิปเข้าตรวจสอบ';
+          btn.innerText = amtVal < CONFIRM_FEE
+            ? `✅ ยืนยันสมัครเรียน & ส่งสลิปงวดแรก (${amtVal.toLocaleString()} บ.)`
+            : '✅ ยืนยันการสมัครเรียน & ส่งสลิป 1,000 บ. เข้าตรวจสอบ';
           box.className = 'rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-3 text-xs text-emerald-900 font-bold';
-          box.innerHTML = '✅ ข้อมูลครบถ้วนและแนบสลิปเรียบร้อยแล้ว สามารถกดปุ่มยืนยันการสมัครเรียนด้านล่างได้เลยครับ';
+          box.innerHTML = amtVal < CONFIRM_FEE
+            ? `✅ ข้อมูลครบถ้วนและแนบสลิปงวดแรก (${amtVal.toLocaleString()} บ.) แล้ว สามารถมาแนบสลิปส่วนที่เหลืออีก ${(CONFIRM_FEE - amtVal).toLocaleString()} บ. ในหน้าตรวจสถานะได้ภายหลังครับ`
+            : '✅ ข้อมูลครบถ้วนและแนบสลิป 1,000 บ. เรียบร้อยแล้ว สามารถกดปุ่มยืนยันการสมัครเรียนด้านล่างได้เลยครับ';
         } else {
           btn.className = 'cute-btn w-full py-3.5 rounded-2xl bg-amber-300 hover:bg-amber-400 text-slate-950 font-extrabold text-sm';
-          btn.innerText = '📝 ส่งใบสมัครไว้ก่อน (มาแนบสลิปยืนยันสิทธิ์ภายหลัง)';
+          btn.innerText = '📝 ยืนยันส่งใบสมัครไว้ก่อน (ยังไม่ชำระเงิน)';
           box.className = 'rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-3 text-xs text-emerald-900 font-bold';
-          box.innerHTML = '✅ กรอกข้อมูลครบทุกส่วนแล้ว สามารถกดส่งใบสมัครไว้ก่อนได้ทันทีครับ';
+          box.innerHTML = '✅ กรอกข้อมูลครบทุกส่วนเรียบร้อยแล้ว สามารถกดปุ่มยืนยันส่งใบสมัครไว้ก่อนด้านล่างได้เลยครับ';
         }
         return;
       }
@@ -1273,19 +1323,23 @@
         const moreTxt = v.missingFields.length > 4 ? ` และอีก ${v.missingFields.length - 4} ช่อง` : '';
         issues.push(`<div>📝 <strong>ยังกรอกข้อมูลไม่ครบ (${v.missingFields.length} ช่อง):</strong> ${previewNames}${moreTxt} <span class="text-slate-600">(ช่องใดไม่มีข้อมูลให้ใส่ <strong>-</strong>)</span></div>`);
       }
+      if (v.invalidTransferAmount) {
+        issues.push('<div class="text-rose-700 font-extrabold">💳 กรุณาระบุยอดเงินโอนค่ายืนยันสิทธิ์ระหว่าง 1 – 1,000 บาท (ไม่รวมค่าเทอม)</div>');
+      }
       if (v.missingTransferTime) {
         issues.push('<div>🕒 <strong>กรุณากรอกวัน-เวลาที่โอนเงิน</strong> (ตามสลิป)</div>');
       }
       if (v.missingSlip) {
-        issues.push('<div class="text-rose-700 font-extrabold">📷 เลือกชำระเงินทันที: กรุณาแนบภาพสลิปการโอนเงิน 1,000 บาทก่อน จึงจะกดบันทึกได้</div>');
+        issues.push('<div class="text-rose-700 font-extrabold">📷 เลือกชำระเงินทันที: กรุณาแนบภาพสลิปการโอนเงินก่อน จึงจะกดบันทึกได้</div>');
       }
 
-      if (v.isPayNow && v.missingSlip && v.missingFields.length === 0 && !v.missingTransferTime) {
-        btn.innerText = '🔒 กรุณาแนบภาพสลิป 1,000 บาทก่อนกดบันทึก';
+      if (v.isPayNow && v.missingSlip && v.missingFields.length === 0 && !v.missingTransferTime && !v.invalidTransferAmount) {
+        btn.innerText = '🔒 กรุณาแนบภาพสลิปโอนเงินก่อนกดบันทึก';
       } else if (v.isPayNow && v.missingSlip) {
         btn.innerText = '🔒 กรอกข้อมูลให้ครบทุกส่วน & แนบสลิปก่อนกดบันทึก';
       } else {
-        btn.innerText = `🔒 กรุณากรอกข้อมูลให้ครบทุกส่วนก่อนกดบันทึก (ขาดอีก ${v.missingFields.length + (v.missingTransferTime ? 1 : 0)} ช่อง)`;
+        const missingCount = v.missingFields.length + (v.missingTransferTime ? 1 : 0) + (v.invalidTransferAmount ? 1 : 0);
+        btn.innerText = `🔒 กรุณากรอกข้อมูลให้ครบทุกส่วนก่อนกดบันทึก (ขาดอีก ${missingCount} ช่อง)`;
       }
 
       box.className = 'rounded-2xl border-2 border-amber-400 bg-amber-50 p-3 text-xs text-amber-950 space-y-2';
@@ -1305,23 +1359,41 @@
       if (v.missingFields.length > 0) {
         targetEl = document.getElementById(v.missingFields[0].id);
         msg = `กรุณากรอก "${v.missingFields[0].label}" (หากไม่มีข้อมูลให้ใส่เครื่องหมาย - )`;
+      } else if (v.invalidTransferAmount) {
+        targetEl = document.getElementById('inp_transferAmount');
+        msg = 'กรุณาระบุยอดโอนค่ายืนยันสิทธิ์ระหว่าง 1 - 1,000 บาทครับ';
       } else if (v.missingTransferTime) {
         targetEl = document.getElementById('inp_transferDateTime');
         msg = 'กรุณากรอกวัน-เวลาที่โอนเงินตามสลิปครับ';
       } else if (v.missingSlip) {
         targetEl = document.getElementById('bankTransferBox');
-        msg = 'กรุณาแนบภาพสลิปการโอนเงิน 1,000 บาทก่อนกดบันทึกครับ';
+        msg = 'กรุณาแนบภาพสลิปการโอนเงินก่อนกดบันทึกครับ';
       }
 
       if (targetEl) {
         targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
         if (typeof targetEl.focus === 'function' && targetEl.tagName !== 'DIV') {
-          targetEl.focus();
+          setTimeout(() => targetEl.focus(), 250);
         }
-        targetEl.classList.add('ring-2', 'ring-rose-500', 'border-rose-500');
-        setTimeout(() => targetEl.classList.remove('ring-2', 'ring-rose-500', 'border-rose-500'), 2500);
+        targetEl.classList.add('ring-4', 'ring-rose-400');
+        setTimeout(() => targetEl.classList.remove('ring-4', 'ring-rose-400'), 1800);
       }
       if (msg) showToast(msg, '⚠️');
+    }
+
+    function getLookupMaxAddableAmount() {
+      if (!currentLookupApplicant) return CONFIRM_FEE;
+      const paid = Number(currentLookupApplicant.paidAmount || 0);
+      const pending = Number(currentLookupApplicant.pendingAmount || 0);
+      return Math.max(0, CONFIRM_FEE - paid - pending);
+    }
+
+    function setLookupTransferAmount(val) {
+      const el = document.getElementById('lk_transferAmount');
+      if (el) {
+        el.value = val;
+        updateLookupSlipButtonState();
+      }
     }
 
     function updateLookupSlipButtonState() {
@@ -1329,25 +1401,34 @@
       const box = document.getElementById('lookupValidationBox');
       if (!btn || !box || isSubmittingLateSlip) return;
 
+      const maxAddable = getLookupMaxAddableAmount();
+      const amtVal = Math.round(parseFloat(document.getElementById('lk_transferAmount')?.value || '0'));
       const dtVal = (document.getElementById('lk_transferDateTime')?.value || '').trim();
-      const ready = Boolean(lookupSlipBase64) && Boolean(dtVal);
+      const validAmt = !isNaN(amtVal) && amtVal >= 1 && amtVal <= maxAddable;
+      const ready = Boolean(lookupSlipBase64) && Boolean(dtVal) && validAmt;
 
       if (ready) {
         btn.disabled = false;
         btn.className = 'cute-btn w-full py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-500 text-slate-950 font-extrabold text-sm';
-        btn.innerText = '✅ ส่งสลิปยืนยันสิทธิ์ 1,000 บาท เข้าตรวจสอบ';
+        btn.innerText = `✅ ส่งสลิปค่ายืนยันสิทธิ์ (${amtVal.toLocaleString()} บาท) เข้าตรวจสอบ`;
         box.className = 'rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-[11px] font-bold text-emerald-900';
-        box.innerText = '✅ แนบภาพสลิปและระบุเวลาโอนครบถ้วนแล้ว กดส่งตรวจสอบได้เลยครับ';
+        box.innerText = `✅ แนบภาพสลิปยอด ${amtVal.toLocaleString()} บ. และระบุเวลาโอนครบถ้วนแล้ว กดส่งตรวจสอบได้เลยครับ`;
       } else {
         btn.disabled = true;
         btn.className = 'w-full py-3.5 rounded-2xl border-2 border-slate-300 bg-slate-200 text-slate-500 font-extrabold text-sm cursor-not-allowed transition';
-        btn.innerText = !lookupSlipBase64
-          ? '🔒 กรุณาแนบภาพสลิป 1,000 บาทก่อนกดส่ง'
-          : '🔒 กรุณาระบุวัน-เวลาที่โอนเงินก่อนกดส่ง';
-        box.className = 'rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-900';
-        box.innerText = !lookupSlipBase64
-          ? '🔒 กรุณาแนบภาพสลิปการโอนเงิน 1,000 บาทก่อน จึงจะสามารถกดส่งตรวจสอบได้'
-          : '🔒 กรุณาระบุวัน-เวลาที่โอนเงินตามสลิปให้ครบถ้วนก่อนกดส่ง';
+        if (!validAmt) {
+          btn.innerText = `🔒 กรุณาระบุยอดโอน 1 – ${maxAddable.toLocaleString()} บาท`;
+          box.className = 'rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-[11px] font-bold text-rose-800';
+          box.innerText = `⚠️ ยอดโอนงวดนี้ต้องอยู่ระหว่าง 1 ถึง ${maxAddable.toLocaleString()} บาท (เฉพาะส่วนค่ายืนยันสิทธิ์ที่เหลือ ไม่รวมค่าเทอม)`;
+        } else if (!lookupSlipBase64) {
+          btn.innerText = '🔒 กรุณาแนบภาพสลิปโอนเงินก่อนกดส่ง';
+          box.className = 'rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-900';
+          box.innerText = '🔒 กรุณาแนบภาพสลิปการโอนเงินงวดนี้ก่อน จึงจะสามารถกดส่งตรวจสอบได้';
+        } else {
+          btn.innerText = '🔒 กรุณาระบุวัน-เวลาที่โอนเงินก่อนกดส่ง';
+          box.className = 'rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-900';
+          box.innerText = '🔒 กรุณาระบุวัน-เวลาที่โอนเงินตามสลิปให้ครบถ้วนก่อนกดส่ง';
+        }
       }
     }
 
@@ -2406,8 +2487,9 @@
 
       // สถานะชำระเงินบนหัวกระดาษใบสมัคร
       const isPayNow = document.getElementById('payModeNow').checked;
+      const curAmt = Math.round(parseFloat(document.getElementById('inp_transferAmount')?.value || '1000')) || 0;
       document.getElementById('p1_payStatusPaper').innerText = isPayNow
-        ? (applySlipBase64 ? 'แนบสลิปแล้ว (รอตรวจสอบ)' : 'รอแนบสลิป 1,000.-')
+        ? (applySlipBase64 ? `แนบสลิป ${curAmt.toLocaleString()}.- (รอตรวจ)` : `รอแนบสลิป ${curAmt.toLocaleString()}.-`)
         : 'ยังไม่ชำระเงิน';
 
       const level = document.getElementById('inp_level').value;
@@ -2931,7 +3013,7 @@
         sigApplicantDataUrl: exportSignatureDataUrl(document.getElementById('sigApplicant')) || exportSignatureDataUrl(document.getElementById('sigMobilePad')),
         sigOfficerDataUrl: exportSignatureDataUrl(document.getElementById('sigOfficer'))
       };
-
+      const actualTransferAmt = isPayNow ? Math.round(parseFloat(document.getElementById('inp_transferAmount')?.value || '1000')) : 0;
       const payload = {
         action: 'submit',
         applicant: newApp,
@@ -2939,7 +3021,7 @@
         lineGroupId: activeGuidance.lineGroupId || '',
         htmlSnapshot: buildCleanPdfHtmlSnapshot(),
         slipBase64: isPayNow ? applySlipBase64 : '',
-        transferAmount: isPayNow ? CONFIRM_FEE : 0,
+        transferAmount: actualTransferAmt,
         transferDateTime: isPayNow ? (document.getElementById('inp_transferDateTime').value.trim() || getNowThaiDateTimeStr()) : ''
       };
 
@@ -2966,7 +3048,7 @@
           await syncQuotaFromCloud();
 
           const statusHtml = result.paymentStatus === 'รอตรวจสอบสลิป'
-            ? `<span class="text-sky-700 font-bold">รอตรวจสอบสลิป (แนบสลิป 1,000 บาทเรียบร้อย)</span>`
+            ? `<span class="text-sky-700 font-bold">รอตรวจสอบสลิป (แนบสลิปงวดที่ 1 ยอด ${actualTransferAmt.toLocaleString()} บาทเรียบร้อย${actualTransferAmt < CONFIRM_FEE ? ' • คงเหลือ ' + (CONFIRM_FEE - actualTransferAmt).toLocaleString() + ' บ.' : ''})</span>`
             : `<span class="text-amber-700 font-bold">ยังไม่ชำระเงิน (สามารถมาแนบสลิปย้อนหลังได้)</span>`;
 
           const hasLineGroupAfterSlip = isPayNow && (result.matchedLineGroup || (Array.isArray(result.teamLineGroups) && result.teamLineGroups.length > 0) || cloudLineGroups.length > 0);
@@ -3069,6 +3151,47 @@
       const existingSlipLink = document.getElementById('lk_existingSlipLink');
 
       const status = a.paymentStatus || 'ยังไม่ชำระเงิน';
+      const paidAmt = Number(a.paidAmount || (status === 'อนุมัติแล้ว' ? CONFIRM_FEE : 0));
+      const pendingAmt = Number(a.pendingAmount || (status === 'รอตรวจสอบสลิป' ? (a.transferAmount || 0) : 0));
+      const remainAmt = Math.max(0, CONFIRM_FEE - paidAmt);
+      const maxAddable = Math.max(0, CONFIRM_FEE - paidAmt - pendingAmt);
+      const payments = Array.isArray(a.payments) ? a.payments : [];
+
+      // อัปเดตกล่องความคืบหน้าค่ายืนยันสิทธิ์ 1,000 บาท และประวัติสลิปรายงวด
+      const pct = Math.min(100, Math.round((paidAmt / CONFIRM_FEE) * 100));
+      document.getElementById('lk_progressRatioText').innerText = `${paidAmt.toLocaleString()} / 1,000 บาท (${pct}%)`;
+      document.getElementById('lk_progressBarFill').style.width = `${pct}%`;
+      document.getElementById('lk_paidSumText').innerText = `${paidAmt.toLocaleString()} บ.`;
+      document.getElementById('lk_pendingSumText').innerText = `${pendingAmt.toLocaleString()} บ.`;
+      document.getElementById('lk_remainSumText').innerText = `${remainAmt.toLocaleString()} บ.`;
+
+      const instWrap = document.getElementById('lk_installmentListWrap');
+      const instListEl = document.getElementById('lk_installmentList');
+      if (payments.length > 0) {
+        instWrap.classList.remove('hidden');
+        instListEl.innerHTML = payments.map(p => {
+          const pBadge = p.status === 'อนุมัติแล้ว'
+            ? '<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-full text-[10px] font-extrabold">✅ อนุมัติแล้ว</span>'
+            : (p.status === 'ไม่ผ่าน'
+                ? '<span class="bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-full text-[10px] font-extrabold">❌ ไม่ผ่าน</span>'
+                : '<span class="bg-sky-100 text-sky-800 border border-sky-300 px-2 py-0.5 rounded-full text-[10px] font-extrabold">⏳ รอตรวจสอบ</span>');
+          return `
+            <div class="bg-white border border-slate-200 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <div>
+                <div class="font-extrabold text-slate-900">งวดที่ ${p.installmentNo} • <span class="text-emerald-700">${Number(p.amount || 0).toLocaleString()} บาท</span></div>
+                <div class="text-[10px] text-slate-500">เวลาโอน: ${p.transferDateTime || '-'}${p.note && p.note !== '-' ? ` • หมายเหตุ: ${p.note}` : ''}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${pBadge}
+                ${p.slipUrl && p.slipUrl.startsWith('http') ? `<a href="${p.slipUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[10px]">ดูสลิป</a>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        instWrap.classList.add('hidden');
+        instListEl.innerHTML = '';
+      }
 
       // สรุปสถานะทุนเรียนดี & การตรวจ ปพ.1 ฉบับจริง
       let goodGradeHtml = '';
@@ -3088,45 +3211,52 @@
 
       if (status === 'อนุมัติแล้ว') {
         badge.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold border-2 bg-emerald-100 text-emerald-900 border-emerald-500';
-        badge.innerText = '✅ อนุมัติการชำระเงินแล้ว';
+        badge.innerText = '✅ ยืนยันสิทธิ์ครบ 1,000 บ. แล้ว';
         msgBox.className = 'p-4 rounded-2xl text-xs leading-relaxed border-2 bg-emerald-50 border-emerald-400 text-emerald-950 space-y-1.5';
-        let quotaMsg = `<div class="font-bold text-slate-800">ยืนยันสิทธิ์เข้าศึกษาต่อเรียบร้อยแล้ว (ค่าเทอมสุทธิ ${Number(a.netTuition || 0).toLocaleString()} บาท)</div>`;
+        let quotaMsg = `<div class="font-bold text-slate-800">ชำระค่ายืนยันสิทธิ์ครบ 1,000 บาทเรียบร้อยแล้ว (ค่าเทอมสุทธิ ${Number(a.netTuition || 0).toLocaleString()} บาท ชำระเพิ่มเติมวันมอบตัว/เปิดเรียน)</div>`;
         if (a.promoEarlyBird && a.quotaOrderNo) {
-          quotaMsg = `<div class="text-sm font-extrabold text-emerald-800">🎉 ยินดีด้วย! คุณได้รับสิทธิ์โควตา 30 คนแรก (ลำดับสิทธิ์ที่ ${a.quotaOrderNo} / 30) ลดค่าเทอม 1,000 บาท</div>`;
+          quotaMsg = `<div class="text-sm font-extrabold text-emerald-800">🎉 ยินดีด้วย! คุณชำระยืนยันสิทธิ์ครบ 1,000 บ. และได้รับสิทธิ์โควตา 30 คนแรก (ลำดับสิทธิ์ที่ ${a.quotaOrderNo} / 30) ลดค่าเทอม 1,000 บาท</div>`;
         } else if (a.reserveOrderNo) {
-          quotaMsg = `<div class="text-sm font-extrabold text-amber-900 bg-amber-100 border border-amber-300 p-2.5 rounded-xl">🏅 คุณได้รับ "สิทธิ์สำรอง" ลำดับที่ ${a.reserveOrderNo} (สำหรับเลื่อนขึ้นรับส่วนลด 1,000 บาท กรณีลำดับที่ 1–30 สละสิทธิ์)</div>`;
+          quotaMsg = `<div class="text-sm font-extrabold text-amber-900 bg-amber-100 border border-amber-300 p-2.5 rounded-xl">🏅 คุณชำระยืนยันสิทธิ์ครบ 1,000 บ. และได้รับ "สิทธิ์สำรอง" ลำดับที่ ${a.reserveOrderNo} (สำหรับเลื่อนขึ้นรับส่วนลด 1,000 บาท กรณีลำดับที่ 1–30 สละสิทธิ์)</div>`;
         }
         msgBox.innerHTML = `
           ${quotaMsg}
-          <div><strong>วัน-เวลาที่อนุมัติ:</strong> ${a.approvedAt || '-'} ${a.approvedBy ? `| <strong>ผู้อนุมัติ:</strong> ${a.approvedBy}` : ''}</div>
-          <div><strong>หมายเหตุ:</strong> ${a.adminNote || 'ชำระเงินยืนยันสิทธิ์ 1,000 บาทเรียบร้อย'}</div>
+          <div><strong>วัน-เวลาที่อนุมัติครบยอด:</strong> ${a.approvedAt || '-'} ${a.approvedBy ? `| <strong>ผู้อนุมัติ:</strong> ${a.approvedBy}` : ''}</div>
+          <div><strong>หมายเหตุ:</strong> ${a.adminNote || 'ชำระค่ายืนยันสิทธิ์ครบ 1,000 บาทเรียบร้อย (ค่าเทอมชำระเพิ่มวันมอบตัว/เปิดเรียน)'}</div>
           ${siblingHtml}
           ${goodGradeHtml}
         `;
-        slipSection.classList.add('hidden');
+      } else if (status === 'ชำระบางส่วน') {
+        badge.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold border-2 bg-indigo-100 text-indigo-900 border-indigo-500';
+        badge.innerText = `💳 ชำระบางส่วน (${paidAmt.toLocaleString()}/1,000 บ.)`;
+        msgBox.className = 'p-4 rounded-2xl text-xs leading-relaxed border-2 bg-indigo-50 border-indigo-300 text-indigo-950 space-y-1.5';
+        msgBox.innerHTML = `
+          <div class="font-extrabold text-sm">อนุมัติค่ายืนยันสิทธิ์แล้ว ${paidAmt.toLocaleString()} บาท — คงเหลืออีก ${remainAmt.toLocaleString()} บาท</div>
+          <div>กรุณาโอนส่วนที่เหลืออีก <strong>${remainAmt.toLocaleString()} บาท</strong> และแนบสลิปงวดถัดไปด้านล่าง เมื่ออนุมัติยอดสะสมครบ 1,000 บาท ระบบจะตัดยอดรันสิทธิ์โควตา 30 คนแรก (หรือสิทธิ์สำรอง) ทันทีครับ</div>
+          ${siblingHtml}
+          ${goodGradeHtml}
+        `;
       } else if (status === 'รอตรวจสอบสลิป') {
         badge.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold border-2 bg-sky-100 text-sky-900 border-sky-500';
         badge.innerText = '⏳ รอตรวจสอบสลิป';
         msgBox.className = 'p-4 rounded-2xl text-xs leading-relaxed border-2 bg-sky-50 border-sky-300 text-sky-950 space-y-1.5';
         msgBox.innerHTML = `
           <div class="font-extrabold text-sm">วิทยาลัยได้รับภาพสลิปโอนเงินของคุณเรียบร้อยแล้ว</div>
-          <div><strong>ยอดโอน:</strong> ${Number(a.transferAmount || 1000).toLocaleString()} บาท | <strong>เวลาโอน:</strong> ${a.transferDateTime || '-'}</div>
-          <div>กรุณารอเจ้าหน้าที่หรืออาจารย์ประจำสายตรวจสอบยอดและกดอนุมัติเพื่อยืนยันลำดับโควตา 30 คนแรก (หรือสิทธิ์สำรอง) ครับ</div>
+          <div><strong>อนุมัติแล้ว:</strong> ${paidAmt.toLocaleString()} บ. | <strong>รอตรวจสอบ:</strong> ${pendingAmt.toLocaleString()} บ. | <strong>คงเหลือ:</strong> ${remainAmt.toLocaleString()} บ.</div>
+          <div>${maxAddable > 0 ? `หากต้องการโอนส่วนที่เหลืออีก <strong>${maxAddable.toLocaleString()} บาท</strong> สามารถแนบสลิปงวดถัดไปเพิ่มด้านล่างได้เลยครับ` : 'กรุณารอเจ้าหน้าที่หรืออาจารย์ประจำสายตรวจสอบยอดและกดอนุมัติเพื่อยืนยันลำดับโควตาครับ'}</div>
           ${siblingHtml}
           ${goodGradeHtml}
         `;
-        slipSection.classList.add('hidden');
       } else if (status === 'สลิปไม่ผ่าน') {
         badge.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold border-2 bg-rose-100 text-rose-900 border-rose-500';
         badge.innerText = '❌ สลิปไม่ผ่าน / กรุณาแนบใหม่';
         msgBox.className = 'p-4 rounded-2xl text-xs leading-relaxed border-2 bg-rose-50 border-rose-300 text-rose-900 space-y-1.5';
         msgBox.innerHTML = `
           <div class="font-extrabold text-sm">กรุณาตรวจสอบและแนบภาพสลิปใหม่อีกครั้ง</div>
-          <div><strong>เหตุผลจากเจ้าหน้าที่:</strong> ${a.adminNote || 'ภาพสลิปไม่ชัดเจนหรือยอดโอนไม่ตรง 1,000 บาท'}</div>
+          <div><strong>เหตุผลจากเจ้าหน้าที่:</strong> ${a.adminNote || 'ภาพสลิปไม่ชัดเจนหรือยอดโอนไม่ตรง'}</div>
           ${siblingHtml}
           ${goodGradeHtml}
         `;
-        slipSection.classList.remove('hidden');
       } else {
         badge.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold border-2 bg-amber-100 text-amber-900 border-amber-500';
         badge.innerText = '🕒 ยังไม่ชำระเงินยืนยันสิทธิ์';
@@ -3136,13 +3266,33 @@
           ? `โควตา 30 คนแรก (ลดค่าเทอม 1,000 บาท) ปัจจุบันคงเหลือ <strong>${remain} / 30 สิทธิ์</strong>`
           : `โควตา 30 คนแรกครบแล้ว — แนบสลิปเพื่อรับ <strong>สิทธิ์สำรอง</strong> (กรณีลำดับที่ 1–30 สละสิทธิ์)`;
         msgBox.innerHTML = `
-          <div class="font-extrabold text-sm">ใบสมัครของคุณอยู่ในระบบแล้ว แต่ยังไม่ได้แนบสลิปชำระเงิน 1,000 บาท</div>
+          <div class="font-extrabold text-sm">ใบสมัครของคุณอยู่ในระบบแล้ว แต่ยังไม่ได้แนบสลิปค่ายืนยันสิทธิ์ (เป้าหมาย 1,000 บาท)</div>
           <div>${quotaLine}</div>
-          <div>สามารถโอนเงินและแนบสลิปด้านล่างนี้เพื่อยืนยันสิทธิ์เข้าเรียนได้ทันทีโดยไม่ต้องกรอกใบสมัครใหม่ครับ</div>
+          <div>สามารถโอนเต็ม 1,000 บาท หรือทยอยแบ่งโอนแล้วแนบสลิปด้านล่างได้ทันทีโดยไม่ต้องกรอกใบสมัครใหม่ครับ</div>
           ${siblingHtml}
           ${goodGradeHtml}
         `;
+      }
+
+      // เปิดกล่องแนบสลิปให้อัตโนมัติหากยอดอนุมัติ + รอตรวจสอบยังไม่ครบ 1,000 บาท
+      if (maxAddable > 0 && status !== 'อนุมัติแล้ว') {
         slipSection.classList.remove('hidden');
+        document.getElementById('lk_bankRemainBadge').innerText = `แนบได้อีกสูงสุด ${maxAddable.toLocaleString()} บาท`;
+        const amtInp = document.getElementById('lk_transferAmount');
+        amtInp.max = maxAddable;
+        amtInp.value = maxAddable;
+
+        const quickRow = document.getElementById('lk_quickAmountRow');
+        if (quickRow) {
+          let qHtml = '';
+          if (maxAddable >= 500 && maxAddable > 500) {
+            qHtml += `<button type="button" onclick="setLookupTransferAmount(500)" class="flex-1 py-0.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[10px] font-bold">500.-</button>`;
+          }
+          qHtml += `<button type="button" onclick="setLookupTransferAmount(${maxAddable})" class="flex-1 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold">โอนครบที่เหลือ (${maxAddable.toLocaleString()}.-)</button>`;
+          quickRow.innerHTML = qHtml;
+        }
+      } else {
+        slipSection.classList.add('hidden');
       }
 
       if (a.slipUrl && a.slipUrl.startsWith('http')) {
@@ -3152,10 +3302,10 @@
         existingSlipWrap.classList.add('hidden');
       }
 
-      // แสดงปุ่มเข้ากลุ่ม LINE ของโรงเรียนเฉพาะเมื่อผู้สมัครแนบสลิปเรียบร้อยแล้วเท่านั้น
+      // แสดงปุ่มเข้ากลุ่ม LINE ของโรงเรียนเมื่อมีการแนบสลิปเข้ามาแล้วอย่างน้อย 1 งวด
       const lkLineWrap = document.getElementById('lk_lineGroupWrap');
       const lkLineLabel = document.getElementById('lk_lineGroupLabel');
-      const slipDone = status === 'รอตรวจสอบสลิป' || status === 'อนุมัติแล้ว';
+      const slipDone = paidAmt > 0 || pendingAmt > 0 || status === 'รอตรวจสอบสลิป' || status === 'อนุมัติแล้ว' || status === 'ชำระบางส่วน';
       const bestGroup = activeMatchedLineGroup || (activeTeamLineGroups.length > 0 ? activeTeamLineGroups[0] : null);
       if (lkLineWrap && slipDone && bestGroup && bestGroup.lineUrl) {
         lkLineLabel.innerText = `💬 กลุ่ม LINE ${bestGroup.schoolName || a.gradSchool || 'โรงเรียนของคุณ'}:`;
@@ -3170,8 +3320,15 @@
     async function submitLateSlip() {
       if (!currentLookupApplicant) return;
       const dtVal = (document.getElementById('lk_transferDateTime')?.value || '').trim();
+      const maxAddable = getLookupMaxAddableAmount();
+      const transferAmt = Math.round(parseFloat(document.getElementById('lk_transferAmount')?.value || '0'));
+
+      if (isNaN(transferAmt) || transferAmt < 1 || transferAmt > maxAddable) {
+        showToast(`กรุณาระบุยอดเงินโอนระหว่าง 1 – ${maxAddable.toLocaleString()} บาทครับ`, '⚠️');
+        return;
+      }
       if (!lookupSlipBase64) {
-        showToast('กรุณาเลือกรูปภาพสลิปการโอนเงิน 1,000 บาทก่อนกดส่งครับ', '⚠️');
+        showToast('กรุณาเลือกรูปภาพสลิปการโอนเงินก่อนกดส่งครับ', '⚠️');
         return;
       }
       if (!dtVal) {
@@ -3191,7 +3348,7 @@
         queueNo: currentLookupApplicant.queueNo,
         folderId: FOLDER_ID,
         slipBase64: lookupSlipBase64,
-        transferAmount: CONFIRM_FEE,
+        transferAmount: transferAmt,
         transferDateTime: document.getElementById('lk_transferDateTime').value.trim() || getNowThaiDateTimeStr()
       };
 
@@ -3213,14 +3370,15 @@
           await syncQuotaFromCloud();
           const hasLineGroup = !!(activeMatchedLineGroup || activeTeamLineGroups.length > 0);
           openResultModal(
-            'ส่งสลิปยืนยันสิทธิ์เรียบร้อยแล้ว!',
+            'ส่งสลิปค่ายืนยันสิทธิ์เรียบร้อยแล้ว!',
             'ระบบได้อัปเดตหลักฐานการโอนเงินเข้าสู่ใบสมัครเดิมของคุณแล้ว',
             `
               <div><strong>เลขประจำตัวผู้สมัคร:</strong> ${json.applicant.studentCode}</div>
               <div><strong>ชื่อผู้สมัคร:</strong> ${json.applicant.prefix}${json.applicant.fullName}</div>
-              <div><strong>สถานะปัจจุบัน:</strong> <span class="text-sky-700 font-bold">รอตรวจสอบสลิป</span></div>
+              <div><strong>ยอดโอนงวดนี้:</strong> <span class="text-emerald-700 font-extrabold">${transferAmt.toLocaleString()} บาท</span> (อนุมัติแล้ว ${Number(json.applicant.paidAmount || 0).toLocaleString()} บ. • รอตรวจสอบ ${Number(json.applicant.pendingAmount || 0).toLocaleString()} บ.)</div>
+              <div><strong>สถานะปัจจุบัน:</strong> <span class="text-sky-700 font-bold">${json.applicant.paymentStatus || 'รอตรวจสอบสลิป'}</span></div>
               ${hasLineGroup ? '<div class="pt-1.5"><button type="button" onclick="reopenActiveLineGroupPopup()" class="w-full py-2 rounded-xl bg-[#06c755] hover:bg-[#05b34c] text-white font-extrabold text-xs">💬 เปิด QR / เข้าร่วมกลุ่ม LINE โรงเรียนอีกครั้ง</button></div>' : ''}
-              <div class="text-[11px] text-slate-600 pt-1">เจ้าหน้าที่จะตรวจสอบยอดและกดอนุมัติเพื่อยืนยันสิทธิ์โควตา 30 คนแรกให้โดยเร็วที่สุดครับ</div>
+              <div class="text-[11px] text-slate-600 pt-1">เมื่อเจ้าหน้าที่ตรวจสอบและอนุมัติยอดสะสมครบ 1,000 บาท ระบบจะตัดยอดรันสิทธิ์โควตา 30 คนแรกให้ทันทีครับ</div>
             `,
             '🧾',
             false
