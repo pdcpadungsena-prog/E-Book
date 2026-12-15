@@ -241,13 +241,28 @@
               <div id="sm_statusBadge" class="px-3 py-1 rounded-full text-xs font-extrabold border">-</div>
             </div>
 
+            <!-- ความคืบหน้าค่ายืนยันสิทธิ์ 1,000 บาท & ปุ่มเลือกตรวจสลิปรายงวด -->
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 space-y-2 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="font-extrabold text-slate-800">💳 ยอดยืนยันสิทธิ์สะสม (ตัดโควตาเมื่อครบ 1,000 บ.)</span>
+                <strong id="sm_paidSummary" class="text-emerald-700">0 / 1,000 บ.</strong>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="sm_progressBar" class="h-full bg-emerald-500 transition-all" style="width: 0%;"></div>
+              </div>
+              <div class="space-y-1 pt-1">
+                <div class="text-[11px] font-bold text-slate-600">เลือกงวดสลิปเพื่อดูภาพและอนุมัติ / ปฏิเสธแยกทีละงวด:</div>
+                <div id="sm_installmentsList" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+
             <div class="grid grid-cols-2 gap-2.5 text-xs bg-slate-50 p-3.5 rounded-2xl border">
               <div>
-                <span class="text-slate-500 block text-[11px]">ยอดโอนที่แจ้ง</span>
+                <span class="text-slate-500 block text-[11px]">ยอดโอนงวดที่เลือก</span>
                 <strong id="sm_amount" class="text-emerald-700">1,000 บาท</strong>
               </div>
               <div>
-                <span class="text-slate-500 block text-[11px]">วัน-เวลาที่โอน</span>
+                <span class="text-slate-500 block text-[11px]">วัน-เวลาโอนงวดที่เลือก</span>
                 <strong id="sm_transferTime" class="text-slate-800">-</strong>
               </div>
               <div>
@@ -749,7 +764,8 @@
             <select id="filterPayment" onchange="renderAdminList()" class="lg:col-span-2 border-2 border-emerald-400 bg-emerald-50/40 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-800">
               <option value="">ทุกสถานะชำระเงิน</option>
               <option value="รอตรวจสอบสลิป">⏳ รอตรวจสอบสลิป</option>
-              <option value="อนุมัติแล้ว">✅ อนุมัติแล้ว</option>
+              <option value="ชำระบางส่วน">💳 ชำระบางส่วน (ยังไม่ครบ 1,000)</option>
+              <option value="อนุมัติแล้ว">✅ อนุมัติแล้ว (ครบ 1,000)</option>
               <option value="ยังไม่ชำระเงิน">📞 ยังไม่ชำระเงิน</option>
               <option value="สลิปไม่ผ่าน">❌ สลิปไม่ผ่าน</option>
             </select>
@@ -1154,6 +1170,7 @@
     // =========================================================================
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbyGo_AM-bWjoNQeeh3Ox_eHYhH5DFuVvMLQ-LNRcQXLQCq1Pgkp_wjyFMCwFZ1ZkXC5/exec';
     const MAX_EARLY_BIRD = 30;
+    const CONFIRM_FEE = 1000;
     const ADMIN_SESSION_KEY = 'pdc_admin_session_v1';
 
     let currentAdminAuth = null; // { phone, password }
@@ -1164,6 +1181,7 @@
     let lineGroups = [];
     let teamTeachersAll = [];
     let inspectingApplicant = null;
+    let inspectingPaymentId = '';
     let verifyingGpaApplicant = null;
     let promotingApplicant = null;
     let editingAdminLgId = '';
@@ -1453,7 +1471,7 @@
     }
 
     function recomputeLocalStatsIfNeeded() {
-      let approvedQuota = 0, reserveCount = 0, pending = 0, unpaid = 0, rejected = 0;
+      let approvedQuota = 0, reserveCount = 0, pending = 0, partial = 0, unpaid = 0, rejected = 0;
       const usedSet = {};
       applicants.forEach(a => {
         const st = a.paymentStatus || 'ยังไม่ชำระเงิน';
@@ -1466,6 +1484,7 @@
             reserveCount++;
           }
         } else if (st === 'รอตรวจสอบสลิป') pending++;
+        else if (st === 'ชำระบางส่วน') partial++;
         else if (st === 'สลิปไม่ผ่าน') rejected++;
         else unpaid++;
       });
@@ -1483,6 +1502,7 @@
         reserveCount: reserveCount,
         nextAvailableReserve: reserveCount + 1,
         pendingSlipCount: pending,
+        partialCount: partial,
         unpaidCount: unpaid,
         rejectedCount: rejected
       };
@@ -1876,6 +1896,11 @@
         const safeCode = a.studentCode || `70-${String(a.queueNo).padStart(3, '0')}`;
         const gText = a.guidanceTeam || 'ส่วนกลางวิทยาลัย';
         const slipLink = getDirectSlipLink(safeCode);
+        const paidAmt = Number(a.paidAmount || (st === 'อนุมัติแล้ว' ? CONFIRM_FEE : 0));
+        const pendingAmt = Number(a.pendingAmount || (st === 'รอตรวจสอบสลิป' ? (a.transferAmount || 0) : 0));
+        const remainAmt = Math.max(0, CONFIRM_FEE - paidAmt);
+        const maxAddable = Math.max(0, CONFIRM_FEE - paidAmt - pendingAmt);
+        const instCount = Array.isArray(a.payments) ? a.payments.length : (a.installmentCount || 0);
 
         let payBadgeHtml = '';
         if (st === 'อนุมัติแล้ว') {
@@ -1885,9 +1910,11 @@
           } else if (a.reserveOrderNo) {
             orderBadge = `<div class="mt-1"><span class="bg-orange-100 text-orange-900 border border-orange-400 px-2 py-0.5 rounded-full text-[10px] font-extrabold">🏅 สิทธิ์สำรองที่ ${a.reserveOrderNo}</span></div>`;
           }
-          payBadgeHtml = `<span class="inline-block bg-emerald-100 text-emerald-900 border border-emerald-400 px-2 py-0.5 rounded-full text-[11px] font-extrabold">✅ อนุมัติแล้ว</span>${orderBadge}`;
+          payBadgeHtml = `<span class="inline-block bg-emerald-100 text-emerald-900 border border-emerald-400 px-2 py-0.5 rounded-full text-[11px] font-extrabold">✅ ครบ 1,000 บ.</span>${instCount > 1 ? `<div class="text-[10px] text-emerald-700 font-bold mt-0.5">(${instCount} งวด)</div>` : ''}${orderBadge}`;
+        } else if (st === 'ชำระบางส่วน') {
+          payBadgeHtml = `<span class="inline-block bg-indigo-100 text-indigo-900 border border-indigo-400 px-2 py-0.5 rounded-full text-[11px] font-extrabold">💳 ชำระบางส่วน</span><div class="text-[10px] text-indigo-800 font-bold mt-0.5">อนุมัติ ${paidAmt.toLocaleString()}/1,000 บ. (เหลือ ${remainAmt.toLocaleString()})</div>`;
         } else if (st === 'รอตรวจสอบสลิป') {
-          payBadgeHtml = `<span class="inline-block bg-sky-100 text-sky-900 border border-sky-400 px-2 py-0.5 rounded-full text-[11px] font-extrabold animate-pulse">⏳ รอตรวจสอบสลิป</span><div class="text-[10px] text-slate-500 mt-0.5">โอน: ${escapeHtml(a.transferDateTime || '-')}</div>`;
+          payBadgeHtml = `<span class="inline-block bg-sky-100 text-sky-900 border border-sky-400 px-2 py-0.5 rounded-full text-[11px] font-extrabold animate-pulse">⏳ รอตรวจสลิป</span><div class="text-[10px] text-slate-600 mt-0.5">อนุมัติ ${paidAmt.toLocaleString()} | รอตรวจ ${pendingAmt.toLocaleString()} บ.</div>`;
         } else if (st === 'สลิปไม่ผ่าน') {
           payBadgeHtml = `<span class="inline-block bg-rose-100 text-rose-800 border border-rose-400 px-2 py-0.5 rounded-full text-[11px] font-extrabold">❌ สลิปไม่ผ่าน</span>`;
         } else {
@@ -1956,7 +1983,7 @@
                 ${a.pdfUrl && a.pdfUrl.startsWith('http') ? `
                   <a href="${escapeHtml(a.pdfUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border">PDF</a>
                 ` : ''}
-                ${st === 'ยังไม่ชำระเงิน' || st === 'สลิปไม่ผ่าน' ? `
+                ${maxAddable > 0 && st !== 'อนุมัติแล้ว' ? `
                   <button type="button" onclick="copyTextValue('${slipLink}', 'คัดลอกลิงก์แนบสลิปของ ${fullName.replace(/'/g, '')} เรียบร้อย')" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300" title="คัดลอกลิงก์แนบสลิปเฉพาะบุคคล">🔗</button>
                 ` : ''}
               </div>
@@ -1967,31 +1994,60 @@
     }
 
     // =========================================================================
-    // Modal 1: ตรวจสอบ & อนุมัติ / ปฏิเสธสลิป (Admin)
+    // Modal 1: ตรวจสอบ & อนุมัติ / ปฏิเสธสลิปรายงวด (Admin — ตัดโควตาเมื่อครบ 1,000 บ.)
     // =========================================================================
+    function getNormalizedAdminPayments(a) {
+      if (Array.isArray(a.payments) && a.payments.length > 0) return a.payments;
+      if (a.slipUrl || a.slipFileId) {
+        const st = a.paymentStatus || 'รอตรวจสอบสลิป';
+        return [{
+          paymentId: 'LEGACY-' + (a.studentCode || a.queueNo),
+          installmentNo: 1,
+          amount: Number(a.transferAmount || CONFIRM_FEE),
+          transferDateTime: a.transferDateTime || '-',
+          slipUrl: a.slipUrl || '',
+          slipFileId: a.slipFileId || '',
+          status: st === 'อนุมัติแล้ว' ? 'อนุมัติแล้ว' : (st === 'สลิปไม่ผ่าน' ? 'ไม่ผ่าน' : 'รอตรวจสอบ'),
+          verifiedBy: a.approvedBy || '-',
+          verifiedAt: a.approvedAt || '-',
+          note: a.adminNote || ''
+        }];
+      }
+      return [];
+    }
+
     function openSlipModal(queueNo) {
       const found = applicants.find(a => a && a.queueNo === queueNo);
       if (!found) return;
       inspectingApplicant = found;
+      const payments = getNormalizedAdminPayments(found);
+      const defaultItem = payments.find(p => p.status === 'รอตรวจสอบ') || payments[payments.length - 1] || null;
+      inspectingPaymentId = defaultItem ? defaultItem.paymentId : '';
+
       const st = found.paymentStatus || 'ยังไม่ชำระเงิน';
+      const paidAmt = Number(found.paidAmount || (st === 'อนุมัติแล้ว' ? CONFIRM_FEE : 0));
+      const pendingAmt = Number(found.pendingAmount || 0);
+      const remainAmt = Math.max(0, CONFIRM_FEE - paidAmt);
+      const pct = Math.min(100, Math.round((paidAmt / CONFIRM_FEE) * 100));
 
       document.getElementById('sm_codeBadge').innerText = `${found.studentCode || ''} • ใบสมัคร #${found.queueNo}`;
       document.getElementById('sm_fullName').innerText = `${found.prefix || ''}${found.fullName || ''}`;
       document.getElementById('sm_program').innerText = `${found.level || ''} • ${found.major || ''} • โทร ${found.mobile || '-'}`;
-      document.getElementById('sm_amount').innerText = `${Number(found.transferAmount || 1000).toLocaleString()} บาท`;
-      document.getElementById('sm_transferTime').innerText = found.transferDateTime || '-';
       document.getElementById('sm_schoolGpa').innerText = `${found.gradSchool || '-'} (GPA ${found.gpa || '-'}${found.verifiedGpa ? ` ➔ จริง ${found.verifiedGpa}` : ''})`;
       document.getElementById('sm_guidance').innerText = found.guidanceLabel || found.guidanceTeam || 'ส่วนกลางวิทยาลัย';
-      document.getElementById('sm_approvedBy').innerText = found.approvedBy || '-';
       document.getElementById('sm_createdBy').innerText = found.createdBy || 'ผู้สมัครกรอกเอง';
       document.getElementById('sm_receiverTeacher').innerText = found.receiverTeacher || found.guidanceTeacher || '-';
       document.getElementById('sm_lineGroup').innerText = found.lineGroupSchoolName || '-';
-      document.getElementById('sm_adminNote').value = found.adminNote || '';
+      document.getElementById('sm_paidSummary').innerText = `อนุมัติแล้ว ${paidAmt.toLocaleString()} / 1,000 บ. (รอตรวจ ${pendingAmt.toLocaleString()} | เหลือ ${remainAmt.toLocaleString()})`;
+      document.getElementById('sm_progressBar').style.width = `${pct}%`;
 
       const stBadge = document.getElementById('sm_statusBadge');
       if (st === 'อนุมัติแล้ว') {
         stBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold border bg-emerald-100 text-emerald-900 border-emerald-400';
-        stBadge.innerText = '✅ อนุมัติแล้ว';
+        stBadge.innerText = '✅ ครบ 1,000 บ.';
+      } else if (st === 'ชำระบางส่วน') {
+        stBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold border bg-indigo-100 text-indigo-900 border-indigo-400';
+        stBadge.innerText = `💳 ชำระบางส่วน (${paidAmt}/1,000)`;
       } else if (st === 'รอตรวจสอบสลิป') {
         stBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold border bg-sky-100 text-sky-900 border-sky-400';
         stBadge.innerText = '⏳ รอตรวจสอบสลิป';
@@ -2003,42 +2059,108 @@
         stBadge.innerText = '📞 ยังไม่ชำระเงิน';
       }
 
+      renderAdminInstallmentSelector();
+      renderAdminSelectedInstallment();
+      document.getElementById('slipVerifyModal').classList.remove('hidden');
+    }
+
+    function renderAdminInstallmentSelector() {
+      const wrap = document.getElementById('sm_installmentsList');
+      if (!wrap || !inspectingApplicant) return;
+      const payments = getNormalizedAdminPayments(inspectingApplicant);
+      if (payments.length === 0) {
+        wrap.innerHTML = '<span class="text-[11px] text-slate-400">ยังไม่มีสลิปที่ส่งเข้ามา</span>';
+        return;
+      }
+      wrap.innerHTML = payments.map(p => {
+        const isSel = p.paymentId === inspectingPaymentId;
+        const icon = p.status === 'อนุมัติแล้ว' ? '✅' : (p.status === 'ไม่ผ่าน' ? '❌' : '⏳');
+        const cls = isSel
+          ? 'bg-slate-900 text-amber-300 border-slate-900 shadow'
+          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+        return `
+          <button type="button" onclick="selectAdminInstallment('${String(p.paymentId).replace(/'/g, '')}')" class="px-2.5 py-1 rounded-xl border-2 text-[11px] font-extrabold transition ${cls}">
+            ${icon} งวดที่ ${p.installmentNo} (${Number(p.amount || 0).toLocaleString()} บ.)
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectAdminInstallment(paymentId) {
+      inspectingPaymentId = paymentId;
+      renderAdminInstallmentSelector();
+      renderAdminSelectedInstallment();
+    }
+
+    function renderAdminSelectedInstallment() {
+      if (!inspectingApplicant) return;
+      const found = inspectingApplicant;
+      const payments = getNormalizedAdminPayments(found);
+      const item = payments.find(p => p.paymentId === inspectingPaymentId) || payments[payments.length - 1] || null;
+
+      const itemAmt = item ? Number(item.amount || 0) : 0;
+      const itemStatus = item ? item.status : '-';
+      const paidAmt = Number(found.paidAmount || (found.paymentStatus === 'อนุมัติแล้ว' ? CONFIRM_FEE : 0));
+
+      document.getElementById('sm_amount').innerText = item ? `${itemAmt.toLocaleString()} บาท (งวดที่ ${item.installmentNo} • ${itemStatus})` : '-';
+      document.getElementById('sm_transferTime').innerText = item ? (item.transferDateTime || '-') : '-';
+      document.getElementById('sm_approvedBy').innerText = item && item.verifiedBy && item.verifiedBy !== '-' ? `${item.verifiedBy} (${item.verifiedAt || '-'})` : (found.approvedBy || '-');
+      document.getElementById('sm_adminNote').value = (item && item.note && item.note !== '-') ? item.note : (found.adminNote || '');
+
       const notice = document.getElementById('sm_quotaNotice');
       const approveBtn = document.getElementById('sm_approveBtn');
       const rejectBtn = document.getElementById('sm_rejectBtn');
       const nextQ = cloudStats.nextAvailableQuota;
       const nextR = cloudStats.nextAvailableReserve || ((cloudStats.reserveCount || 0) + 1);
 
-      if (st === 'อนุมัติแล้ว') {
-        notice.className = 'p-3 rounded-xl text-xs border-2 bg-emerald-50 border-emerald-400 text-emerald-950';
-        if (found.promoEarlyBird && found.quotaOrderNo) {
-          notice.innerHTML = `🏆 <strong>ได้รับโควตา 30 คนแรก ลำดับที่ ${found.quotaOrderNo}/30</strong> (ลดค่าเทอม 1,000 บ.) • อนุมัติโดย ${escapeHtml(found.approvedBy || '-')} (${escapeHtml(found.approvedAt || '-')})`;
-        } else if (found.reserveOrderNo) {
-          notice.innerHTML = `🏅 <strong>อนุมัติแล้ว (สิทธิ์สำรองลำดับที่ ${found.reserveOrderNo})</strong> • อนุมัติโดย ${escapeHtml(found.approvedBy || '-')} (${escapeHtml(found.approvedAt || '-')})`;
-        } else {
-          notice.innerHTML = `✅ <strong>อนุมัติยืนยันสิทธิ์เรียบร้อยแล้ว</strong> โดย ${escapeHtml(found.approvedBy || '-')}`;
-        }
-        approveBtn.innerText = '💾 อัปเดตหมายเหตุการอนุมัติ';
-        rejectBtn.innerText = '⚠️ ยกเลิกการอนุมัติ (คืนโควตา)';
-      } else if (nextQ) {
-        notice.className = 'p-3 rounded-xl text-xs border-2 bg-amber-50 border-amber-400 text-amber-950';
-        notice.innerHTML = `💡 เมื่อกดอนุมัติ ผู้สมัครจะได้รับสิทธิ์โควตา 30 คนแรก <strong>ลำดับที่ ${nextQ}/${MAX_EARLY_BIRD}</strong> (ลดค่าเทอม 1,000 บาท) และบันทึกลง Audit Log`;
-        approveBtn.innerText = `✅ อนุมัติสลิป & มอบโควตาลำดับที่ ${nextQ}/${MAX_EARLY_BIRD}`;
-        rejectBtn.innerText = '❌ สลิปไม่ผ่าน (ให้ส่งใหม่)';
+      if (!item) {
+        notice.className = 'p-3 rounded-xl text-xs border-2 bg-slate-50 border-slate-300 text-slate-700';
+        notice.innerHTML = 'ยังไม่มีหลักฐานสลิปในระบบ';
+        approveBtn.classList.add('hidden');
+        rejectBtn.classList.add('hidden');
       } else {
-        notice.className = 'p-3 rounded-xl text-xs border-2 bg-orange-50 border-orange-300 text-orange-950';
-        notice.innerHTML = `🏅 <strong>โควตา 30 คนแรกครบแล้ว:</strong> เมื่อกดอนุมัติ ผู้สมัครรายนี้จะได้รับ <strong>"สิทธิ์สำรองลำดับที่ ${nextR}"</strong> (ใช้เลื่อนรับส่วนลด 1,000 บ. หากลำดับ 1–30 สละสิทธิ์)`;
-        approveBtn.innerText = `✅ อนุมัติสลิป & จัดเป็นสิทธิ์สำรองลำดับที่ ${nextR}`;
-        rejectBtn.innerText = '❌ สลิปไม่ผ่าน (ให้ส่งใหม่)';
+        approveBtn.classList.remove('hidden');
+        rejectBtn.classList.remove('hidden');
+        if (itemStatus === 'อนุมัติแล้ว') {
+          notice.className = 'p-3 rounded-xl text-xs border-2 bg-emerald-50 border-emerald-400 text-emerald-950';
+          if (found.promoEarlyBird && found.quotaOrderNo) {
+            notice.innerHTML = `🏆 <strong>งวดที่ ${item.installmentNo} อนุมัติแล้ว (ครบ 1,000 บ.):</strong> โควตา 30 คนแรก <strong>ลำดับที่ ${found.quotaOrderNo}/30</strong>`;
+          } else if (found.reserveOrderNo) {
+            notice.innerHTML = `🏅 <strong>งวดที่ ${item.installmentNo} อนุมัติแล้ว (ครบ 1,000 บ.):</strong> สิทธิ์สำรองลำดับที่ ${found.reserveOrderNo}`;
+          } else {
+            notice.innerHTML = `✅ <strong>งวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.) อนุมัติแล้ว</strong> — ยอดสะสม ${paidAmt.toLocaleString()}/1,000 บ. (คงเหลือ ${(CONFIRM_FEE - paidAmt).toLocaleString()} บ.)`;
+          }
+          approveBtn.innerText = `💾 อัปเดตหมายเหตุงวดที่ ${item.installmentNo}`;
+          rejectBtn.innerText = `⚠️ ยกเลิกการอนุมัติงวดที่ ${item.installmentNo} (คืนยอด/คืนโควตา)`;
+        } else {
+          const projectedPaid = paidAmt + itemAmt;
+          if (projectedPaid >= CONFIRM_FEE) {
+            if (nextQ) {
+              notice.className = 'p-3 rounded-xl text-xs border-2 bg-amber-50 border-amber-400 text-amber-950';
+              notice.innerHTML = `🏆 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสมจะครบ <strong>${projectedPaid.toLocaleString()}/1,000 บ.</strong> ➔ ตัดยอดรับโควตา <strong>ลำดับที่ ${nextQ}/${MAX_EARLY_BIRD}</strong> ทันที!`;
+              approveBtn.innerText = `✅ อนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.) & มอบโควตาที่ ${nextQ}/${MAX_EARLY_BIRD}`;
+            } else {
+              notice.className = 'p-3 rounded-xl text-xs border-2 bg-orange-50 border-orange-300 text-orange-950';
+              notice.innerHTML = `🏅 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสมจะครบ <strong>1,000 บ.</strong> ➔ จัดเป็น <strong>สิทธิ์สำรองลำดับที่ ${nextR}</strong> ทันที`;
+              approveBtn.innerText = `✅ อนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.) & สิทธิ์สำรองที่ ${nextR}`;
+            }
+          } else {
+            const leftAfter = CONFIRM_FEE - projectedPaid;
+            notice.className = 'p-3 rounded-xl text-xs border-2 bg-indigo-50 border-indigo-300 text-indigo-950';
+            notice.innerHTML = `💳 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสมจะเป็น <strong>${projectedPaid.toLocaleString()}/1,000 บ.</strong> (คงเหลือ ${leftAfter.toLocaleString()} บ.) — <em>ยังไม่ตัดโควตาจนกว่าจะครบ 1,000 บ.</em>`;
+            approveBtn.innerText = `✅ อนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.) [สะสม ${projectedPaid}/1,000]`;
+          }
+          rejectBtn.innerText = `❌ ปฏิเสธสลิปงวดที่ ${item.installmentNo} (ให้ส่งใหม่)`;
+        }
       }
 
       const imgEl = document.getElementById('sm_slipImg');
       const phEl = document.getElementById('sm_slipPlaceholder');
       const driveLink = document.getElementById('sm_driveLink');
-      const fileId = extractDriveFileId(found);
+      const fileId = item ? extractDriveFileId(item) : '';
 
-      if (found.slipUrl && found.slipUrl.startsWith('http')) {
-        driveLink.href = found.slipUrl;
+      if (item && item.slipUrl && item.slipUrl.startsWith('http')) {
+        driveLink.href = item.slipUrl;
         driveLink.classList.remove('hidden');
       } else {
         driveLink.classList.add('hidden');
@@ -2058,15 +2180,14 @@
       } else {
         imgEl.classList.add('hidden');
         phEl.classList.remove('hidden');
-        phEl.innerText = 'ยังไม่มีไฟล์ภาพสลิปแนบเข้ามา';
+        phEl.innerText = 'ยังไม่มีไฟล์ภาพสลิปของงวดนี้';
       }
-
-      document.getElementById('slipVerifyModal').classList.remove('hidden');
     }
 
     function closeSlipModal() {
       document.getElementById('slipVerifyModal').classList.add('hidden');
       inspectingApplicant = null;
+      inspectingPaymentId = '';
     }
 
     async function executeAdminSlipDecision(actionType) {
@@ -2078,15 +2199,19 @@
       const origTxt = appBtn.innerText;
       appBtn.innerText = '⏳ กำลังบันทึกและลง Audit Log...';
 
+      const decision = actionType === 'approve_slip' ? 'approve' : 'reject';
+
       try {
         const res = await fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
-            action: actionType,
+            action: 'verify_payment_item',
             auth: currentAdminAuth,
             studentCode: inspectingApplicant.studentCode,
             queueNo: inspectingApplicant.queueNo,
+            paymentId: inspectingPaymentId,
+            decision: decision,
             adminNote: document.getElementById('sm_adminNote').value.trim()
           })
         });
@@ -2095,7 +2220,7 @@
         if (json.status === 'success') {
           closeSlipModal();
           await fetchAdminDashboard(false);
-          showToast(json.message || 'อัปเดตสถานะสลิปและลง Audit Log เรียบร้อยแล้ว', actionType === 'approve_slip' ? '🏆' : '❌');
+          showToast(json.message || 'อัปเดตสถานะสลิปและลง Audit Log เรียบร้อยแล้ว', decision === 'approve' ? '🏆' : '❌');
         } else {
           showToast(json.message || 'ไม่สามารถดำเนินการได้', '⚠️');
         }
@@ -2296,6 +2421,7 @@
         'กยศ.',
         'นศท.',
         'สถานะการชำระเงิน',
+        'ยอดยืนยันสิทธิ์สะสม (บาท)',
         'ลำดับโควตา 30 / สิทธิ์สำรอง',
         'สายแนะแนว',
         'ผู้อนุมัติสลิป',
@@ -2315,6 +2441,7 @@
         const quotaCol = a.quotaOrderNo
           ? `โควตาที่ ${a.quotaOrderNo}/30`
           : (a.reserveOrderNo ? `สิทธิ์สำรองที่ ${a.reserveOrderNo}` : '-');
+        const paidAmt = Number(a.paidAmount || (a.paymentStatus === 'อนุมัติแล้ว' ? CONFIRM_FEE : 0));
         lines.push([
           escapeCsvCell(a.queueNo || ''),
           escapeCsvCell(code, true),
@@ -2331,6 +2458,7 @@
           escapeCsvCell(a.promoLoan ? 'กู้ กยศ.' : '-'),
           escapeCsvCell(a.promoRorDor ? 'เรียน นศท.' : '-'),
           escapeCsvCell(a.paymentStatus || 'ยังไม่ชำระเงิน'),
+          escapeCsvCell(`${paidAmt}/1000`),
           escapeCsvCell(quotaCol),
           escapeCsvCell(a.guidanceTeam || 'ส่วนกลางวิทยาลัย'),
           escapeCsvCell(a.approvedBy || '-'),
@@ -2911,11 +3039,14 @@
       document.getElementById('enr_parentMobile').innerText = a.contactMobile || a.motherTel || a.fatherTel || '-';
 
       const st = a.paymentStatus || 'ยังไม่ชำระเงิน';
+      const paidAmt = Number(a.paidAmount || (st === 'อนุมัติแล้ว' ? CONFIRM_FEE : 0));
       let payDesc = st;
       if (st === 'อนุมัติแล้ว' && a.promoEarlyBird && a.quotaOrderNo) {
-        payDesc = `อนุมัติแล้ว (โควตา 30 คนแรก ลำดับที่ ${a.quotaOrderNo}/30)`;
+        payDesc = `อนุมัติครบ 1,000 บ. (โควตา 30 คนแรก ลำดับที่ ${a.quotaOrderNo}/30)`;
       } else if (st === 'อนุมัติแล้ว' && a.reserveOrderNo) {
-        payDesc = `อนุมัติแล้ว (สิทธิ์สำรอง ลำดับที่ ${a.reserveOrderNo})`;
+        payDesc = `อนุมัติครบ 1,000 บ. (สิทธิ์สำรอง ลำดับที่ ${a.reserveOrderNo})`;
+      } else if (st === 'ชำระบางส่วน') {
+        payDesc = `ชำระบางส่วนแล้ว ${paidAmt.toLocaleString()}/1,000 บ. (คงเหลือ ${(CONFIRM_FEE - paidAmt).toLocaleString()} บ.)`;
       }
       document.getElementById('enr_payStatus').innerText = payDesc;
       document.getElementById('enr_netTuition').innerText = Number(a.netTuition || 0).toLocaleString();
@@ -3002,6 +3133,11 @@
       initSignaturePad('enrSigStudent');
       initSignaturePad('enrSigParent');
       initSignaturePad('enrSigOfficer');
+
+      // ป้องกัน Error หากเปิดพรีวิวไฟล์ท่อนที่ 3 แยกเดี่ยวโดยยังไม่ได้รวมกับท่อนที่ 1 และ 2
+      if (!document.getElementById('adminLoginScreen') || !document.getElementById('adminAppShell')) {
+        return;
+      }
 
       try {
         const saved = JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY) || 'null');
