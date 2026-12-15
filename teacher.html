@@ -389,7 +389,7 @@
         <div class="flex items-center gap-1.5 sm:gap-2 ml-auto flex-wrap justify-end">
           <div class="hidden md:flex items-center gap-1.5 bg-white/10 border border-white/15 px-3 py-1.5 rounded-full text-xs">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>โควตา 30 คนแรก:</span>
+            <span>โควตา 30 คนแรก (ปวช.1):</span>
             <strong id="hdrQuotaText" class="text-amber-300 font-extrabold">เหลือ 30/30</strong>
           </div>
           <button type="button" onclick="openQuickLineQrModal()" class="px-3 py-1.5 rounded-xl bg-[#06c755] hover:bg-[#05b34c] text-white font-extrabold text-xs transition shadow">
@@ -435,7 +435,7 @@
             <strong>📘 โหมดนำเสนอ E-Book หน้างาน:</strong> ข้อมูลชื่อสายแนะแนวและเบอร์ติดต่ออาจารย์ประจำสายในเล่มถูกดึงมาแสดงครบทุกท่านอัตโนมัติ
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <span id="mobileQuotaBadgeEbook" class="bg-amber-400 text-slate-950 font-extrabold px-2.5 py-0.5 rounded-full">โควตา 30 คนแรก: เหลือ 30</span>
+            <span id="mobileQuotaBadgeEbook" class="bg-amber-400 text-slate-950 font-extrabold px-2.5 py-0.5 rounded-full">โควตา ปวช.1: เหลือ 30</span>
             <button type="button" onclick="openQuickLineQrModal()" class="bg-[#06c755] hover:bg-[#05b34c] text-white font-extrabold px-3 py-1 rounded-xl">
               💬 เปิด QR กลุ่ม LINE รร.
             </button>
@@ -546,7 +546,7 @@
                 <span id="formQuotaRemain" class="text-[11px] font-bold text-emerald-800 bg-emerald-200 px-2.5 py-0.5 rounded-full">เหลือ 30/30 สิทธิ์</span>
               </div>
               <div id="tFormQuotaHint" class="text-[11px] text-amber-900 bg-amber-100/80 px-2.5 py-1.5 rounded-xl border border-amber-300">
-                💡 <strong>โควตา 30 คนแรก (ลด 1,000 บ.):</strong> หากครบ 30 คนแรกแล้ว ผู้ที่อนุมัติสลิปถัดไปจะได้รับ <strong>สิทธิ์สำรอง</strong> (กรณีลำดับ 1–30 สละสิทธิ์)
+                💡 <strong>โควตา 30 คนแรก (เฉพาะ ปวช. ปีที่ 1 สมัครใหม่ • ลด 1,000 บ.):</strong> หากครบ 30 คนแรกแล้ว ผู้สมัคร ปวช.1 ที่อนุมัติสลิปถัดไปจะได้รับ <strong>สิทธิ์สำรอง</strong> (กรณีลำดับ 1–30 สละสิทธิ์)
                 <button type="button" onclick="openPromoDetailModal('early')" class="ml-1 font-bold text-rose-700 underline">ดูเงื่อนไข</button>
               </div>
               <label class="flex items-start gap-2 text-xs cursor-pointer font-medium">
@@ -744,8 +744,8 @@
                 <label id="tOptApproveBox" class="hidden flex items-start gap-2.5 p-2.5 rounded-xl border-2 border-slate-200 bg-white cursor-pointer">
                   <input type="radio" name="tPayMode" id="tPayModeApproveNow" value="approve_now" onchange="toggleTeacherPayMode()" class="mt-0.5 w-4 h-4 accent-emerald-600" />
                   <div class="text-xs">
-                    <div class="font-extrabold text-emerald-900">⚡ 3) แนบสลิป + อนุมัติรับโควตา 30 คนแรก / สิทธิ์สำรองทันทีหน้างาน</div>
-                    <div class="text-[11px] text-slate-600">ผู้ปกครองโอน 1,000 บ. ต่อหน้าอาจารย์ ตรวจสลิปครบถ้วน กดบันทึกพร้อมอนุมัติ (รันโควตา 1–30 หรือสิทธิ์สำรอง) และลง Audit Log ทันที</div>
+                    <div class="font-extrabold text-emerald-900">⚡ 3) แนบสลิป + อนุมัติทันทีหน้างาน (ปวช.1 รันโควตา 30 / สิทธิ์สำรอง)</div>
+                    <div class="text-[11px] text-slate-600">ผู้ปกครองโอน 1,000 บ. ต่อหน้าอาจารย์ ตรวจสลิปครบถ้วน กดบันทึกพร้อมอนุมัติ (ปวช.1 รันโควตา 1–30 หรือสิทธิ์สำรอง • ปวส.1 ยืนยันสิทธิ์ปกติ) และลง Audit Log ทันที</div>
                   </div>
                 </label>
               </div>
@@ -784,7 +784,7 @@
                   </div>
                 </div>
                 <div class="text-[10px] text-emerald-900 bg-emerald-100/70 px-2.5 py-1.5 rounded-xl border border-emerald-200">
-                  💡 เฉพาะค่ายืนยันสิทธิ์ 1,000 บ. (ไม่รวมค่าเทอม) หากโอนบางส่วน เช่น 500 บ. สถานะจะเป็น <strong>"ชำระบางส่วน"</strong> และจะตัดยอดรันโควตา 30 คนแรกเมื่ออนุมัติครบ 1,000 บ. ครับ
+                  💡 เฉพาะค่ายืนยันสิทธิ์ 1,000 บ. (ไม่รวมค่าเทอม) หากโอนบางส่วน เช่น 500 บ. สถานะจะเป็น <strong>"ชำระบางส่วน"</strong> และจะตัดยอดรันโควตา 30 คนแรก (เฉพาะ ปวช.1) เมื่ออนุมัติครบ 1,000 บ. ครับ
                 </div>
 
                 <div>
@@ -817,7 +817,7 @@
             </div>
           </div>
 <!-- ==================== จบท่อนที่ 1/3 (วางท่อนที่ 2/3 ต่อจากบรรทัดนี้ทันที) ==================== -->
-        <!-- ตัวอย่างกระดาษใบสมัคร A4 ด้านขวา (ไม่มี QR Code บนใบสมัคร) -->
+          <!-- ตัวอย่างกระดาษใบสมัคร A4 ด้านขวา (ไม่มี QR Code บนใบสมัคร) -->
           <div class="lg:col-span-7">
             <div class="no-print text-center text-xs text-slate-600 mb-2 lg:hidden">🔍 ตัวอย่างใบสมัคร A4 (ย่ออัตโนมัติตามหน้าจอ)</div>
             <div id="a4PreviewShell" class="a4-responsive-shell">
@@ -1049,7 +1049,7 @@
             <div class="text-[10px] text-rose-600">รอส่งสลิปใหม่</div>
           </div>
           <div class="bg-slate-900 text-white p-3.5 rounded-2xl shadow-sm border-2 border-amber-400">
-            <div class="text-[11px] text-amber-300 font-bold">🏆 โควตา 30 คน (รวมทั้งวิทยาลัย)</div>
+            <div class="text-[11px] text-amber-300 font-bold">🏆 โควตา 30 คน ปวช.1 (ทั้งวิทยาลัย)</div>
             <div id="ts_globalQuota" class="text-2xl font-extrabold text-white mt-1">0 / 30</div>
             <div id="ts_globalQuotaRemain" class="text-[10px] text-emerald-300">คงเหลือ 30 สิทธิ์</div>
           </div>
@@ -1085,6 +1085,16 @@
               <p class="text-xs text-slate-500">ตรวจสอบสลิป กดอนุมัติ อัปสลิปแทนตอนเยี่ยมบ้าน หรือคัดลอกลิงก์แนบสลิปเฉพาะบุคคลส่งทาง LINE ได้ทันที</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="exportTeamCSV(false)" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow">
+                📊 ส่งออก Excel ทั้งสาย
+              </button>
+              <button type="button" onclick="exportTeamCSV(true)" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-xs shadow">
+                📞 Excel เฉพาะยังไม่ครบ 1,000
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
             <select id="tFilterApplicantType" onchange="renderTeamStudentsTable()" class="border-2 border-purple-400 bg-purple-50/50 rounded-xl px-3 py-2 text-xs font-extrabold text-purple-950">
               <option value="ALL">📋 ทุกประเภท (แยกป้ายชัดเจน)</option>
               <option value="REGULAR">📌 เฉพาะสมัครใหม่ (ระบบเดิม)</option>
@@ -1102,22 +1112,6 @@
               <option value="">ทุกโรงเรียนเดิม</option>
             </select>
             <input type="text" id="tSearchInput" oninput="renderTeamStudentsTable()" placeholder="ค้นหาชื่อ, รหัส 70-xxx / 70T-xxx, ชั้นปี, เบอร์โทร, รร.เดิม..." class="flex-1 min-w-[200px] border-2 border-slate-200 focus:border-sky-600 outline-none rounded-xl px-3.5 py-2 text-xs" />
-          </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="tFilterStatus" onchange="renderTeamStudentsTable()" class="border-2 border-emerald-400 bg-emerald-50/50 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-800">
-              <option value="">ทุกสถานะการชำระเงิน</option>
-              <option value="รอตรวจสอบสลิป">⏳ รอตรวจสอบสลิป</option>
-              <option value="ชำระบางส่วน">💳 ชำระบางส่วน (ยังไม่ครบ 1,000)</option>
-              <option value="ยังไม่ชำระเงิน">📞 ยังไม่ชำระเงิน (แนะแนวซ้ำ)</option>
-              <option value="อนุมัติแล้ว">✅ อนุมัติแล้ว (ครบ 1,000)</option>
-              <option value="สลิปไม่ผ่าน">❌ สลิปไม่ผ่าน</option>
-            </select>
-            <select id="tFilterSchool" onchange="renderTeamStudentsTable()" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700">
-              <option value="">ทุกโรงเรียนเดิม</option>
-            </select>
-            <input type="text" id="tSearchInput" oninput="renderTeamStudentsTable()" placeholder="ค้นหาชื่อ, รหัส 70-xxx, เบอร์โทร, รร.เดิม..." class="flex-1 min-w-[200px] border-2 border-slate-200 focus:border-sky-600 outline-none rounded-xl px-3.5 py-2 text-xs" />
           </div>
 
           <div class="overflow-x-auto max-h-[460px] overflow-y-auto border rounded-xl">
@@ -1633,6 +1627,13 @@
       return !!(a.isTransfer || String(a.applicantType || '').includes('ย้าย') || String(a.studentCode || '').toUpperCase().startsWith('70T-'));
     }
 
+    function isEarlyBirdEligibleApp(a) {
+      if (!a || isTransferApp(a)) return false;
+      const lvl = String(a.level || '').trim();
+      const ey = String(a.entryYear || '').trim();
+      return lvl === 'ปวช.' && (!ey || ey === 'ปวช.1');
+    }
+
     // =========================================================================
     // ยูทิลิตี้ Toast, Modal, Escape HTML, Clipboard (ไม่ใช้ alert/confirm)
     // =========================================================================
@@ -1690,8 +1691,8 @@
     const PROMO_DETAILS = {
       early: {
         icon: '🎟️',
-        badge: 'สิทธิพิเศษที่ 1 • โควตา 30 คนแรก & สิทธิ์สำรอง',
-        title: 'สิทธิพิเศษ 30 คนแรก (ส่วนลดค่าเทอม 1,000 บาท)',
+        badge: 'สิทธิพิเศษที่ 1 • โควตา 30 คนแรก & สิทธิ์สำรอง (เฉพาะ ปวช.1)',
+        title: 'สิทธิพิเศษ 30 คนแรก ปวช.1 (ส่วนลดค่าเทอม 1,000 บาท)',
         headerBg: 'bg-rose-200',
         getBodyHtml: () => {
           const approved = cloudStats.approvedQuotaCount || 0;
@@ -1699,20 +1700,21 @@
           const reserve = cloudStats.reserveCount || 0;
           return `
             <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2 text-xs">
-              <span>สถานะโควตาปัจจุบัน:</span>
+              <span>สถานะโควตา ปวช.1 ปัจจุบัน:</span>
               <strong class="text-rose-700">${remain > 0 ? `อนุมัติแล้ว ${approved}/30 (คงเหลือ ${remain} สิทธิ์)` : `ครบ 30/30 แล้ว (เปิดรับสิทธิ์สำรอง • ปัจจุบัน ${reserve} คน)`}</strong>
             </div>
             <div class="space-y-2">
               <div class="font-extrabold text-slate-900">📌 รายละเอียดและเงื่อนไขการรับสิทธิ์:</div>
               <ul class="list-disc pl-5 space-y-1.5 text-slate-700">
-                <li>ผู้สมัครที่โอนเงินยืนยันสิทธิ์เข้าเรียนสะสมครบ <strong>1,000 บาท</strong> (เข้าบัญชีธนาคารกสิกรไทย เลขที่ <strong>240-3-18897-5</strong> ชื่อบัญชี วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ) และได้รับการตรวจอนุมัติสลิปเป็น <strong>30 คนแรก</strong> จะได้รับส่วนลดค่าเทอมทันที <strong>1,000 บาท</strong></li>
+                <li>สงวนสิทธิ์<strong>เฉพาะผู้สมัครเข้าใหม่ระดับ ปวช. ปีที่ 1 เท่านั้น</strong> (ไม่รวมระดับ ปวส. และนักศึกษาย้ายสถานศึกษา)</li>
+                <li>ผู้สมัคร ปวช.1 ที่โอนเงินยืนยันสิทธิ์เข้าเรียนสะสมครบ <strong>1,000 บาท</strong> (เข้าบัญชีธนาคารกสิกรไทย เลขที่ <strong>240-3-18897-5</strong> ชื่อบัญชี วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ) และได้รับการตรวจอนุมัติสลิปเป็น <strong>30 คนแรก</strong> จะได้รับส่วนลดค่าเทอมทันที <strong>1,000 บาท</strong></li>
                 <li>สามารถโอนครั้งเดียว 1,000 บาท หรือทยอยแบ่งโอนหลายงวดได้ โดยระบบจะตัดยอดและรันลำดับสิทธิ์ <strong>1/30 – 30/30</strong> เมื่อยอดอนุมัติสะสมครบ <strong>1,000 บาท</strong></li>
               </ul>
             </div>
             <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-300 space-y-1">
-              <div class="font-extrabold text-amber-950">🏅 กรณีสมัครและยืนยันสิทธิ์หลังครบ 30 คนแรก (สิทธิ์สำรอง):</div>
+              <div class="font-extrabold text-amber-950">🏅 กรณีสมัคร ปวช.1 และยืนยันสิทธิ์หลังครบ 30 คนแรก (สิทธิ์สำรอง):</div>
               <p class="text-xs text-amber-900 leading-relaxed">
-                ผู้ที่ชำระเงินยืนยันสิทธิ์ครบ 1,000 บาทและได้รับอนุมัติหลังจากครบ 30 คนแรกแล้ว ระบบจะจัดลำดับเป็น <strong>"สิทธิ์สำรอง"</strong> (สำรองลำดับที่ 1, 2, 3...) ไว้ให้โดยอัตโนมัติ <strong>เพื่อใช้เลื่อนขึ้นมารับสิทธิ์ส่วนลด 1,000 บาท แทนในกรณีที่ผู้ได้รับสิทธิ์ลำดับที่ 1 ถึง 30 มีการสละสิทธิ์</strong>ครับ
+                ผู้สมัคร ปวช.1 ที่ชำระเงินยืนยันสิทธิ์ครบ 1,000 บาทและได้รับอนุมัติหลังจากครบ 30 คนแรกแล้ว ระบบจะจัดลำดับเป็น <strong>"สิทธิ์สำรอง"</strong> (สำรองลำดับที่ 1, 2, 3...) ไว้ให้โดยอัตโนมัติ <strong>เพื่อใช้เลื่อนขึ้นมารับสิทธิ์ส่วนลด 1,000 บาท แทนในกรณีที่ผู้ได้รับสิทธิ์ลำดับที่ 1 ถึง 30 มีการสละสิทธิ์</strong>ครับ
               </p>
             </div>
           `;
@@ -1982,10 +1984,20 @@
     }
 
     function updateQuotaAndSummaryUi() {
-      const remain = Math.max(0, MAX_EARLY_BIRD - (cloudStats.approvedQuotaCount || 0));
-      const pendingGlobal = cloudStats.pendingSlipCount || 0;
+      const approvedGlobal = cloudStats.approvedQuotaCount || 0;
+      const remain = Math.max(0, MAX_EARLY_BIRD - approvedGlobal);
+      const reserveCount = cloudStats.reserveCount || 0;
       let cRegTotal = 0, cApp = 0, cPend = 0, cUnp = 0, cRej = 0;
       let tTotal = 0, tApp = 0, tPend = 0, tUnp = 0;
+
+      const hdrQ = document.getElementById('hdrQuotaText');
+      if (hdrQ) hdrQ.innerText = remain > 0 ? `เหลือ ${remain}/${MAX_EARLY_BIRD}` : `ครบ 30 (สำรอง ${reserveCount})`;
+      const mobQ = document.getElementById('mobileQuotaBadgeEbook');
+      if (mobQ) mobQ.innerText = remain > 0 ? `โควตา ปวช.1: เหลือ ${remain}/30` : `โควตา ปวช.1: ครบ 30 (สำรอง ${reserveCount})`;
+      const formQ = document.getElementById('formQuotaRemain');
+      if (formQ) formQ.innerText = remain > 0 ? `ปวช.1 เหลือ ${remain}/${MAX_EARLY_BIRD} สิทธิ์` : `ปวช.1 ครบ 30 (สำรอง ${reserveCount})`;
+      const formQBadge = document.getElementById('formQueueBadge');
+      if (formQBadge) formQBadge.innerText = `คนที่ #${cloudStats.nextQueueNo || 1}`;
 
       teamApplicants.forEach(a => {
         if (!a) return;
@@ -2009,14 +2021,14 @@
       document.getElementById('ts_pending').innerText = `${cPend} คน`;
       document.getElementById('ts_unpaid').innerText = `${cUnp} คน`;
       document.getElementById('ts_rejected').innerText = `${cRej} คน`;
-      document.getElementById('ts_globalQuota').innerText = `${cloudStats.approvedQuotaCount || 0} / ${MAX_EARLY_BIRD}`;
+      document.getElementById('ts_globalQuota').innerText = `${approvedGlobal} / ${MAX_EARLY_BIRD}`;
       document.getElementById('ts_globalQuotaRemain').innerText = remain > 0
-        ? `คงเหลือ ${remain} สิทธิ์`
-        : `ครบ 30 แล้ว (สิทธิ์สำรอง ${reserveCount} คน)`;
+        ? `คงเหลือ ${remain} สิทธิ์ (เฉพาะ ปวช.1)`
+        : `ครบ 30 แล้ว (สิทธิ์สำรอง ปวช.1: ${reserveCount} คน)`;
 
-      const tTotEl = document.getElementById('ts_transferTotal');
-      if (tTotEl) {
-        tTotEl.innerText = `${tTotal} คน`;
+      const tTotalEl = document.getElementById('ts_transferTotal');
+      if (tTotalEl) {
+        tTotalEl.innerText = `${tTotal} คน`;
         document.getElementById('ts_transferApproved').innerText = tApp;
         document.getElementById('ts_transferPending').innerText = tPend;
         document.getElementById('ts_transferUnpaid').innerText = tUnp;
@@ -2577,7 +2589,7 @@
               </div>
               <div class="coupon-box p-3 flex flex-wrap items-center justify-between gap-2">
                 <div class="text-xs">
-                  <span class="font-extrabold text-rose-600">🔥 โควตา 30 คนแรก ลดค่าเทอม 1,000 บาท</span>
+                  <span class="font-extrabold text-rose-600">🔥 โควตา 30 คนแรก (เฉพาะ ปวช.1) ลดค่าเทอม 1,000 บาท</span>
                   <div class="text-slate-600">${remain > 0 ? `คงเหลือ <strong>${remain} / 30 สิทธิ์</strong> (อนุมัติแล้ว ${cloudStats.approvedQuotaCount || 0} คน)` : `ครบ 30/30 แล้ว — เปิดรับ <strong>สิทธิ์สำรอง (${reserveCount} คน)</strong>`}</div>
                 </div>
                 <button type="button" onclick="nextEbookPage()" class="cute-btn px-3.5 py-1.5 rounded-xl bg-amber-300 text-slate-900 font-bold text-xs">พลิกเปิดอ่าน ▶</button>
@@ -2715,13 +2727,13 @@
 
               <div class="coupon-box p-3 space-y-1.5">
                 <div class="flex items-start justify-between gap-2">
-                  <div class="font-extrabold text-xs text-rose-700">🎟️ 1. สิทธิพิเศษ 30 คนแรก (ลดค่าเทอม 1,000 บาท)</div>
+                  <div class="font-extrabold text-xs text-rose-700">🎟️ 1. สิทธิพิเศษ 30 คนแรก ปวช.1 (ลดค่าเทอม 1,000 บาท)</div>
                   <button type="button" onclick="openPromoDetailModal('early')" class="shrink-0 px-2.5 py-0.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold shadow-sm transition active:scale-95">
                     🔍 ดูข้อมูลเพิ่มเติม
                   </button>
                 </div>
                 <p class="text-[11px] sm:text-xs text-slate-700 leading-snug">
-                  โอนยืนยันสิทธิ์สะสมครบ 1,000 บาท (ธ.กสิกรไทย) และอนุมัติสลิป 30 คนแรกรับส่วนลดทันที <strong>1,000 บาท</strong> หากสมัครหลังครบ 30 คนจะเป็น <strong>สิทธิ์สำรอง</strong> กรณีลำดับ 1–30 สละสิทธิ์
+                  <strong>เฉพาะ ปวช. ปีที่ 1 สมัครใหม่:</strong> โอนยืนยันสิทธิ์สะสมครบ 1,000 บาท (ธ.กสิกรไทย) และอนุมัติสลิป 30 คนแรกรับส่วนลดทันที <strong>1,000 บาท</strong> หากสมัครหลังครบ 30 คนจะเป็น <strong>สิทธิ์สำรอง</strong> กรณีลำดับ 1–30 สละสิทธิ์
                 </p>
               </div>
 
@@ -2802,7 +2814,7 @@
               <div class="sketch-box bg-gradient-to-br from-amber-100 via-pink-100 to-sky-100 p-5 text-center space-y-3">
                 <img src="${getLogoSrc()}" data-fallback="logo" alt="โลโก้" class="college-logo w-16 h-16 mx-auto rounded-full bg-white p-1 border-2 border-slate-800 object-contain" />
                 <h3 class="text-lg font-extrabold text-slate-900">พร้อมสมัครเรียนแล้วใช่ไหม?</h3>
-                <p class="text-xs text-slate-700">${remain > 0 ? `โควตา 30 คนแรก (ลด 1,000 บาท) คงเหลือ <strong class="text-rose-600">${remain} สิทธิ์</strong>` : `โควตา 30 คนแรกครบแล้ว — เปิดรับ <strong class="text-amber-800">สิทธิ์สำรอง (${reserveCount} คน)</strong>`}</p>
+                <p class="text-xs text-slate-700">${remain > 0 ? `โควตา 30 คนแรก ปวช.1 (ลด 1,000 บาท) คงเหลือ <strong class="text-rose-600">${remain} สิทธิ์</strong>` : `โควตา 30 คนแรก ปวช.1 ครบแล้ว — เปิดรับ <strong class="text-amber-800">สิทธิ์สำรอง (${reserveCount} คน)</strong>`}</p>
                 <button type="button" onclick="switchTeacherTab('apply')" class="cute-btn w-full py-3 rounded-2xl bg-amber-300 hover:bg-amber-400 text-slate-950 font-extrabold text-sm">
                   📝 ให้อาจารย์กรอกใบสมัครให้ทันที
                 </button>
@@ -2976,6 +2988,7 @@
       const btn = document.getElementById('submitApplyBtn');
       const remain = Math.max(0, MAX_EARLY_BIRD - (cloudStats.approvedQuotaCount || 0));
       const curAmt = Math.round(parseFloat(document.getElementById('inp_transferAmount')?.value || '1000')) || 0;
+      const curLevel = document.getElementById('inp_level')?.value || 'ปวช.';
       if (mode === 'later') {
         btn.className = 'cute-btn w-full py-3.5 rounded-2xl bg-amber-300 hover:bg-amber-400 text-slate-950 font-extrabold text-sm';
         btn.innerText = '📝 บันทึกใบสมัครไว้ก่อน (ยังไม่ชำระเงิน)';
@@ -2986,10 +2999,12 @@
         btn.className = 'cute-btn w-full py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-500 text-slate-950 font-extrabold text-sm';
         if (curAmt < CONFIRM_FEE) {
           btn.innerText = `⚡ บันทึก & อนุมัติงวดแรก ${curAmt.toLocaleString()}/1,000 บ. (ชำระบางส่วน)`;
+        } else if (curLevel !== 'ปวช.') {
+          btn.innerText = '⚡ บันทึกใบสมัคร & อนุมัติยืนยันสิทธิ์ ปวส.1 ทันที!';
         } else {
           btn.innerText = remain > 0
-            ? '⚡ บันทึกใบสมัคร & อนุมัติโควตา 30 คนแรกทันที!'
-            : '⚡ บันทึกใบสมัคร & อนุมัติรับสิทธิ์สำรองทันที!';
+            ? '⚡ บันทึกใบสมัคร & อนุมัติโควตา 30 คนแรก ปวช.1 ทันที!'
+            : '⚡ บันทึกใบสมัคร & อนุมัติรับสิทธิ์สำรอง ปวช.1 ทันที!';
         }
       }
       syncFormToPaper();
@@ -3048,6 +3063,15 @@
       const level = document.getElementById('inp_level').value;
       const major = document.getElementById('inp_major').value;
 
+      const tHint = document.getElementById('tFormQuotaHint');
+      if (tHint) {
+        if (level !== 'ปวช.') {
+          tHint.innerHTML = 'ℹ️ <strong>ระดับ ปวส. ปีที่ 1:</strong> ชำระค่ายืนยันสิทธิ์ 1,000 บ. เพื่อยืนยันที่นั่งตามปกติ <em>(โควตา 30 คนแรกและสิทธิ์สำรองสงวนสิทธิ์เฉพาะ ปวช.1 เท่านั้น)</em>';
+        } else {
+          tHint.innerHTML = '💡 <strong>โควตา 30 คนแรก (เฉพาะ ปวช. ปีที่ 1 สมัครใหม่ • ลด 1,000 บ.):</strong> หากครบ 30 คนแรกแล้ว ผู้สมัคร ปวช.1 ที่อนุมัติสลิปถัดไปจะได้รับ <strong>สิทธิ์สำรอง</strong> <button type="button" onclick="openPromoDetailModal(\'early\')" class="ml-1 font-bold text-rose-700 underline">ดูเงื่อนไข</button>';
+        }
+      }
+
       const gpaRaw = document.getElementById('inp_gpa').value.trim();
       const gpaVal = parseFloat(gpaRaw);
       const isGoodGrade = level === 'ปวช.' && !isNaN(gpaVal) && gpaVal >= 3.00;
@@ -3063,7 +3087,7 @@
         }
       }
 
-      document.getElementById('p1_chkEarly').innerHTML = (payMode === 'approve_now' && curAmt >= CONFIRM_FEE && remain > 0) ? '/' : '&nbsp;';
+      document.getElementById('p1_chkEarly').innerHTML = (level === 'ปวช.' && payMode === 'approve_now' && curAmt >= CONFIRM_FEE && remain > 0) ? '/' : '&nbsp;';
       document.getElementById('p1_chkSibling').innerHTML = document.getElementById('inp_promoSibling').checked ? '/' : '&nbsp;';
       document.getElementById('p1_chkGrade').innerHTML = isGoodGrade ? '/' : '&nbsp;';
       document.getElementById('p1_chkLoan').innerHTML = document.getElementById('inp_promoLoan').checked ? '/' : '&nbsp;';
@@ -3387,115 +3411,6 @@
         <div style="${secStyle}">ส่วนที่ 3 : สถานภาพการศึกษาเดิม (ข้อ 6)</div>
         <table style="${rowStyle}">
           <tr><td style="${lblStyle}">${eduLineHtml}</td></tr>
-        </table>
-
-        <table style="width:100%;border-collapse:collapse;border-bottom:1.5pt solid #0f172a;margin-bottom:5pt;">
-          <tr>
-            <td style="width:16%;vertical-align:middle;text-align:left;padding-bottom:4pt;">
-              <img src="${logoSrc}" alt="โลโก้วิทยาลัย" style="width:64px;height:64px;object-fit:contain;" />
-            </td>
-            <td style="width:62%;vertical-align:middle;text-align:center;line-height:1.22;padding-bottom:4pt;">
-              <div style="font-size:15.5pt;font-weight:bold;">ใบสมัครเข้าศึกษาต่อ ประจำปีการศึกษา 2570</div>
-              <div style="font-size:14pt;font-weight:bold;">วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</div>
-              <div style="font-size:9.5pt;font-weight:bold;color:#334155;">Padung Business Administration Technology College of Sena</div>
-              <div style="font-size:11pt;">อำเภอเสนา จังหวัดพระนครศรีอยุธยา</div>
-              <div style="margin-top:3pt;font-size:11.5pt;">${chk(isVoc)} ระดับ ปวช. &nbsp;&nbsp;&nbsp;&nbsp; ${chk(isHvoc)} ระดับ ปวส.</div>
-            </td>
-            <td style="width:22%;vertical-align:top;text-align:right;padding-bottom:4pt;">
-              <div style="font-size:11pt;margin-bottom:3pt;text-align:right;">เลขประจำตัว <span style="border-bottom:0.75pt dotted #000;font-weight:bold;padding:0 6pt;">${escapePdfHtml(code)}</span></div>
-              <table style="width:62pt;height:74pt;border:1pt solid #000;border-collapse:collapse;margin-left:auto;">
-                <tr><td style="text-align:center;vertical-align:middle;font-size:10pt;color:#475569;line-height:1.2;">รูปถ่าย<br/>1 นิ้ว</td></tr>
-              </table>
-            </td>
-          </tr>
-        </table>
-
-        <div style="${secStyle}">ส่วนที่ 1 : ข้อมูลส่วนตัวผู้สมัคร (ข้อ 1 - 3)</div>
-        <table style="${rowStyle}">
-          <tr>
-            <td style="${lblStyle}width:24%;">1. ชื่อ - นามสกุล</td>
-            <td style="${valStyle}width:38%;">${val(fullName)}</td>
-            <td style="${lblStyle}width:6%;padding-left:6pt;">อายุ</td>
-            <td style="${valStyle}width:7%;text-align:center;">${val(a.age)}</td>
-            <td style="${lblStyle}width:10%;padding-left:4pt;">ปี เกิดวันที่</td>
-            <td style="${valStyle}width:15%;text-align:center;">${val(a.dob)}</td>
-          </tr>
-        </table>
-        ${buildOfficial13IdRowHtml('2. เลขประจำตัวประชาชน', a.citizenId)}
-        <table style="${rowStyle}">
-          <tr>
-            <td style="${lblStyle}width:18%;">3. ที่อยู่บ้านเลขที่</td>
-            <td style="${valStyle}width:12%;text-align:center;">${val(a.addrNo)}</td>
-            <td style="${lblStyle}width:7%;padding-left:6pt;">หมู่ที่</td>
-            <td style="${valStyle}width:8%;text-align:center;">${val(a.addrMoo)}</td>
-            <td style="${lblStyle}width:7%;padding-left:6pt;">ถนน</td>
-            <td style="${valStyle}width:20%;">${val(a.addrRoad)}</td>
-            <td style="${lblStyle}width:7%;padding-left:6pt;">ตำบล</td>
-            <td style="${valStyle}width:21%;">${val(a.addrTambon)}</td>
-          </tr>
-        </table>
-        <table style="${rowStyle}">
-          <tr>
-            <td style="${lblStyle}width:9%;padding-left:14pt;">อำเภอ</td>
-            <td style="${valStyle}width:25%;">${val(a.addrAmphoe)}</td>
-            <td style="${lblStyle}width:9%;padding-left:6pt;">จังหวัด</td>
-            <td style="${valStyle}width:31%;">${val(a.addrProvince)}</td>
-            <td style="${lblStyle}width:13%;padding-left:6pt;">รหัสไปรษณีย์</td>
-            <td style="${valStyle}width:13%;text-align:center;">${val(a.addrZip)}</td>
-          </tr>
-        </table>
-        <table style="${rowStyle}">
-          <tr>
-            <td style="${lblStyle}width:18%;padding-left:14pt;">โทรศัพท์บ้าน</td>
-            <td style="${valStyle}width:30%;">${val(a.telHome)}</td>
-            <td style="${lblStyle}width:18%;padding-left:8pt;">โทรศัพท์มือถือผู้สมัคร</td>
-            <td style="${valStyle}width:34%;">${val(a.mobile)}</td>
-          </tr>
-        </table>
-
-        <div style="${secStyle}">ส่วนที่ 2 : ข้อมูลบิดา มารดา และบุคคลใกล้เคียงที่ติดต่อได้ (ข้อ 4 - 5)</div>
-        <table style="${rowStyle}">
-          <tr>
-            <td style="${lblStyle}width:17%;">4. ชื่อ-สกุล บิดา</td>
-            <td style="${valStyle}width:35%;">${val(a.fatherName)}</td>
-            <td style="${lblStyle}width:7%;padding-left:6pt;">อาชีพ</td>
-            <td style="${valStyle}width:17%;">${val(a.fatherJob)}</td>
-            <td style="${lblStyle}width:8%;padding-left:6pt;">โทร.</td>
-            <td style="${valStyle}width:16%;">${val(a.fatherTel)}</td>
-          </tr>
-        </table>
-        ${buildOfficial13IdRowHtml('&nbsp;&nbsp;&nbsp;&nbsp;เลขประจำตัวประชาชนบิดา', a.fatherId)}
-        <table style="${rowStyle}">
-          <tr>
-            <td style="${lblStyle}width:17%;">&nbsp;&nbsp;&nbsp;&nbsp;ชื่อ-สกุล มารดา</td>
-            <td style="${valStyle}width:35%;">${val(a.motherName)}</td>
-            <td style="${lblStyle}width:7%;padding-left:6pt;">อาชีพ</td>
-            <td style="${valStyle}width:17%;">${val(a.motherJob)}</td>
-            <td style="${lblStyle}width:8%;padding-left:6pt;">โทร.</td>
-            <td style="${valStyle}width:16%;">${val(a.motherTel)}</td>
-          </tr>
-        </table>
-        ${buildOfficial13IdRowHtml('&nbsp;&nbsp;&nbsp;&nbsp;เลขประจำตัวประชาชนมารดา', a.motherId)}
-        <table style="${rowStyle}">
-          <tr>
-            <td style="${lblStyle}width:26%;">5. บุคคลใกล้เคียงที่ติดต่อได้</td>
-            <td style="${valStyle}width:42%;">${val(a.contactName)}</td>
-            <td style="${lblStyle}width:13%;padding-left:6pt;">เกี่ยวข้องเป็น</td>
-            <td style="${valStyle}width:19%;text-align:center;">${val(a.contactRel)}</td>
-          </tr>
-        </table>
-        <table style="${rowStyle}">
-          <tr>
-            <td style="${lblStyle}width:18%;padding-left:14pt;">โทรศัพท์บ้าน</td>
-            <td style="${valStyle}width:30%;">${val(a.contactTel)}</td>
-            <td style="${lblStyle}width:20%;padding-left:8pt;">มือถือผู้ปกครอง/ผู้ติดต่อ</td>
-            <td style="${valStyle}width:32%;">${val(a.contactMobile)}</td>
-          </tr>
-        </table>
-
-        <div style="${secStyle}">ส่วนที่ 3 : สถานภาพการศึกษาเดิม (ข้อ 6)</div>
-        <table style="${rowStyle}">
-          <tr><td style="${lblStyle}">6. สำเร็จการศึกษา &nbsp;&nbsp; ${paren(gradFrom === 'ม.3')} มัธยมศึกษาปีที่ 3 &nbsp;&nbsp;&nbsp; ${paren(gradFrom === 'ม.6')} มัธยมศึกษาปีที่ 6 &nbsp;&nbsp;&nbsp; ${paren(gradFrom === 'ปวช.3')} ปวช. ปีที่ 3</td></tr>
         </table>
         <table style="${rowStyle}">
           <tr>
@@ -3927,6 +3842,8 @@
           let orderBadge = '';
           if (isT) {
             orderBadge = `<div class="mt-1"><span class="bg-purple-100 text-purple-900 border border-purple-400 px-2 py-0.5 rounded-full text-[10px] font-extrabold">🔄 ยืนยันย้ายเข้า ${escapeHtml(entryYr)}</span></div>`;
+          } else if (!isEarlyBirdEligibleApp(a)) {
+            orderBadge = `<div class="mt-1"><span class="bg-sky-100 text-sky-900 border border-sky-300 px-2 py-0.5 rounded-full text-[10px] font-bold">🎓 ยืนยันสิทธิ์ ปวส.1</span></div>`;
           } else if (a.promoEarlyBird && a.quotaOrderNo) {
             orderBadge = `<div class="mt-1"><span class="bg-amber-200 text-amber-950 border border-amber-400 px-2 py-0.5 rounded-full text-[10px] font-extrabold">🏆 โควตาที่ ${a.quotaOrderNo}/30</span></div>`;
           } else if (a.reserveOrderNo) {
@@ -4149,6 +4066,7 @@
       const approveBtn = document.getElementById('vm_approveBtn');
       const rejectBtn = document.getElementById('vm_rejectBtn');
       const isT = isTransferApp(found);
+      const isEligibleQ = isEarlyBirdEligibleApp(found);
       const entryYr = found.entryYear || (found.level === 'ปวส.' ? 'ปวส.1' : 'ปวช.1');
 
       if (!item) {
@@ -4158,10 +4076,12 @@
         notice.className = 'p-3 rounded-xl text-xs border-2 bg-emerald-50 border-emerald-400 text-emerald-950';
         if (isT && paidAmt >= CONFIRM_FEE) {
           notice.innerHTML = `🔄 <strong>งวดที่ ${item.installmentNo} อนุมัติแล้ว (ครบ 1,000 บ.):</strong> ยืนยันสิทธิ์ย้ายสถานศึกษา (${escapeHtml(entryYr)}) เรียบร้อยแล้ว <em>(ไม่ตัดโควตา 30 คนแรก)</em>`;
+        } else if (!isEligibleQ && paidAmt >= CONFIRM_FEE) {
+          notice.innerHTML = `🎓 <strong>งวดที่ ${item.installmentNo} อนุมัติแล้ว (ครบ 1,000 บ.):</strong> ยืนยันสิทธิ์เข้าศึกษา ปวส.1 เรียบร้อยแล้ว <em>(โควตา 30 คนแรกเฉพาะ ปวช.1)</em>`;
         } else if (found.promoEarlyBird && found.quotaOrderNo) {
-          notice.innerHTML = `🏆 <strong>งวดที่ ${item.installmentNo} อนุมัติแล้ว (ยอดสะสมครบ 1,000 บ.):</strong> โควตา 30 คนแรก <strong>ลำดับที่ ${found.quotaOrderNo}/30</strong>`;
+          notice.innerHTML = `🏆 <strong>งวดที่ ${item.installmentNo} อนุมัติแล้ว (ยอดสะสมครบ 1,000 บ.):</strong> โควตา 30 คนแรก ปวช.1 <strong>ลำดับที่ ${found.quotaOrderNo}/30</strong>`;
         } else if (found.reserveOrderNo) {
-          notice.innerHTML = `🏅 <strong>งวดที่ ${item.installmentNo} อนุมัติแล้ว (ยอดสะสมครบ 1,000 บ.):</strong> สิทธิ์สำรองลำดับที่ ${found.reserveOrderNo}`;
+          notice.innerHTML = `🏅 <strong>งวดที่ ${item.installmentNo} อนุมัติแล้ว (ยอดสะสมครบ 1,000 บ.):</strong> สิทธิ์สำรอง ปวช.1 ลำดับที่ ${found.reserveOrderNo}`;
         } else {
           notice.innerHTML = `✅ <strong>งวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.) อนุมัติแล้ว</strong> — ยอดสะสมปัจจุบัน ${paidAmt.toLocaleString()}/1,000 บ. (คงเหลือ ${(CONFIRM_FEE - paidAmt).toLocaleString()} บ.)`;
         }
@@ -4172,20 +4092,24 @@
             notice.className = 'p-3 rounded-xl text-xs border-2 bg-purple-50 border-purple-400 text-purple-950';
             notice.innerHTML = `🔄 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสมจะครบ <strong>${projectedPaid.toLocaleString()}/1,000 บ.</strong> ➔ ยืนยันสิทธิ์ย้ายสถานศึกษา (<strong>${escapeHtml(entryYr)}</strong>) ทันที <em>(ไม่ตัดโควตา 30 คนแรก)</em>`;
             approveBtn.innerText = `✅ อนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.) & ยืนยันสิทธิ์ย้ายเข้า ${entryYr}`;
+          } else if (!isEligibleQ) {
+            notice.className = 'p-3 rounded-xl text-xs border-2 bg-sky-50 border-sky-400 text-sky-950';
+            notice.innerHTML = `🎓 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสมจะครบ <strong>${projectedPaid.toLocaleString()}/1,000 บ.</strong> ➔ ยืนยันสิทธิ์เข้าศึกษา <strong>ปวส.1</strong> ทันที <em>(โควตา 30 คนแรกเฉพาะ ปวช.1)</em>`;
+            approveBtn.innerText = `✅ อนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.) & ยืนยันสิทธิ์ ปวส.1`;
           } else if (remainQuota > 0) {
             const nextQ = (cloudStats.approvedQuotaCount || 0) + 1;
             notice.className = 'p-3 rounded-xl text-xs border-2 bg-amber-50 border-amber-400 text-amber-950';
-            notice.innerHTML = `🏆 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสมจะครบ <strong>${projectedPaid.toLocaleString()}/1,000 บ.</strong> ➔ ตัดยอดรับโควตา 30 คนแรก <strong>ลำดับที่ ${nextQ}/30</strong> ทันที!`;
+            notice.innerHTML = `🏆 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสม ปวช.1 จะครบ <strong>${projectedPaid.toLocaleString()}/1,000 บ.</strong> ➔ ตัดยอดรับโควตา 30 คนแรก <strong>ลำดับที่ ${nextQ}/30</strong> ทันที!`;
             approveBtn.innerText = `✅ อนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.) & รับโควตาที่ ${nextQ}/30`;
           } else {
             notice.className = 'p-3 rounded-xl text-xs border-2 bg-orange-50 border-orange-300 text-orange-950';
-            notice.innerHTML = `🏅 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสมจะครบ <strong>1,000 บ.</strong> ➔ จัดเป็น <strong>สิทธิ์สำรองลำดับที่ ${nextReserve}</strong> ทันที`;
+            notice.innerHTML = `🏅 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสม ปวช.1 จะครบ <strong>1,000 บ.</strong> ➔ จัดเป็น <strong>สิทธิ์สำรองลำดับที่ ${nextReserve}</strong> ทันที`;
             approveBtn.innerText = `✅ อนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.) & สิทธิ์สำรองที่ ${nextReserve}`;
           }
         } else {
           const leftAfter = CONFIRM_FEE - projectedPaid;
           notice.className = 'p-3 rounded-xl text-xs border-2 bg-indigo-50 border-indigo-300 text-indigo-950';
-          notice.innerHTML = `💳 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสมจะเป็น <strong>${projectedPaid.toLocaleString()}/1,000 บ.</strong> (คงเหลือ ${leftAfter.toLocaleString()} บ.) — <em>${isT ? 'รอชำระครบ 1,000 บ. เพื่อยืนยันสิทธิ์ย้ายสถานศึกษา' : 'ยังไม่ตัดโควตา 30 คนแรกจนกว่าจะชำระครบ 1,000 บ.'}</em>`;
+          notice.innerHTML = `💳 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสมจะเป็น <strong>${projectedPaid.toLocaleString()}/1,000 บ.</strong> (คงเหลือ ${leftAfter.toLocaleString()} บ.) — <em>${isT ? 'รอชำระครบ 1,000 บ. เพื่อยืนยันสิทธิ์ย้ายสถานศึกษา' : (!isEligibleQ ? 'รอชำระครบ 1,000 บ. เพื่อยืนยันสิทธิ์ ปวส.1' : 'ยังไม่ตัดโควตา 30 คนแรก ปวช.1 จนกว่าจะชำระครบ 1,000 บ.')}</em>`;
           approveBtn.innerText = `✅ อนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.) [สะสม ${projectedPaid}/1,000]`;
         }
       }
@@ -4301,11 +4225,19 @@
       document.getElementById('ub_studentMeta').innerText = `${isT ? `🔄 ย้ายเข้า ${entryYr}` : (found.level || '')} ${found.major || ''} • อนุมัติแล้ว ${paidAmt.toLocaleString()}/1,000 บ. (คงเหลือส่งได้ ${maxAddable.toLocaleString()} บ.)`;
       document.getElementById('ub_remainLabel').innerText = `คงเหลือ ${maxAddable.toLocaleString()} บาท`;
 
+      const ubAmtInp = document.getElementById('ub_transferAmount');
+      if (ubAmtInp) {
+        ubAmtInp.max = maxAddable;
+        ubAmtInp.value = maxAddable;
+      }
+
       const approveTitleEl = document.getElementById('ub_approveNowTitle');
       if (approveTitleEl) {
         approveTitleEl.innerText = isT
           ? `⚡ อนุมัติสลิปและยืนยันสิทธิ์ย้ายเข้า ${entryYr} ทันที (ไม่ตัดโควตา 30)`
-          : '⚡ อนุมัติสลิปและรันโควตา 30 คนแรก / สิทธิ์สำรองทันที';
+          : (!isEarlyBirdEligibleApp(found)
+              ? '⚡ อนุมัติสลิปและยืนยันสิทธิ์ ปวส.1 ทันที (โควตา 30 เฉพาะ ปวช.1)'
+              : '⚡ อนุมัติสลิปและรันโควตา 30 คนแรก ปวช.1 / สิทธิ์สำรองทันที');
       }
 
       document.getElementById('ub_transferTime').value = getNowThaiDateTimeStr();
@@ -4407,6 +4339,13 @@
         ? `📄 ใบสมัครย้ายสถานศึกษา (${entryYr}): ${found.studentCode || ''} — ${fullName}`
         : `📄 ใบสมัครเรียน: ${found.studentCode || ''} — ${fullName}`;
       document.getElementById('va_metaInfo').innerText = `${isT ? `ย้ายเข้า ${entryYr}` : (found.level || '')} • ${found.major || ''} • รร.เดิม: ${found.gradSchool || '-'} • สถานะ: ${found.paymentStatus || 'ยังไม่ชำระเงิน'}`;
+
+      document.getElementById('viewAppPaperBox').innerHTML = buildOfficialPdfBodyHtml(
+        found,
+        found.sigApplicantDataUrl || '',
+        found.sigOfficerDataUrl || ''
+      );
+
       const pdfId = extractPdfDriveId(found);
       const dlBtn = document.getElementById('va_downloadDriveBtn');
       const openLink = document.getElementById('va_openDriveLink');
@@ -4581,12 +4520,14 @@
       list.forEach(a => {
         const isT = isTransferApp(a);
         const code = a.studentCode || '';
+        const paidAmt = Number(a.paidAmount || (a.paymentStatus === 'อนุมัติแล้ว' ? CONFIRM_FEE : 0));
         const quotaCol = isT
           ? 'ย้ายสถานศึกษา (ไม่ตัดโควตา 30)'
-          : (a.quotaOrderNo
-              ? `โควตาที่ ${a.quotaOrderNo}/30`
-              : (a.reserveOrderNo ? `สิทธิ์สำรองที่ ${a.reserveOrderNo}` : '-'));
-        const paidAmt = Number(a.paidAmount || (a.paymentStatus === 'อนุมัติแล้ว' ? CONFIRM_FEE : 0));
+          : (!isEarlyBirdEligibleApp(a)
+              ? 'ปวส.1 (โควตา 30 เฉพาะ ปวช.1)'
+              : (a.quotaOrderNo
+                  ? `โควตาที่ ${a.quotaOrderNo}/30`
+                  : (a.reserveOrderNo ? `สิทธิ์สำรองที่ ${a.reserveOrderNo}` : '-')));
         lines.push([
           escapeCsv(code, true),
           escapeCsv(isT ? 'ย้ายสถานศึกษา' : 'สมัครใหม่'),
