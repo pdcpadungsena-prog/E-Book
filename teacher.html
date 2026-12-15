@@ -1055,6 +1055,28 @@
           </div>
         </div>
 
+        <!-- แถบสรุปยอดแยกเฉพาะเด็กย้ายสถานศึกษา / ชั้นปีอื่นในสาย (ไม่บวกรวมในยอดระบบเดิม) -->
+        <div class="bg-purple-50 border-2 border-purple-300 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center text-base font-extrabold shrink-0">🔄</div>
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="bg-purple-700 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">แยกยอดจากระบบเดิม</span>
+                <span class="font-extrabold text-xs text-purple-950">นักศึกษาย้ายสถานศึกษา / ชั้นปีอื่นในสายของคุณ (รหัส 70T-xxx)</span>
+              </div>
+              <div class="text-[11px] text-purple-900 mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                <span>รวม: <strong id="ts_transferTotal" class="text-purple-950">0 คน</strong></span>
+                <span>✅ ครบ 1,000 บ.: <strong id="ts_transferApproved" class="text-emerald-700">0</strong></span>
+                <span>⏳ รอตรวจสลิป: <strong id="ts_transferPending" class="text-sky-700">0</strong></span>
+                <span>📞 ยังไม่ครบ/ยังไม่ชำระ: <strong id="ts_transferUnpaid" class="text-amber-800">0</strong></span>
+              </div>
+            </div>
+          </div>
+          <button type="button" onclick="setTeamApplicantTypeFilter('TRANSFER')" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs shadow transition ml-auto">
+            🔍 ดูเฉพาะเด็กย้ายมา
+          </button>
+        </div>
+
         <!-- ตารางรายชื่อผู้สมัครในสาย -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1063,13 +1085,24 @@
               <p class="text-xs text-slate-500">ตรวจสอบสลิป กดอนุมัติ อัปสลิปแทนตอนเยี่ยมบ้าน หรือคัดลอกลิงก์แนบสลิปเฉพาะบุคคลส่งทาง LINE ได้ทันที</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="exportTeamCSV(false)" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow">
-                📊 Excel ทั้งหมดในสาย
-              </button>
-              <button type="button" onclick="exportTeamCSV(true)" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shadow">
-                📞 Excel เฉพาะยังไม่จ่าย
-              </button>
-            </div>
+            <select id="tFilterApplicantType" onchange="renderTeamStudentsTable()" class="border-2 border-purple-400 bg-purple-50/50 rounded-xl px-3 py-2 text-xs font-extrabold text-purple-950">
+              <option value="ALL">📋 ทุกประเภท (แยกป้ายชัดเจน)</option>
+              <option value="REGULAR">📌 เฉพาะสมัครใหม่ (ระบบเดิม)</option>
+              <option value="TRANSFER">🔄 เฉพาะย้ายสถานศึกษา (ชั้นปีอื่น)</option>
+            </select>
+            <select id="tFilterStatus" onchange="renderTeamStudentsTable()" class="border-2 border-emerald-400 bg-emerald-50/50 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-800">
+              <option value="">ทุกสถานะการชำระเงิน</option>
+              <option value="รอตรวจสอบสลิป">⏳ รอตรวจสอบสลิป</option>
+              <option value="ชำระบางส่วน">💳 ชำระบางส่วน (ยังไม่ครบ 1,000)</option>
+              <option value="ยังไม่ชำระเงิน">📞 ยังไม่ชำระเงิน (แนะแนวซ้ำ)</option>
+              <option value="อนุมัติแล้ว">✅ อนุมัติแล้ว (ครบ 1,000)</option>
+              <option value="สลิปไม่ผ่าน">❌ สลิปไม่ผ่าน</option>
+            </select>
+            <select id="tFilterSchool" onchange="renderTeamStudentsTable()" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700">
+              <option value="">ทุกโรงเรียนเดิม</option>
+            </select>
+            <input type="text" id="tSearchInput" oninput="renderTeamStudentsTable()" placeholder="ค้นหาชื่อ, รหัส 70-xxx / 70T-xxx, ชั้นปี, เบอร์โทร, รร.เดิม..." class="flex-1 min-w-[200px] border-2 border-slate-200 focus:border-sky-600 outline-none rounded-xl px-3.5 py-2 text-xs" />
+          </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -1402,7 +1435,7 @@
         <label id="ub_approveNowWrap" class="hidden flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50 border-2 border-emerald-400 cursor-pointer">
           <input type="checkbox" id="ub_approveNowChk" checked class="mt-0.5 w-4 h-4 accent-emerald-600" />
           <div class="text-xs">
-            <div class="font-extrabold text-emerald-900">⚡ อนุมัติสลิปและรันโควตา 30 คนแรก / สิทธิ์สำรองทันที</div>
+            <div id="ub_approveNowTitle" class="font-extrabold text-emerald-900">⚡ อนุมัติสลิปและรันโควตา 30 คนแรก / สิทธิ์สำรองทันที</div>
             <div class="text-[11px] text-emerald-800">บันทึกชื่ออาจารย์และเวลาจริงลงใน Audit Log อัตโนมัติ</div>
           </div>
         </label>
@@ -1594,6 +1627,11 @@
     let viewingAppApplicant = null;
     let currentEbookPage = 0;
     let isFlipping = false;
+
+    function isTransferApp(a) {
+      if (!a) return false;
+      return !!(a.isTransfer || String(a.applicantType || '').includes('ย้าย') || String(a.studentCode || '').toUpperCase().startsWith('70T-'));
+    }
 
     // =========================================================================
     // ยูทิลิตี้ Toast, Modal, Escape HTML, Clipboard (ไม่ใช้ alert/confirm)
@@ -1946,36 +1984,27 @@
     function updateQuotaAndSummaryUi() {
       const remain = Math.max(0, MAX_EARLY_BIRD - (cloudStats.approvedQuotaCount || 0));
       const pendingGlobal = cloudStats.pendingSlipCount || 0;
-      const reserveCount = cloudStats.reserveCount || 0;
+      let cRegTotal = 0, cApp = 0, cPend = 0, cUnp = 0, cRej = 0;
+      let tTotal = 0, tApp = 0, tPend = 0, tUnp = 0;
 
-      document.getElementById('hdrQuotaText').innerText = remain > 0
-        ? `เหลือ ${remain}/30 (รอตรวจ ${pendingGlobal})`
-        : `ครบ 30/30 (สิทธิ์สำรอง ${reserveCount})`;
-      document.getElementById('mobileQuotaBadgeEbook').innerText = remain > 0
-        ? `โควตา 30 คนแรก เหลือ ${remain} สิทธิ์`
-        : `ครบ 30 แล้ว (สิทธิ์สำรอง ${reserveCount})`;
-      document.getElementById('formQueueBadge').innerText = `คนที่ #${cloudStats.nextQueueNo || 1}`;
-      document.getElementById('formQuotaRemain').innerText = remain > 0
-        ? `อนุมัติแล้ว ${cloudStats.approvedQuotaCount || 0}/30 (เหลือ ${remain})`
-        : `ครบ 30/30 (สำรองแล้ว ${reserveCount} คน)`;
-
-      const hintEl = document.getElementById('tFormQuotaHint');
-      if (hintEl) {
-        hintEl.innerHTML = remain > 0
-          ? `💡 <strong>โควตา 30 คนแรก (ลด 1,000 บ.):</strong> เหลือ ${remain}/30 สิทธิ์ (ตัดยอดเมื่ออนุมัติครบ 1,000 บ.) หากครบ 30 คนแรกแล้ว ผู้ที่อนุมัติถัดไปจะได้รับ <strong>สิทธิ์สำรอง</strong> <button type="button" onclick="openPromoDetailModal('early')" class="ml-1 font-bold text-rose-700 underline">ดูเงื่อนไข</button>`
-          : `🏅 <strong>โควตา 30 คนแรกครบแล้ว — เปิดรับ "สิทธิ์สำรอง" (ปัจจุบัน ${reserveCount} คน):</strong> อนุมัติครบ 1,000 บ. เพื่อรันลำดับสิทธิ์สำรองแทนกรณีลำดับ 1–30 สละสิทธิ์ <button type="button" onclick="openPromoDetailModal('early')" class="ml-1 font-bold text-rose-700 underline">ดูเงื่อนไข</button>`;
-      }
-
-      let cApp = 0, cPend = 0, cUnp = 0, cRej = 0;
       teamApplicants.forEach(a => {
+        if (!a) return;
         const st = a.paymentStatus || 'ยังไม่ชำระเงิน';
+        if (isTransferApp(a)) {
+          tTotal++;
+          if (st === 'อนุมัติแล้ว') tApp++;
+          else if (st === 'รอตรวจสอบสลิป') tPend++;
+          else tUnp++;
+          return;
+        }
+        cRegTotal++;
         if (st === 'อนุมัติแล้ว') cApp++;
         else if (st === 'รอตรวจสอบสลิป') cPend++;
         else if (st === 'สลิปไม่ผ่าน') cRej++;
         else cUnp++;
       });
 
-      document.getElementById('ts_total').innerText = `${teamApplicants.length} คน`;
+      document.getElementById('ts_total').innerText = `${cRegTotal} คน`;
       document.getElementById('ts_approved').innerText = `${cApp} คน`;
       document.getElementById('ts_pending').innerText = `${cPend} คน`;
       document.getElementById('ts_unpaid').innerText = `${cUnp} คน`;
@@ -1985,9 +2014,18 @@
         ? `คงเหลือ ${remain} สิทธิ์`
         : `ครบ 30 แล้ว (สิทธิ์สำรอง ${reserveCount} คน)`;
 
+      const tTotEl = document.getElementById('ts_transferTotal');
+      if (tTotEl) {
+        tTotEl.innerText = `${tTotal} คน`;
+        document.getElementById('ts_transferApproved').innerText = tApp;
+        document.getElementById('ts_transferPending').innerText = tPend;
+        document.getElementById('ts_transferUnpaid').innerText = tUnp;
+      }
+
+      const allTeamPend = cPend + tPend;
       const navBadge = document.getElementById('navPendingBadge');
-      if (cPend > 0) {
-        navBadge.innerText = cPend;
+      if (allTeamPend > 0) {
+        navBadge.innerText = allTeamPend;
         navBadge.classList.remove('hidden');
       } else {
         navBadge.classList.add('hidden');
@@ -3167,8 +3205,10 @@
 
     function buildOfficialPdfBodyHtml(a, sigAppUrl = '', sigOffUrl = '') {
       const logoSrc = customLogoData || window.FALLBACK_LOGO_PNG || '';
-      const queueNo = a.queueNo || (cloudStats.nextQueueNo || 1);
-      const code = a.studentCode || `70-${String(queueNo).padStart(3, '0')}`;
+      const isT = isTransferApp(a);
+      const entryYr = a.entryYear || (a.level === 'ปวส.' ? 'ปวส.1' : 'ปวช.1');
+      const queueNo = isT ? (a.transferQueueNo || 1) : (a.queueNo || (cloudStats.nextQueueNo || 1));
+      const code = a.studentCode || (isT ? `70T-${String(queueNo).padStart(3, '0')}` : `70-${String(queueNo).padStart(3, '0')}`);
       const payStatus = a.paymentStatus || 'ยังไม่ชำระเงิน';
       const receiverName = a.receiverTeacher || a.guidanceTeacher || (currentUser ? currentUser.name : '');
       const guidanceStr = a.guidanceLabel || (a.guidanceTeam ? `${a.guidanceTeam}${receiverName ? ` (${receiverName})` : ''}` : 'สายแนะแนว');
@@ -3218,25 +3258,135 @@
       const valStyle = 'border-bottom:0.75pt dotted #334155;padding:1pt 4pt;vertical-align:bottom;font-weight:bold;font-size:11.5pt;color:#000000;';
       const secStyle = 'background:#f1f5f9;border-left:3pt solid #0f172a;padding:2pt 7pt;font-weight:bold;font-size:12pt;margin:5pt 0 3pt 0;color:#0f172a;';
 
+      const promoRowHtml = isT
+        ? `<strong>ประเภท:</strong> <span style="color:#6b21a8;font-weight:bold;">ย้ายสถานศึกษา / เทียบโอน (เข้า ${escapePdfHtml(entryYr)})</span> &nbsp;|&nbsp; ${chk(!!a.promoLoan)} กยศ. &nbsp;&nbsp; ${chk(!!a.promoRorDor)} นศท.`
+        : `<strong>สิทธิ์ที่เลือก:</strong> &nbsp;${chk(!!a.promoEarlyBird)} 30 คนแรก &nbsp;&nbsp;${chk(!!a.promoSibling)} พี่-น้อง (-2,500) &nbsp;&nbsp;${chk(!!a.promoGoodGrade)} ทุนเรียนดี ปวช.1 &nbsp;&nbsp;${chk(!!a.promoLoan)} กยศ. &nbsp;&nbsp;${chk(!!a.promoRorDor)} นศท.`;
+
+      const eduLineHtml = isT
+        ? `6. สถานภาพการศึกษาเดิม (ย้ายสถานศึกษา/เทียบโอน): <strong>${escapePdfHtml(gradFrom)}</strong> &nbsp;➔&nbsp; ประสงค์เข้าศึกษาต่อชั้น <strong>${escapePdfHtml(entryYr)}</strong>`
+        : `6. สำเร็จการศึกษา &nbsp;&nbsp; ${paren(gradFrom === 'ม.3')} มัธยมศึกษาปีที่ 3 &nbsp;&nbsp;&nbsp; ${paren(gradFrom === 'ม.6')} มัธยมศึกษาปีที่ 6 &nbsp;&nbsp;&nbsp; ${paren(gradFrom === 'ปวช.3')} ปวช. ปีที่ 3`;
+
       return `
         <table style="width:100%;border-collapse:collapse;border:1pt solid #334155;background:#f8fafc;margin-bottom:6pt;font-size:10.5pt;">
           <tr>
             <td style="padding:3pt 7pt;border-bottom:0.5pt solid #cbd5e1;">
-              <strong>ใบสมัครที่:</strong> <span style="color:#b91c1c;font-weight:bold;">#${queueNo}</span>
+              <strong>${isT ? 'ใบสมัครย้ายมา:' : 'ใบสมัครที่:'}</strong> <span style="color:#b91c1c;font-weight:bold;">${isT ? '#T-' : '#'}${queueNo}</span>
               &nbsp;|&nbsp; <strong>สถานะ:</strong> <span style="color:#047857;font-weight:bold;">${escapePdfHtml(payStatus)}</span>
               &nbsp;|&nbsp; <strong>สายแนะแนว:</strong> <span style="color:#0369a1;font-weight:bold;">${escapePdfHtml(guidanceStr)}</span>
             </td>
           </tr>
           <tr>
-            <td style="padding:3pt 7pt;">
-              <strong>สิทธิ์ที่เลือก:</strong>
-              &nbsp;${chk(!!a.promoEarlyBird)} 30 คนแรก
-              &nbsp;&nbsp;${chk(!!a.promoSibling)} พี่-น้อง (-2,500)
-              &nbsp;&nbsp;${chk(!!a.promoGoodGrade)} ทุนเรียนดี ปวช.1
-              &nbsp;&nbsp;${chk(!!a.promoLoan)} กยศ.
-              &nbsp;&nbsp;${chk(!!a.promoRorDor)} นศท.
+            <td style="padding:3pt 7pt;">${promoRowHtml}</td>
+          </tr>
+        </table>
+
+        <table style="width:100%;border-collapse:collapse;border-bottom:1.5pt solid #0f172a;margin-bottom:5pt;">
+          <tr>
+            <td style="width:16%;vertical-align:middle;text-align:left;padding-bottom:4pt;">
+              <img src="${logoSrc}" alt="โลโก้วิทยาลัย" style="width:64px;height:64px;object-fit:contain;" />
+            </td>
+            <td style="width:62%;vertical-align:middle;text-align:center;line-height:1.22;padding-bottom:4pt;">
+              <div style="font-size:15.5pt;font-weight:bold;">${isT ? `ใบสมัครย้ายสถานศึกษา (${escapePdfHtml(entryYr)}) ปีการศึกษา 2570` : 'ใบสมัครเข้าศึกษาต่อ ประจำปีการศึกษา 2570'}</div>
+              <div style="font-size:14pt;font-weight:bold;">วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</div>
+              <div style="font-size:9.5pt;font-weight:bold;color:#334155;">Padung Business Administration Technology College of Sena</div>
+              <div style="font-size:11pt;">อำเภอเสนา จังหวัดพระนครศรีอยุธยา</div>
+              <div style="margin-top:3pt;font-size:11.5pt;">${chk(isVoc)} ระดับ ปวช.${isT && isVoc ? ` (${escapePdfHtml(entryYr)})` : ''} &nbsp;&nbsp;&nbsp;&nbsp; ${chk(isHvoc)} ระดับ ปวส.${isT && isHvoc ? ` (${escapePdfHtml(entryYr)})` : ''}</div>
+            </td>
+            <td style="width:22%;vertical-align:top;text-align:right;padding-bottom:4pt;">
+              <div style="font-size:11pt;margin-bottom:3pt;text-align:right;">เลขประจำตัว <span style="border-bottom:0.75pt dotted #000;font-weight:bold;padding:0 6pt;">${escapePdfHtml(code)}</span></div>
+              <table style="width:62pt;height:74pt;border:1pt solid #000;border-collapse:collapse;margin-left:auto;">
+                <tr><td style="text-align:center;vertical-align:middle;font-size:10pt;color:#475569;line-height:1.2;">รูปถ่าย<br/>1 นิ้ว</td></tr>
+              </table>
             </td>
           </tr>
+        </table>
+
+        <div style="${secStyle}">ส่วนที่ 1 : ข้อมูลส่วนตัวผู้สมัคร (ข้อ 1 - 3)</div>
+        <table style="${rowStyle}">
+          <tr>
+            <td style="${lblStyle}width:24%;">1. ชื่อ - นามสกุล</td>
+            <td style="${valStyle}width:38%;">${val(fullName)}</td>
+            <td style="${lblStyle}width:6%;padding-left:6pt;">อายุ</td>
+            <td style="${valStyle}width:7%;text-align:center;">${val(a.age)}</td>
+            <td style="${lblStyle}width:10%;padding-left:4pt;">ปี เกิดวันที่</td>
+            <td style="${valStyle}width:15%;text-align:center;">${val(a.dob)}</td>
+          </tr>
+        </table>
+        ${buildOfficial13IdRowHtml('2. เลขประจำตัวประชาชน', a.citizenId)}
+        <table style="${rowStyle}">
+          <tr>
+            <td style="${lblStyle}width:18%;">3. ที่อยู่บ้านเลขที่</td>
+            <td style="${valStyle}width:12%;text-align:center;">${val(a.addrNo)}</td>
+            <td style="${lblStyle}width:7%;padding-left:6pt;">หมู่ที่</td>
+            <td style="${valStyle}width:8%;text-align:center;">${val(a.addrMoo)}</td>
+            <td style="${lblStyle}width:7%;padding-left:6pt;">ถนน</td>
+            <td style="${valStyle}width:20%;">${val(a.addrRoad)}</td>
+            <td style="${lblStyle}width:7%;padding-left:6pt;">ตำบล</td>
+            <td style="${valStyle}width:21%;">${val(a.addrTambon)}</td>
+          </tr>
+        </table>
+        <table style="${rowStyle}">
+          <tr>
+            <td style="${lblStyle}width:9%;padding-left:14pt;">อำเภอ</td>
+            <td style="${valStyle}width:25%;">${val(a.addrAmphoe)}</td>
+            <td style="${lblStyle}width:9%;padding-left:6pt;">จังหวัด</td>
+            <td style="${valStyle}width:31%;">${val(a.addrProvince)}</td>
+            <td style="${lblStyle}width:13%;padding-left:6pt;">รหัสไปรษณีย์</td>
+            <td style="${valStyle}width:13%;text-align:center;">${val(a.addrZip)}</td>
+          </tr>
+        </table>
+        <table style="${rowStyle}">
+          <tr>
+            <td style="${lblStyle}width:18%;padding-left:14pt;">โทรศัพท์บ้าน</td>
+            <td style="${valStyle}width:30%;">${val(a.telHome)}</td>
+            <td style="${lblStyle}width:18%;padding-left:8pt;">โทรศัพท์มือถือผู้สมัคร</td>
+            <td style="${valStyle}width:34%;">${val(a.mobile)}</td>
+          </tr>
+        </table>
+
+        <div style="${secStyle}">ส่วนที่ 2 : ข้อมูลบิดา มารดา และบุคคลใกล้เคียงที่ติดต่อได้ (ข้อ 4 - 5)</div>
+        <table style="${rowStyle}">
+          <tr>
+            <td style="${lblStyle}width:17%;">4. ชื่อ-สกุล บิดา</td>
+            <td style="${valStyle}width:35%;">${val(a.fatherName)}</td>
+            <td style="${lblStyle}width:7%;padding-left:6pt;">อาชีพ</td>
+            <td style="${valStyle}width:17%;">${val(a.fatherJob)}</td>
+            <td style="${lblStyle}width:8%;padding-left:6pt;">โทร.</td>
+            <td style="${valStyle}width:16%;">${val(a.fatherTel)}</td>
+          </tr>
+        </table>
+        ${buildOfficial13IdRowHtml('&nbsp;&nbsp;&nbsp;&nbsp;เลขประจำตัวประชาชนบิดา', a.fatherId)}
+        <table style="${rowStyle}">
+          <tr>
+            <td style="${lblStyle}width:17%;">&nbsp;&nbsp;&nbsp;&nbsp;ชื่อ-สกุล มารดา</td>
+            <td style="${valStyle}width:35%;">${val(a.motherName)}</td>
+            <td style="${lblStyle}width:7%;padding-left:6pt;">อาชีพ</td>
+            <td style="${valStyle}width:17%;">${val(a.motherJob)}</td>
+            <td style="${lblStyle}width:8%;padding-left:6pt;">โทร.</td>
+            <td style="${valStyle}width:16%;">${val(a.motherTel)}</td>
+          </tr>
+        </table>
+        ${buildOfficial13IdRowHtml('&nbsp;&nbsp;&nbsp;&nbsp;เลขประจำตัวประชาชนมารดา', a.motherId)}
+        <table style="${rowStyle}">
+          <tr>
+            <td style="${lblStyle}width:26%;">5. บุคคลใกล้เคียงที่ติดต่อได้</td>
+            <td style="${valStyle}width:42%;">${val(a.contactName)}</td>
+            <td style="${lblStyle}width:13%;padding-left:6pt;">เกี่ยวข้องเป็น</td>
+            <td style="${valStyle}width:19%;text-align:center;">${val(a.contactRel)}</td>
+          </tr>
+        </table>
+        <table style="${rowStyle}">
+          <tr>
+            <td style="${lblStyle}width:18%;padding-left:14pt;">โทรศัพท์บ้าน</td>
+            <td style="${valStyle}width:30%;">${val(a.contactTel)}</td>
+            <td style="${lblStyle}width:20%;padding-left:8pt;">มือถือผู้ปกครอง/ผู้ติดต่อ</td>
+            <td style="${valStyle}width:32%;">${val(a.contactMobile)}</td>
+          </tr>
+        </table>
+
+        <div style="${secStyle}">ส่วนที่ 3 : สถานภาพการศึกษาเดิม (ข้อ 6)</div>
+        <table style="${rowStyle}">
+          <tr><td style="${lblStyle}">${eduLineHtml}</td></tr>
         </table>
 
         <table style="width:100%;border-collapse:collapse;border-bottom:1.5pt solid #0f172a;margin-bottom:5pt;">
@@ -3687,8 +3837,18 @@
     // โหมดที่ 3: รายชื่อในสาย, ตรวจ/อนุมัติสลิปรายงวด, อัปสลิปแทน, ดู PDF, Audit Log & Excel
     // =========================================================================
     function setTeamStatusFilter(status) {
+      const typeSel = document.getElementById('tFilterApplicantType');
+      if (typeSel) typeSel.value = 'REGULAR';
       document.getElementById('tFilterStatus').value = status;
       renderTeamStudentsTable();
+    }
+
+    function setTeamApplicantTypeFilter(typeVal) {
+      const typeSel = document.getElementById('tFilterApplicantType');
+      if (typeSel) typeSel.value = typeVal;
+      document.getElementById('tFilterStatus').value = '';
+      renderTeamStudentsTable();
+      document.getElementById('teamStudentsTbody')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function populateTeamSchoolFilter() {
@@ -3720,19 +3880,25 @@
     }
 
     function renderTeamStudentsTable() {
+      const typeFilter = document.getElementById('tFilterApplicantType')?.value || 'ALL';
       const stFilter = document.getElementById('tFilterStatus').value;
       const schFilter = document.getElementById('tFilterSchool').value;
       const q = (document.getElementById('tSearchInput').value || '').trim().toLowerCase();
 
       const matched = teamApplicants.filter(a => {
         if (!a) return false;
+        const isT = isTransferApp(a);
         const st = a.paymentStatus || 'ยังไม่ชำระเงิน';
         const sch = (a.gradSchool || 'ไม่ระบุโรงเรียนเดิม').trim();
+        if (typeFilter === 'REGULAR' && isT) return false;
+        if (typeFilter === 'TRANSFER' && !isT) return false;
         if (stFilter && st !== stFilter) return false;
         if (schFilter && sch !== schFilter) return false;
         return !q ||
           (a.fullName && a.fullName.toLowerCase().includes(q)) ||
           (a.studentCode && a.studentCode.toLowerCase().includes(q)) ||
+          (a.applicantType && a.applicantType.toLowerCase().includes(q)) ||
+          (a.entryYear && a.entryYear.toLowerCase().includes(q)) ||
           (a.mobile && String(a.mobile).includes(q)) ||
           sch.toLowerCase().includes(q);
       });
@@ -3744,6 +3910,8 @@
       }
 
       tbody.innerHTML = matched.slice().reverse().map(a => {
+        const isT = isTransferApp(a);
+        const entryYr = a.entryYear || (a.level === 'ปวส.' ? 'ปวส.1' : 'ปวช.1');
         const st = a.paymentStatus || 'ยังไม่ชำระเงิน';
         const fullName = `${a.prefix || ''}${a.fullName || ''}`;
         const safeCode = a.studentCode || `70-${String(a.queueNo).padStart(3, '0')}`;
@@ -3757,7 +3925,9 @@
         let badgeHtml = '';
         if (st === 'อนุมัติแล้ว') {
           let orderBadge = '';
-          if (a.promoEarlyBird && a.quotaOrderNo) {
+          if (isT) {
+            orderBadge = `<div class="mt-1"><span class="bg-purple-100 text-purple-900 border border-purple-400 px-2 py-0.5 rounded-full text-[10px] font-extrabold">🔄 ยืนยันย้ายเข้า ${escapeHtml(entryYr)}</span></div>`;
+          } else if (a.promoEarlyBird && a.quotaOrderNo) {
             orderBadge = `<div class="mt-1"><span class="bg-amber-200 text-amber-950 border border-amber-400 px-2 py-0.5 rounded-full text-[10px] font-extrabold">🏆 โควตาที่ ${a.quotaOrderNo}/30</span></div>`;
           } else if (a.reserveOrderNo) {
             orderBadge = `<div class="mt-1"><span class="bg-orange-100 text-orange-900 border border-orange-400 px-2 py-0.5 rounded-full text-[10px] font-extrabold">🏅 สิทธิ์สำรองที่ ${a.reserveOrderNo}</span></div>`;
@@ -3774,34 +3944,40 @@
         }
 
         let promoBadgesHtml = '';
-        if (a.promoSibling) {
-          promoBadgesHtml += `<span class="inline-block bg-sky-100 text-sky-900 px-1.5 py-0.5 rounded text-[10px] font-bold mr-1">พี่-น้อง(-2,500)</span>`;
+        if (isT) {
+          promoBadgesHtml += `<span class="inline-block bg-purple-100 text-purple-900 border border-purple-400 px-1.5 py-0.5 rounded text-[10px] font-extrabold mr-1">🔄 ย้ายเข้า ${escapeHtml(entryYr)}</span>`;
+        } else {
+          if (a.promoSibling) {
+            promoBadgesHtml += `<span class="inline-block bg-sky-100 text-sky-900 px-1.5 py-0.5 rounded text-[10px] font-bold mr-1">พี่-น้อง(-2,500)</span>`;
+          }
+          if (a.promoGoodGrade) {
+            const gSt = a.gpaVerifyStatus || 'รอตรวจ ปพ.1 จริง';
+            const gCls = gSt.includes('ผ่านเกณฑ์')
+              ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
+              : 'bg-amber-100 text-amber-900 border border-amber-300';
+            promoBadgesHtml += `<span class="inline-block ${gCls} px-1.5 py-0.5 rounded text-[10px] font-bold mr-1">🎓 ทุน ปวช.1 (${gSt.includes('ผ่านเกณฑ์') ? 'ตรวจ ปพ.1 แล้ว' : 'รอตรวจ ปพ.1'})</span>`;
+          } else if (a.gpaVerifyStatus && a.gpaVerifyStatus.includes('ไม่ถึง 3.00')) {
+            promoBadgesHtml += `<span class="inline-block bg-rose-50 text-rose-700 border border-rose-200 px-1.5 py-0.5 rounded text-[10px] font-bold mr-1">ปพ.1 จริง ${escapeHtml(a.verifiedGpa || '-')} (ไม่ถึงเกณฑ์ทุน)</span>`;
+          }
         }
-        if (a.promoGoodGrade) {
-          const gSt = a.gpaVerifyStatus || 'รอตรวจ ปพ.1 จริง';
-          const gCls = gSt.includes('ผ่านเกณฑ์')
-            ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
-            : 'bg-amber-100 text-amber-900 border border-amber-300';
-          promoBadgesHtml += `<span class="inline-block ${gCls} px-1.5 py-0.5 rounded text-[10px] font-bold">🎓 ทุน ปวช.1 (${gSt.includes('ผ่านเกณฑ์') ? 'ตรวจ ปพ.1 แล้ว' : 'รอตรวจ ปพ.1'})</span>`;
-        } else if (a.gpaVerifyStatus && a.gpaVerifyStatus.includes('ไม่ถึง 3.00')) {
-          promoBadgesHtml += `<span class="inline-block bg-rose-50 text-rose-700 border border-rose-200 px-1.5 py-0.5 rounded text-[10px] font-bold">ปพ.1 จริง ${escapeHtml(a.verifiedGpa || '-')} (ไม่ถึงเกณฑ์ทุน)</span>`;
-        }
+        if (a.promoLoan) promoBadgesHtml += `<span class="inline-block bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded text-[10px] font-bold mr-1">กยศ.</span>`;
+        if (a.promoRorDor) promoBadgesHtml += `<span class="inline-block bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded text-[10px] font-bold">นศท.</span>`;
 
         const canUploadBehalf = st !== 'อนุมัติแล้ว' && maxAddable > 0;
         const hasSlip = !!(instCount > 0 || a.slipUrl || a.slipFileId || st === 'รอตรวจสอบสลิป' || st === 'อนุมัติแล้ว' || st === 'ชำระบางส่วน');
 
         return `
-          <tr class="border-b hover:bg-slate-50">
+          <tr class="border-b ${isT ? 'bg-purple-50/30 hover:bg-purple-50/70' : 'hover:bg-slate-50'}">
             <td class="p-2.5 align-top">
-              <div class="font-extrabold text-indigo-900">${escapeHtml(safeCode)}</div>
-              <div class="text-[10px] text-slate-500">ใบสมัคร #${a.queueNo}</div>
+              <div class="font-extrabold ${isT ? 'text-purple-900' : 'text-indigo-900'}">${escapeHtml(safeCode)}</div>
+              <div class="text-[10px] text-slate-500">${isT ? `ย้ายมา #T-${a.transferQueueNo || ''}` : `ใบสมัคร #${a.queueNo}`}</div>
             </td>
             <td class="p-2.5 align-top">
               <div class="font-bold text-slate-900">${escapeHtml(fullName)}</div>
               <div class="text-[11px] text-slate-500">📱 ${escapeHtml(a.mobile || '-')} | ผปค: ${escapeHtml(a.contactMobile || '-')}</div>
             </td>
             <td class="p-2.5 align-top">
-              <div class="font-bold text-slate-800">${escapeHtml(a.level || '')} ${escapeHtml(a.major || '')}</div>
+              <div class="font-bold text-slate-800">${isT ? escapeHtml(entryYr) : escapeHtml(a.level || '')} ${escapeHtml(a.major || '')}</div>
               <div class="text-[11px] text-slate-500">${escapeHtml(a.gradSchool || '-')} (GPA ${escapeHtml(a.gpa || '-')}${a.verifiedGpa ? ` ➔ จริง ${escapeHtml(a.verifiedGpa)}` : ''})</div>
               ${promoBadgesHtml ? `<div class="mt-1">${promoBadgesHtml}</div>` : ''}
             </td>
@@ -3893,10 +4069,14 @@
       const pendingAmt = Number(found.pendingAmount || 0);
       const remainAmt = Math.max(0, CONFIRM_FEE - paidAmt);
       const pct = Math.min(100, Math.round((paidAmt / CONFIRM_FEE) * 100));
+      const isT = isTransferApp(found);
+      const entryYr = found.entryYear || (found.level === 'ปวส.' ? 'ปวส.1' : 'ปวช.1');
 
-      document.getElementById('vm_codeBadge').innerText = `${found.studentCode || ''} • ใบสมัคร #${found.queueNo}`;
+      document.getElementById('vm_codeBadge').innerText = isT
+        ? `🔄 ย้ายเข้า ${entryYr} • ${found.studentCode || ''}`
+        : `${found.studentCode || ''} • ใบสมัคร #${found.queueNo}`;
       document.getElementById('vm_fullName').innerText = `${found.prefix || ''}${found.fullName || ''}`;
-      document.getElementById('vm_program').innerText = `${found.level || ''} • ${found.major || ''} • โทร ${found.mobile || '-'}`;
+      document.getElementById('vm_program').innerText = `${isT ? entryYr : (found.level || '')} • ${found.major || ''} • โทร ${found.mobile || '-'}`;
       document.getElementById('vm_school').innerText = `${found.gradSchool || '-'} (GPA ${found.gpa || '-'})`;
       document.getElementById('vm_paidSummary').innerText = `อนุมัติแล้ว ${paidAmt.toLocaleString()} / 1,000 บ. (รอตรวจ ${pendingAmt.toLocaleString()} | เหลือ ${remainAmt.toLocaleString()})`;
       document.getElementById('vm_progressBar').style.width = `${pct}%`;
@@ -3968,13 +4148,17 @@
       const nextReserve = cloudStats.nextAvailableReserve || ((cloudStats.reserveCount || 0) + 1);
       const approveBtn = document.getElementById('vm_approveBtn');
       const rejectBtn = document.getElementById('vm_rejectBtn');
+      const isT = isTransferApp(found);
+      const entryYr = found.entryYear || (found.level === 'ปวส.' ? 'ปวส.1' : 'ปวช.1');
 
       if (!item) {
         notice.className = 'p-3 rounded-xl text-xs border-2 bg-slate-50 border-slate-300 text-slate-700';
         notice.innerHTML = 'ยังไม่มีหลักฐานสลิปให้ตรวจสอบ';
       } else if (itemStatus === 'อนุมัติแล้ว') {
         notice.className = 'p-3 rounded-xl text-xs border-2 bg-emerald-50 border-emerald-400 text-emerald-950';
-        if (found.promoEarlyBird && found.quotaOrderNo) {
+        if (isT && paidAmt >= CONFIRM_FEE) {
+          notice.innerHTML = `🔄 <strong>งวดที่ ${item.installmentNo} อนุมัติแล้ว (ครบ 1,000 บ.):</strong> ยืนยันสิทธิ์ย้ายสถานศึกษา (${escapeHtml(entryYr)}) เรียบร้อยแล้ว <em>(ไม่ตัดโควตา 30 คนแรก)</em>`;
+        } else if (found.promoEarlyBird && found.quotaOrderNo) {
           notice.innerHTML = `🏆 <strong>งวดที่ ${item.installmentNo} อนุมัติแล้ว (ยอดสะสมครบ 1,000 บ.):</strong> โควตา 30 คนแรก <strong>ลำดับที่ ${found.quotaOrderNo}/30</strong>`;
         } else if (found.reserveOrderNo) {
           notice.innerHTML = `🏅 <strong>งวดที่ ${item.installmentNo} อนุมัติแล้ว (ยอดสะสมครบ 1,000 บ.):</strong> สิทธิ์สำรองลำดับที่ ${found.reserveOrderNo}`;
@@ -3984,7 +4168,11 @@
       } else {
         const projectedPaid = paidAmt + itemAmt;
         if (projectedPaid >= CONFIRM_FEE) {
-          if (remainQuota > 0) {
+          if (isT) {
+            notice.className = 'p-3 rounded-xl text-xs border-2 bg-purple-50 border-purple-400 text-purple-950';
+            notice.innerHTML = `🔄 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสมจะครบ <strong>${projectedPaid.toLocaleString()}/1,000 บ.</strong> ➔ ยืนยันสิทธิ์ย้ายสถานศึกษา (<strong>${escapeHtml(entryYr)}</strong>) ทันที <em>(ไม่ตัดโควตา 30 คนแรก)</em>`;
+            approveBtn.innerText = `✅ อนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.) & ยืนยันสิทธิ์ย้ายเข้า ${entryYr}`;
+          } else if (remainQuota > 0) {
             const nextQ = (cloudStats.approvedQuotaCount || 0) + 1;
             notice.className = 'p-3 rounded-xl text-xs border-2 bg-amber-50 border-amber-400 text-amber-950';
             notice.innerHTML = `🏆 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสมจะครบ <strong>${projectedPaid.toLocaleString()}/1,000 บ.</strong> ➔ ตัดยอดรับโควตา 30 คนแรก <strong>ลำดับที่ ${nextQ}/30</strong> ทันที!`;
@@ -3997,7 +4185,7 @@
         } else {
           const leftAfter = CONFIRM_FEE - projectedPaid;
           notice.className = 'p-3 rounded-xl text-xs border-2 bg-indigo-50 border-indigo-300 text-indigo-950';
-          notice.innerHTML = `💳 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสมจะเป็น <strong>${projectedPaid.toLocaleString()}/1,000 บ.</strong> (คงเหลือ ${leftAfter.toLocaleString()} บ.) — <em>ยังไม่ตัดโควตา 30 คนแรกจนกว่าจะชำระครบ 1,000 บ.</em>`;
+          notice.innerHTML = `💳 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสมจะเป็น <strong>${projectedPaid.toLocaleString()}/1,000 บ.</strong> (คงเหลือ ${leftAfter.toLocaleString()} บ.) — <em>${isT ? 'รอชำระครบ 1,000 บ. เพื่อยืนยันสิทธิ์ย้ายสถานศึกษา' : 'ยังไม่ตัดโควตา 30 คนแรกจนกว่าจะชำระครบ 1,000 บ.'}</em>`;
           approveBtn.innerText = `✅ อนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.) [สะสม ${projectedPaid}/1,000]`;
         }
       }
@@ -4106,15 +4294,18 @@
       const paidAmt = Number(found.paidAmount || 0);
       const pendingAmt = Number(found.pendingAmount || 0);
       const maxAddable = Math.max(0, CONFIRM_FEE - paidAmt - pendingAmt);
+      const isT = isTransferApp(found);
+      const entryYr = found.entryYear || (found.level === 'ปวส.' ? 'ปวส.1' : 'ปวช.1');
 
       document.getElementById('ub_studentName').innerText = `${found.studentCode || ''} • ${found.prefix || ''}${found.fullName || ''}`;
-      document.getElementById('ub_studentMeta').innerText = `${found.level || ''} ${found.major || ''} • อนุมัติแล้ว ${paidAmt.toLocaleString()}/1,000 บ. (คงเหลือส่งได้ ${maxAddable.toLocaleString()} บ.)`;
+      document.getElementById('ub_studentMeta').innerText = `${isT ? `🔄 ย้ายเข้า ${entryYr}` : (found.level || '')} ${found.major || ''} • อนุมัติแล้ว ${paidAmt.toLocaleString()}/1,000 บ. (คงเหลือส่งได้ ${maxAddable.toLocaleString()} บ.)`;
       document.getElementById('ub_remainLabel').innerText = `คงเหลือ ${maxAddable.toLocaleString()} บาท`;
 
-      const amtInp = document.getElementById('ub_transferAmount');
-      if (amtInp) {
-        amtInp.max = maxAddable;
-        amtInp.value = maxAddable;
+      const approveTitleEl = document.getElementById('ub_approveNowTitle');
+      if (approveTitleEl) {
+        approveTitleEl.innerText = isT
+          ? `⚡ อนุมัติสลิปและยืนยันสิทธิ์ย้ายเข้า ${entryYr} ทันที (ไม่ตัดโควตา 30)`
+          : '⚡ อนุมัติสลิปและรันโควตา 30 คนแรก / สิทธิ์สำรองทันที';
       }
 
       document.getElementById('ub_transferTime').value = getNowThaiDateTimeStr();
@@ -4210,12 +4401,12 @@
       clearViewModalSigs();
 
       const fullName = `${found.prefix || ''}${found.fullName || ''}`;
-      document.getElementById('va_modalTitle').innerText = `📄 ใบสมัครเรียน: ${found.studentCode || ''} — ${fullName}`;
-      document.getElementById('va_metaInfo').innerText = `${found.level || ''} • ${found.major || ''} • รร.เดิม: ${found.gradSchool || '-'} • สถานะ: ${found.paymentStatus || 'ยังไม่ชำระเงิน'}`;
-
-      const paperBox = document.getElementById('viewAppPaperBox');
-      paperBox.innerHTML = buildOfficialPdfBodyHtml(found, found.sigApplicantDataUrl || '', found.sigOfficerDataUrl || '');
-
+      const isT = isTransferApp(found);
+      const entryYr = found.entryYear || (found.level === 'ปวส.' ? 'ปวส.1' : 'ปวช.1');
+      document.getElementById('va_modalTitle').innerText = isT
+        ? `📄 ใบสมัครย้ายสถานศึกษา (${entryYr}): ${found.studentCode || ''} — ${fullName}`
+        : `📄 ใบสมัครเรียน: ${found.studentCode || ''} — ${fullName}`;
+      document.getElementById('va_metaInfo').innerText = `${isT ? `ย้ายเข้า ${entryYr}` : (found.level || '')} • ${found.major || ''} • รร.เดิม: ${found.gradSchool || '-'} • สถานะ: ${found.paymentStatus || 'ยังไม่ชำระเงิน'}`;
       const pdfId = extractPdfDriveId(found);
       const dlBtn = document.getElementById('va_downloadDriveBtn');
       const openLink = document.getElementById('va_openDriveLink');
@@ -4361,12 +4552,20 @@
     }
 
     function exportTeamCSV(onlyUnpaid) {
+      const typeFilter = document.getElementById('tFilterApplicantType')?.value || 'ALL';
+      const baseList = teamApplicants.filter(a => {
+        if (!a) return false;
+        const isT = isTransferApp(a);
+        if (typeFilter === 'REGULAR' && isT) return false;
+        if (typeFilter === 'TRANSFER' && !isT) return false;
+        return true;
+      });
       const list = onlyUnpaid
-        ? teamApplicants.filter(a => {
+        ? baseList.filter(a => {
             const st = a.paymentStatus || 'ยังไม่ชำระเงิน';
             return st === 'ยังไม่ชำระเงิน' || st === 'สลิปไม่ผ่าน' || st === 'ชำระบางส่วน';
           })
-        : [...teamApplicants];
+        : baseList;
 
       if (list.length === 0) {
         showToast('ไม่มีข้อมูลสำหรับส่งออกในกลุ่มนี้ครับ', '⚠️');
@@ -4375,17 +4574,23 @@
 
       const lines = [];
       const teamTitle = currentUser.team === 'ALL' ? 'ทุกสายแนะแนว' : currentUser.team;
-      lines.push([`รายชื่อผู้สมัคร ${teamTitle} (${onlyUnpaid ? 'เฉพาะกลุ่มยังไม่ชำระครบ 1,000 บ./รอแนะแนวซ้ำ' : 'ทั้งหมด'}) - ออกรายงานโดย ${currentUser.name}`].map(c => escapeCsv(c)).join(','));
-      lines.push(['เลขประจำตัว','ชื่อ-นามสกุล','ระดับ/สาขา','โรงเรียนเดิม','GPA ที่กรอก','GPA จริง (ปพ.1)','สถานะตรวจวุฒิ (ปพ.1)','สถานะการชำระเงิน','ยอดยืนยันสิทธิ์สะสม (บาท)','โควตา 30 คนแรก / สิทธิ์สำรอง','ผู้อนุมัติ','อาจารย์ผู้รับสมัคร (ผู้เซ็น)','กลุ่ม LINE โรงเรียน','เบอร์นักเรียน','ผู้ปกครอง','เบอร์ผู้ปกครอง','ลิงก์แนบสลิปเฉพาะบุคคล'].map(c => escapeCsv(c)).join(','));
+      const typeTag = typeFilter === 'TRANSFER' ? 'เฉพาะย้ายสถานศึกษา' : (typeFilter === 'REGULAR' ? 'เฉพาะสมัครใหม่' : 'ทุกประเภท');
+      lines.push([`รายชื่อผู้สมัคร ${teamTitle} [${typeTag}] (${onlyUnpaid ? 'เฉพาะกลุ่มยังไม่ชำระครบ 1,000 บ./รอแนะแนวซ้ำ' : 'ทั้งหมด'}) - ออกรายงานโดย ${currentUser.name}`].map(c => escapeCsv(c)).join(','));
+      lines.push(['เลขประจำตัว','ประเภทการสมัคร','ชั้นปีที่เข้าศึกษา','ชื่อ-นามสกุล','ระดับ/สาขา','โรงเรียนเดิม','GPA ที่กรอก','GPA จริง (ปพ.1)','สถานะตรวจวุฒิ (ปพ.1)','สถานะการชำระเงิน','ยอดยืนยันสิทธิ์สะสม (บาท)','โควตา 30 คนแรก / สิทธิ์สำรอง','ผู้อนุมัติ','อาจารย์ผู้รับสมัคร (ผู้เซ็น)','กลุ่ม LINE โรงเรียน','เบอร์นักเรียน','ผู้ปกครอง','เบอร์ผู้ปกครอง','ลิงก์แนบสลิปเฉพาะบุคคล'].map(c => escapeCsv(c)).join(','));
 
       list.forEach(a => {
+        const isT = isTransferApp(a);
         const code = a.studentCode || '';
-        const quotaCol = a.quotaOrderNo
-          ? `โควตาที่ ${a.quotaOrderNo}/30`
-          : (a.reserveOrderNo ? `สิทธิ์สำรองที่ ${a.reserveOrderNo}` : '-');
+        const quotaCol = isT
+          ? 'ย้ายสถานศึกษา (ไม่ตัดโควตา 30)'
+          : (a.quotaOrderNo
+              ? `โควตาที่ ${a.quotaOrderNo}/30`
+              : (a.reserveOrderNo ? `สิทธิ์สำรองที่ ${a.reserveOrderNo}` : '-'));
         const paidAmt = Number(a.paidAmount || (a.paymentStatus === 'อนุมัติแล้ว' ? CONFIRM_FEE : 0));
         lines.push([
           escapeCsv(code, true),
+          escapeCsv(isT ? 'ย้ายสถานศึกษา' : 'สมัครใหม่'),
+          escapeCsv(a.entryYear || (a.level === 'ปวส.' ? 'ปวส.1' : 'ปวช.1')),
           escapeCsv(`${a.prefix || ''}${a.fullName || ''}`),
           escapeCsv(`${a.level || ''} ${a.major || ''}`),
           escapeCsv(a.gradSchool || '-'),
@@ -4409,7 +4614,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `รายชื่อ_${teamTitle}_${onlyUnpaid ? 'รอแนะแนวซ้ำ' : 'ทั้งหมด'}_${new Date().toISOString().slice(0,10)}.csv`;
+      a.download = `รายชื่อ_${teamTitle}_${typeTag}_${onlyUnpaid ? 'รอแนะแนวซ้ำ' : 'ทั้งหมด'}_${new Date().toISOString().slice(0,10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
