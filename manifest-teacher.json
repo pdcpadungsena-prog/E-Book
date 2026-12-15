@@ -1,0 +1,27 @@
+{
+"id": "/?app=teacher",
+"name": "อาจารย์แนะแนว 2570 | ผดุงเสนาบริหารธุรกิจ",
+"short_name": "แนะแนว 2570",
+"description": "แอปแนะแนวภาคสนามสำหรับอาจารย์ประจำสาย เปิด E-Book กรอกสมัครแทน ตรวจอนุมัติสลิป และคลัง QR กลุ่ม LINE",
+"start_url": "/teacher.html",
+"scope": "/",
+"display": "standalone",
+"orientation": "any",
+"background_color": "#0f172a",
+"theme_color": "#0f172a",
+"lang": "th",
+"icons": [
+{
+"src": "/icon.png",
+"sizes": "192x192",
+"type": "image/png",
+"purpose": "any"
+},
+{
+"src": "/icon.png",
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "any maskable"
+}
+]
+}
