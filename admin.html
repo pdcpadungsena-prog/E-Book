@@ -554,7 +554,7 @@
         <div class="flex items-center gap-1.5 sm:gap-2 ml-auto flex-wrap justify-end">
           <div class="hidden lg:flex items-center gap-1.5 bg-white/10 border border-white/15 px-3 py-1.5 rounded-full text-xs">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>โควตา 30 คนแรก:</span>
+            <span>โควตา 30 คนแรก (ปวช.1):</span>
             <strong id="hdrGlobalQuota" class="text-amber-300 font-extrabold">0/30</strong>
           </div>
           <button type="button" onclick="copyTeacherPortalLink()" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/40 font-bold text-xs transition">
@@ -608,7 +608,7 @@
           </div>
 
           <div onclick="quickFilterPayment('อนุมัติแล้ว')" class="cursor-pointer bg-emerald-50 p-4 rounded-2xl shadow-sm border-2 border-emerald-400 hover:bg-emerald-100/70 transition">
-            <div class="text-[11px] font-bold text-emerald-900">🏆 โควตา 30 คนแรก</div>
+            <div class="text-[11px] font-bold text-emerald-900">🏆 โควตา 30 คนแรก (ปวช.1)</div>
             <div id="st_quota30" class="text-2xl font-extrabold text-emerald-700 mt-1">0 / 30</div>
             <div id="st_quotaRemain" class="text-[10px] font-bold text-emerald-800">คงเหลือ 30 สิทธิ์</div>
           </div>
@@ -620,7 +620,7 @@
           </div>
 
           <div onclick="quickFilterSpecial('RESERVE')" class="cursor-pointer bg-orange-50 p-4 rounded-2xl shadow-sm border-2 border-orange-400 hover:bg-orange-100/70 transition">
-            <div class="text-[11px] font-bold text-orange-900">🏅 สิทธิ์สำรอง</div>
+            <div class="text-[11px] font-bold text-orange-900">🏅 สิทธิ์สำรอง (ปวช.1)</div>
             <div id="st_reserve" class="text-2xl font-extrabold text-orange-700 mt-1">0 คน</div>
             <div class="text-[10px] text-orange-800">รอเลื่อนแทนกรณีสละสิทธิ์</div>
           </div>
@@ -764,7 +764,7 @@
                   <th class="p-2.5">สายแนะแนว</th>
                   <th class="p-2.5 text-center">ยอดสมัครรวม</th>
                   <th class="p-2.5 text-center">✅ อนุมัติแล้ว</th>
-                  <th class="p-2.5 text-center">🏆 โควตา 30</th>
+                  <th class="p-2.5 text-center">🏆 โควตา 30 (ปวช.1)</th>
                   <th class="p-2.5 text-center">🏅 สำรอง</th>
                   <th class="p-2.5 text-center">⏳ รอตรวจสลิป</th>
                   <th class="p-2.5 text-center">📞 ยังไม่ชำระ</th>
@@ -1268,6 +1268,13 @@
       return !!(a.isTransfer || String(a.applicantType || '').includes('ย้าย') || String(a.studentCode || '').toUpperCase().startsWith('70T-'));
     }
 
+    function isEarlyBirdEligibleApp(a) {
+      if (!a || isTransferApp(a)) return false;
+      const lvl = String(a.level || '').trim();
+      const ey = String(a.entryYear || '').trim();
+      return lvl === 'ปวช.' && (!ey || ey === 'ปวช.1');
+    }
+
     // =========================================================================
     // ยูทิลิตี้ Toast, Clipboard, Escape HTML และจัดการ URL
     // =========================================================================
@@ -1550,12 +1557,14 @@
         regularCount++;
         const st = a.paymentStatus || 'ยังไม่ชำระเงิน';
         if (st === 'อนุมัติแล้ว') {
-          const qo = parseInt(a.quotaOrderNo, 10) || 0;
-          const ro = parseInt(a.reserveOrderNo, 10) || 0;
-          if (qo >= 1 && qo <= MAX_EARLY_BIRD) {
-            usedSet[qo] = true;
-          } else if (ro >= 1) {
-            reserveCount++;
+          if (isEarlyBirdEligibleApp(a)) {
+            const qo = parseInt(a.quotaOrderNo, 10) || 0;
+            const ro = parseInt(a.reserveOrderNo, 10) || 0;
+            if (qo >= 1 && qo <= MAX_EARLY_BIRD) {
+              usedSet[qo] = true;
+            } else if (ro >= 1) {
+              reserveCount++;
+            }
           }
         } else if (st === 'รอตรวจสอบสลิป') pending++;
         else if (st === 'ชำระบางส่วน') partial++;
@@ -2072,6 +2081,8 @@
           let orderBadge = '';
           if (isT) {
             orderBadge = `<div class="mt-1"><span class="bg-purple-100 text-purple-900 border border-purple-400 px-2 py-0.5 rounded-full text-[10px] font-extrabold">🔄 ยืนยันย้ายเข้า ${escapeHtml(entryYr)}</span></div>`;
+          } else if (!isEarlyBirdEligibleApp(a)) {
+            orderBadge = `<div class="mt-1"><span class="bg-sky-100 text-sky-900 border border-sky-300 px-2 py-0.5 rounded-full text-[10px] font-bold">🎓 ยืนยันสิทธิ์ ปวส.1</span></div>`;
           } else if (a.promoEarlyBird && a.quotaOrderNo) {
             orderBadge = `<div class="mt-1"><span class="bg-amber-200 text-amber-950 border border-amber-400 px-2 py-0.5 rounded-full text-[10px] font-extrabold">🏆 โควตาที่ ${a.quotaOrderNo}/30</span></div>`;
           } else if (a.reserveOrderNo) {
@@ -2108,7 +2119,7 @@
         if (a.promoLoan) promoTags += `<span class="inline-block bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded text-[10px] font-bold mr-1">กยศ.</span>`;
         if (a.promoRorDor) promoTags += `<span class="inline-block bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded text-[10px] font-bold">นศท.</span>`;
 
-        const canPromote = !isT && st === 'อนุมัติแล้ว' && !!(a.reserveOrderNo) && !a.promoEarlyBird && hasFreeQuotaSlot;
+        const canPromote = isEarlyBirdEligibleApp(a) && st === 'อนุมัติแล้ว' && !!(a.reserveOrderNo) && !a.promoEarlyBird && hasFreeQuotaSlot;
 
         return `
           <tr class="border-b ${isT ? 'bg-purple-50/30 hover:bg-purple-50/70' : 'hover:bg-slate-50'} transition">
@@ -2290,6 +2301,7 @@
       const nextQ = cloudStats.nextAvailableQuota;
       const nextR = cloudStats.nextAvailableReserve || ((cloudStats.reserveCount || 0) + 1);
       const isT = isTransferApp(found);
+      const isEligibleQ = isEarlyBirdEligibleApp(found);
       const entryYr = found.entryYear || (found.level === 'ปวส.' ? 'ปวส.1' : 'ปวช.1');
 
       if (!item) {
@@ -2304,15 +2316,17 @@
           notice.className = 'p-3 rounded-xl text-xs border-2 bg-emerald-50 border-emerald-400 text-emerald-950';
           if (isT && paidAmt >= CONFIRM_FEE) {
             notice.innerHTML = `🔄 <strong>งวดที่ ${item.installmentNo} อนุมัติแล้ว (ครบ 1,000 บ.):</strong> ยืนยันสิทธิ์ย้ายสถานศึกษา (${escapeHtml(entryYr)}) เรียบร้อยแล้ว <em>(ไม่นับรวมในโควตา 30 คนแรก)</em>`;
+          } else if (!isEligibleQ && paidAmt >= CONFIRM_FEE) {
+            notice.innerHTML = `🎓 <strong>งวดที่ ${item.installmentNo} อนุมัติแล้ว (ครบ 1,000 บ.):</strong> ยืนยันสิทธิ์เข้าศึกษา ปวส.1 เรียบร้อยแล้ว <em>(โควตา 30 คนแรกเฉพาะ ปวช.1)</em>`;
           } else if (found.promoEarlyBird && found.quotaOrderNo) {
-            notice.innerHTML = `🏆 <strong>งวดที่ ${item.installmentNo} อนุมัติแล้ว (ครบ 1,000 บ.):</strong> โควตา 30 คนแรก <strong>ลำดับที่ ${found.quotaOrderNo}/30</strong>`;
+            notice.innerHTML = `🏆 <strong>งวดที่ ${item.installmentNo} อนุมัติแล้ว (ครบ 1,000 บ.):</strong> โควตา 30 คนแรก ปวช.1 <strong>ลำดับที่ ${found.quotaOrderNo}/30</strong>`;
           } else if (found.reserveOrderNo) {
-            notice.innerHTML = `🏅 <strong>งวดที่ ${item.installmentNo} อนุมัติแล้ว (ครบ 1,000 บ.):</strong> สิทธิ์สำรองลำดับที่ ${found.reserveOrderNo}`;
+            notice.innerHTML = `🏅 <strong>งวดที่ ${item.installmentNo} อนุมัติแล้ว (ครบ 1,000 บ.):</strong> สิทธิ์สำรอง ปวช.1 ลำดับที่ ${found.reserveOrderNo}`;
           } else {
             notice.innerHTML = `✅ <strong>งวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.) อนุมัติแล้ว</strong> — ยอดสะสม ${paidAmt.toLocaleString()}/1,000 บ. (คงเหลือ ${(CONFIRM_FEE - paidAmt).toLocaleString()} บ.)`;
           }
           approveBtn.innerText = `💾 อัปเดตหมายเหตุงวดที่ ${item.installmentNo}`;
-          rejectBtn.innerText = isT
+          rejectBtn.innerText = (!isEligibleQ)
             ? `⚠️ ยกเลิกการอนุมัติงวดที่ ${item.installmentNo} (คืนยอด)`
             : `⚠️ ยกเลิกการอนุมัติงวดที่ ${item.installmentNo} (คืนยอด/คืนโควตา)`;
         } else {
@@ -2322,13 +2336,17 @@
               notice.className = 'p-3 rounded-xl text-xs border-2 bg-purple-50 border-purple-400 text-purple-950';
               notice.innerHTML = `🔄 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสมจะครบ <strong>${projectedPaid.toLocaleString()}/1,000 บ.</strong> ➔ ยืนยันสิทธิ์ย้ายสถานศึกษา (<strong>${escapeHtml(entryYr)}</strong>) ทันที <em>(ไม่ตัดโควตา 30 คนแรก)</em>`;
               approveBtn.innerText = `✅ อนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.) & ยืนยันสิทธิ์ย้ายเข้า ${entryYr}`;
+            } else if (!isEligibleQ) {
+              notice.className = 'p-3 rounded-xl text-xs border-2 bg-sky-50 border-sky-400 text-sky-950';
+              notice.innerHTML = `🎓 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสมจะครบ <strong>${projectedPaid.toLocaleString()}/1,000 บ.</strong> ➔ ยืนยันสิทธิ์เข้าศึกษา <strong>ปวส.1</strong> ทันที <em>(โควตา 30 คนแรกเฉพาะ ปวช.1)</em>`;
+              approveBtn.innerText = `✅ อนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.) & ยืนยันสิทธิ์ ปวส.1`;
             } else if (nextQ) {
               notice.className = 'p-3 rounded-xl text-xs border-2 bg-amber-50 border-amber-400 text-amber-950';
-              notice.innerHTML = `🏆 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสมจะครบ <strong>${projectedPaid.toLocaleString()}/1,000 บ.</strong> ➔ ตัดยอดรับโควตา <strong>ลำดับที่ ${nextQ}/${MAX_EARLY_BIRD}</strong> ทันที!`;
+              notice.innerHTML = `🏆 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสม ปวช.1 จะครบ <strong>${projectedPaid.toLocaleString()}/1,000 บ.</strong> ➔ ตัดยอดรับโควตา <strong>ลำดับที่ ${nextQ}/${MAX_EARLY_BIRD}</strong> ทันที!`;
               approveBtn.innerText = `✅ อนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.) & มอบโควตาที่ ${nextQ}/${MAX_EARLY_BIRD}`;
             } else {
               notice.className = 'p-3 rounded-xl text-xs border-2 bg-orange-50 border-orange-300 text-orange-950';
-              notice.innerHTML = `🏅 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสมจะครบ <strong>1,000 บ.</strong> ➔ จัดเป็น <strong>สิทธิ์สำรองลำดับที่ ${nextR}</strong> ทันที`;
+              notice.innerHTML = `🏅 <strong>หากอนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.):</strong> ยอดสะสม ปวช.1 จะครบ <strong>1,000 บ.</strong> ➔ จัดเป็น <strong>สิทธิ์สำรองลำดับที่ ${nextR}</strong> ทันที`;
               approveBtn.innerText = `✅ อนุมัติงวดที่ ${item.installmentNo} (${itemAmt.toLocaleString()} บ.) & สิทธิ์สำรองที่ ${nextR}`;
             }
           } else {
@@ -2636,12 +2654,14 @@
       list.forEach(a => {
         const isT = isTransferApp(a);
         const code = a.studentCode || '';
+        const paidAmt = Number(a.paidAmount || (a.paymentStatus === 'อนุมัติแล้ว' ? CONFIRM_FEE : 0));
         const quotaCol = isT
           ? 'ย้ายสถานศึกษา (ไม่ตัดโควตา 30)'
-          : (a.quotaOrderNo
-              ? `โควตาที่ ${a.quotaOrderNo}/30`
-              : (a.reserveOrderNo ? `สิทธิ์สำรองที่ ${a.reserveOrderNo}` : '-'));
-        const paidAmt = Number(a.paidAmount || (a.paymentStatus === 'อนุมัติแล้ว' ? CONFIRM_FEE : 0));
+          : (!isEarlyBirdEligibleApp(a)
+              ? 'ปวส.1 (โควตา 30 เฉพาะ ปวช.1)'
+              : (a.quotaOrderNo
+                  ? `โควตาที่ ${a.quotaOrderNo}/30`
+                  : (a.reserveOrderNo ? `สิทธิ์สำรองที่ ${a.reserveOrderNo}` : '-')));
         lines.push([
           escapeCsvCell(isT ? `T-${a.transferQueueNo || ''}` : (a.queueNo || '')),
           escapeCsvCell(code, true),
@@ -3248,10 +3268,12 @@
       let payDesc = st;
       if (st === 'อนุมัติแล้ว' && isT) {
         payDesc = `อนุมัติครบ 1,000 บ. (ย้ายสถานศึกษาเข้า ${entryYr})`;
+      } else if (st === 'อนุมัติแล้ว' && !isEarlyBirdEligibleApp(a)) {
+        payDesc = `อนุมัติครบ 1,000 บ. (ยืนยันสิทธิ์เข้าศึกษา ปวส.1)`;
       } else if (st === 'อนุมัติแล้ว' && a.promoEarlyBird && a.quotaOrderNo) {
-        payDesc = `อนุมัติครบ 1,000 บ. (โควตา 30 คนแรก ลำดับที่ ${a.quotaOrderNo}/30)`;
+        payDesc = `อนุมัติครบ 1,000 บ. (โควตา 30 คนแรก ปวช.1 ลำดับที่ ${a.quotaOrderNo}/30)`;
       } else if (st === 'อนุมัติแล้ว' && a.reserveOrderNo) {
-        payDesc = `อนุมัติครบ 1,000 บ. (สิทธิ์สำรอง ลำดับที่ ${a.reserveOrderNo})`;
+        payDesc = `อนุมัติครบ 1,000 บ. (สิทธิ์สำรอง ปวช.1 ลำดับที่ ${a.reserveOrderNo})`;
       } else if (st === 'ชำระบางส่วน') {
         payDesc = `ชำระบางส่วนแล้ว ${paidAmt.toLocaleString()}/1,000 บ. (คงเหลือ ${(CONFIRM_FEE - paidAmt).toLocaleString()} บ.)`;
       }
