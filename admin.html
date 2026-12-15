@@ -663,6 +663,31 @@
         </div>
 
         <!-- เครื่องมือสร้างลิงก์สั้น & การ์ด QR Code ประจำสายแนะแนว (รองรับอาจารย์หลายคน + ผูกกลุ่ม LINE โรงเรียน + แยกชั้นปี) -->
+        <div class="no-print bg-gradient-to-br from-sky-50 via-white to-amber-50 rounded-2xl shadow-sm border-2 border-sky-200 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-200 pb-3">
+            <div>
+              <span class="bg-sky-700 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">SHORT LINK & QR GENERATOR</span>
+              <h2 class="font-extrabold text-base text-slate-900 mt-1">🔗 สร้างลิงก์สั้น & การ์ด QR Code แจกให้สายแนะแนว (รองรับลิงก์แยกชั้นปี/ย้ายสถานศึกษา)</h2>
+              <p class="text-xs text-slate-600">ดึงชื่ออาจารย์ทั้งสาย, ผูกกลุ่ม LINE โรงเรียน และเลือกเปิดโหมดรับสมัครเด็กย้ายสถานศึกษา/ชั้นปีอื่นได้จากที่นี่</p>
+            </div>
+            <span id="genStatusBadge" class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-3 py-1 rounded-full">✓ ลิงก์สั้นและ QR Code พร้อมใช้งาน</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+            <div class="md:col-span-8 space-y-3">
+              <!-- แถบดึงข้อมูลสายและอาจารย์ทั้งหมดในสาย (รองรับอาจารย์หลายคนต่อสาย) -->
+              <div class="bg-white/90 border border-sky-200 rounded-xl p-2.5 flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-extrabold text-sky-900">⚡ ดึงรายชื่ออาจารย์ทั้งสายอัตโนมัติ:</span>
+                <select id="gen_quickTeamSelect" onchange="applyQuickTeamToGenerator(this.value)" class="flex-1 min-w-[180px] border border-sky-300 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-sky-50/50 text-slate-800">
+                  <option value="">-- เลือกสายแนะแนวจากแท็บ Users เพื่อเติมชื่อ+เบอร์ทั้งสาย --</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">1. ชื่อสายแนะแนว</label>
+                  <input type="text" id="gen_team" oninput="markLinkPending(); filterGeneratorLineGroups();" value="สายที่ 1" placeholder="เช่น สายที่ 1" class="w-full border-2 border-slate-200 focus:border-sky-600 outline-none rounded-xl px-3 py-2 text-xs bg-white font-semibold" />
+                </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">2. ชื่ออาจารย์ (หลายคนคั่นด้วย ,)</label>
                   <input type="text" id="gen_teacher" oninput="markLinkPending()" value="อ.ชุติเดช" placeholder="เช่น อ.ชุติเดช, อ.สมหญิง" class="w-full border-2 border-slate-200 focus:border-sky-600 outline-none rounded-xl px-3 py-2 text-xs bg-white font-semibold" />
@@ -2185,6 +2210,10 @@
         : `${found.studentCode || ''} • ใบสมัคร #${found.queueNo}`;
       document.getElementById('sm_fullName').innerText = `${found.prefix || ''}${found.fullName || ''}`;
       document.getElementById('sm_program').innerText = `${isT ? entryYr : (found.level || '')} • ${found.major || ''} • โทร ${found.mobile || '-'}`;
+      document.getElementById('sm_schoolGpa').innerText = `${found.gradSchool || '-'} (GPA ${found.gpa || '-'}${found.verifiedGpa ? ` ➔ จริง ${found.verifiedGpa}` : ''})`;
+      document.getElementById('sm_guidance').innerText = found.guidanceTeam || 'ส่วนกลางวิทยาลัย';
+      document.getElementById('sm_createdBy').innerText = found.createdBy || 'ผู้สมัครกรอกเอง';
+      document.getElementById('sm_receiverTeacher').innerText = found.receiverTeacher || found.guidanceTeacher || '-';
       document.getElementById('sm_lineGroup').innerText = found.lineGroupSchoolName || '-';
       document.getElementById('sm_paidSummary').innerText = `อนุมัติแล้ว ${paidAmt.toLocaleString()} / 1,000 บ. (รอตรวจ ${pendingAmt.toLocaleString()} | เหลือ ${remainAmt.toLocaleString()})`;
       document.getElementById('sm_progressBar').style.width = `${pct}%`;
